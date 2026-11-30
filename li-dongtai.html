@@ -56,14 +56,15 @@ footer{color:#5d6b7a;font-size:12.5px;text-align:center;margin-top:26px}
 </head>
 <body>
 
-<h1>力的动态平衡 · <span>四种模型</span></h1>
-<p class="sub">三个力平衡，其中一个恒定（重力 G）。<b>看第二个力"什么没变"，就知道第三个力的末端往哪走</b>：方向不变→直线，大小不变→圆，两力等大→中垂线，夹角不变→圆弧。</p>
+<h1>力的动态平衡 · <span>五种模型</span></h1>
+<p class="sub">三个力平衡，其中一个恒定（重力 G）。<b>看第二个力"什么没变"，就知道第三个力的末端往哪走</b>：方向不变→直线，大小不变→圆，两力等大→中垂线，夹角不变→圆弧；再加上生活里的晾衣架，只看距离。</p>
 
 <nav class="tabs" id="tabs">
   <button data-m="0" class="on">① 方向不变</button>
   <button data-m="1">② 大小不变</button>
   <button data-m="2">③ 两力等大</button>
   <button data-m="3">④ 夹角不变</button>
+  <button data-m="4">⑤ 晾衣架</button>
 </nav>
 
 <canvas id="cv"></canvas>
@@ -73,6 +74,10 @@ footer{color:#5d6b7a;font-size:12.5px;text-align:center;margin-top:26px}
     <label id="slabel">位置</label>
     <input type="range" id="sl" min="0" max="1000" value="320">
   </div>
+  <div class="row" id="rowH" style="display:none">
+    <label>绳端位置</label>
+    <input type="range" id="sh2" min="0" max="1000" value="500">
+  </div>
   <div class="row" id="throw" style="display:none">
     <label>定角 θ</label>
     <input type="range" id="th" min="50" max="140" value="90">
@@ -81,8 +86,8 @@ footer{color:#5d6b7a;font-size:12.5px;text-align:center;margin-top:26px}
 </div>
 
 <div class="stats">
-  <div class="c">F₂ = <b id="f2">—</b></div>
-  <div class="o">F₃ = <b id="f3">—</b></div>
+  <div class="c" id="s1">F₂ = <b id="f2">—</b></div>
+  <div class="o" id="s2">F₃ = <b id="f3">—</b></div>
   <div id="stat3">F₃ 最小 = <b id="fmin">—</b></div>
 </div>
 
@@ -214,6 +219,89 @@ const MODELS = [
       <li>套正弦定理：β + γ = θ 是定值，β 增大 γ 必减小，两个力一个变大一个变小。</li>
       </ol><div class="tip"><b>口诀</b>：夹角不变走圆弧，正弦定理定大小。</div>`,
     trans:`四个模型，四个词：<b>直线、圆、中垂线、圆弧</b>。做题时先问自己一句——"哪一个没变"，答案就出来了。`
+  },
+  { // ⑤ 晾衣架：两根竖直杆
+    custom:true, lo:0, hi:1,
+    label:'两杆间距 d',
+    draw(){
+      const L=1;
+      const d = 0.25 + state.p*0.70;
+      const ye = -0.30 + (state.h2-0.5)*0.95;
+      const hh = 0.5*Math.sqrt(Math.max(0.0001, L*L-d*d));
+      const A={x:-d/2,y:ye}, B={x:d/2,y:ye}, P={x:0,y:ye-hh};
+
+      view = computeView([A,B,P,{x:-d/2,y:ye-1.15},{x:d/2,y:ye+0.5},{x:0,y:P.y-0.6}], 0.08);
+      ctx.clearRect(0,0,CW,CH);
+
+      ctx.strokeStyle='#465262'; ctx.lineWidth=10; ctx.lineCap='round';
+      [-1,1].forEach(k=>{
+        const x=k*d/2;
+        ctx.beginPath(); ctx.moveTo(TX({x:x,y:ye-1.15}),TY({x:x,y:ye-1.15}));
+        ctx.lineTo(TX({x:x,y:ye+0.5}),TY({x:x,y:ye+0.5})); ctx.stroke();
+      });
+      [A,B].forEach(q=>{ dot(q,'#e8eef6',6); });
+
+      ctx.strokeStyle='#e8eef6'; ctx.lineWidth=3; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(TX(A),TY(A)); ctx.lineTo(TX(P),TY(P)); ctx.lineTo(TX(B),TY(B)); ctx.stroke();
+
+      const al=Math.asin(Math.min(0.999,d));
+      ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(150,170,190,.5)'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(TX(P),TY(P)); ctx.lineTo(TX(P),TY(P)-Math.max(30,hh*view.s+10)); ctx.stroke(); ctx.restore();
+
+      ctx.strokeStyle='rgba(76,201,240,.9)'; ctx.lineWidth=2;
+      [-1,1].forEach(k=>{
+        ctx.beginPath();
+        const a1=-Math.PI/2 + k*al;
+        ctx.arc(TX(P),TY(P),44,Math.min(-Math.PI/2,a1),Math.max(-Math.PI/2,a1)); ctx.stroke();
+      });
+
+      ctx.font='600 14px -apple-system,"PingFang SC",sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle='#4cc9f0';
+      ctx.fillText('α',TX(P)-27,TY(P)-40); ctx.fillText('α',TX(P)+27,TY(P)-40);
+
+      const F=1/(2*Math.sqrt(Math.max(1e-6,1-d*d)));
+      const lp=22+28*Math.min(F,2.4);
+      [A,B].forEach(q=>{
+        const dx=q.x-P.x, dy=q.y-P.y, m=Math.hypot(dx,dy)||1;
+        const tip={x:P.x+dx/m*(lp/view.s), y:P.y+dy/m*(lp/view.s)};
+        arrow(P,tip,'#f2c14e','F');
+      });
+
+      ctx.beginPath(); ctx.arc(TX(P),TY(P),8,0,7);
+      ctx.fillStyle='#4cc9f0'; ctx.shadowColor='#4cc9f0'; ctx.shadowBlur=12; ctx.fill(); ctx.shadowBlur=0;
+      ctx.strokeStyle='#ff8c42'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(TX(P),TY(P)+8); ctx.lineTo(TX(P),TY(P)+24); ctx.stroke();
+      ctx.fillStyle='#ff8c42'; ctx.fillRect(TX(P)-14,TY(P)+24,28,18);
+      ctx.fillStyle='#0b0f14'; ctx.font='700 12px sans-serif'; ctx.fillText('G',TX(P),TY(P)+34);
+
+      const yD=ye+0.34;
+      ctx.strokeStyle='rgba(242,193,78,.85)'; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.moveTo(TX({x:-d/2,y:yD}),TY({x:-d/2,y:yD}));
+      ctx.lineTo(TX({x:d/2,y:yD}),TY({x:d/2,y:yD})); ctx.stroke();
+      [-1,1].forEach(k=>{
+        ctx.beginPath(); ctx.moveTo(TX({x:k*d/2,y:yD}),TY({x:k*d/2,y:yD})-6);
+        ctx.lineTo(TX({x:k*d/2,y:yD}),TY({x:k*d/2,y:yD})+6); ctx.stroke();
+      });
+      ctx.fillStyle='#f2c14e'; ctx.font='600 14px -apple-system,sans-serif';
+      ctx.fillText('d = '+d.toFixed(2)+' L',TX({x:0,y:yD}),TY({x:0,y:yD})-15);
+
+      document.getElementById('f2').textContent=(al*180/Math.PI).toFixed(1)+'°';
+      document.getElementById('f3').textContent=F.toFixed(2)+' G';
+      document.getElementById('stat3').innerHTML='两绳夹角 <b id="fmin">'+(180-2*al*180/Math.PI).toFixed(0)+'°</b>';
+    },
+    card:`<h3>⑤ 晾衣架：两根竖直杆上的"活结"</h3>
+      <p>两根竖直杆，间距 d 可调；绳长固定；两端系在杆上，能沿杆上下滑；中间挂一个<b>光滑</b>钩码——钩能沿绳自由滑。</p>
+      <p>钩光滑 → 同一条绳张力处处相等 → 两侧水平分量必须抵消 → 两侧与竖直的夹角一定相等。</p>
+      <p>几何 <em>sin α = d / L</em>，平衡 <em>2F cos α = G</em>，所以 <strong>F = G·L / (2√(L²−d²))</strong>。</p>
+      <p>式子里只有 d 和 L。<strong>d 不变，绳在杆上怎么上下滑，F 一点不变；只有把两杆拉开，F 才涨。</strong></p>`,
+    steps:`<h3>解题三步</h3><ol>
+      <li>先判"是不是一根绳 + 光滑钩"——是，则张力处处相等，两侧角必相等。</li>
+      <li>写几何：sin α = d / L（d 两杆间距，L 整根绳长）。</li>
+      <li>写平衡：2F cos α = G，代入得 F = GL/(2√(L²−d²))，再讨论 d 怎么变。</li>
+      </ol><div class="tip"><b>口诀</b>：一绳同张力，两角必相等；只有距离变，拉力才会变。</div>
+      <p style="margin-top:8px"><a href="liangyijia.html" style="color:#4cc9f0;text-decoration:none;font-weight:600">→ 专题页：T–d/L 曲线和数值</a></p>`,
+    trans:`四个变力模型加一个生活原型，齐了：<b>方向不变→直线，大小不变→圆，两力等大→中垂线，夹角不变→圆弧，一绳挂钩→只由距离定。</b>`
   }
 ];
 
@@ -234,17 +322,18 @@ function resize(){
   draw();
 }
 
-let state={m:0, p:0.32, playing:true, phase:1.1};
+let state={m:0, p:0.32, h2:0.5, playing:true, phase:1.1};
 let view={s:120, ox:0, oy:0};
 
-function computeView(points){
+function computeView(points, pad){
+  if(pad===undefined) pad=0.42;
   let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
   for(const q of points){
     if(q.x<minx)minx=q.x; if(q.x>maxx)maxx=q.x;
     if(q.y<miny)miny=q.y; if(q.y>maxy)maxy=q.y;
   }
-  minx=Math.min(minx,O.x,P.x)-0.42; maxx=Math.max(maxx,O.x,P.x)+0.42;
-  miny=Math.min(miny,O.y,P.y)-0.42; maxy=Math.max(maxy,O.y,P.y)+0.42;
+  minx=Math.min(minx,O.x,P.x)-pad; maxx=Math.max(maxx,O.x,P.x)+pad;
+  miny=Math.min(miny,O.y,P.y)-pad; maxy=Math.max(maxy,O.y,P.y)+pad;
   const bw=maxx-minx, bh=maxy-miny;
   const s=Math.min(CW/bw, CH/bh);
   return {s, ox:CW/2 - s*(minx+maxx)/2, oy:CH/2 + s*(miny+maxy)/2};
@@ -295,6 +384,7 @@ function draw(){
   const M=MODELS[state.m];
   M.th = state.m===3 ? R(parseFloat(document.getElementById('th').value)) : M.th;
 
+  if(M.custom){ M.draw(); return; }
   const pts = M.locus();
   const all = pts.concat([O,P]);
   view = computeView(all);
@@ -344,6 +434,14 @@ function applyModel(){
   const M=MODELS[state.m];
   slabel.textContent = M.label;
   document.getElementById('throw').style.display = state.m===3 ? 'flex':'none';
+  document.getElementById('rowH').style.display = state.m===4 ? 'flex':'none';
+  if(state.m===4){
+    document.getElementById('s1').innerHTML='α = <b id="f2">—</b>';
+    document.getElementById('s2').innerHTML='F = <b id="f3">—</b>';
+  }else{
+    document.getElementById('s1').innerHTML='F₂ = <b id="f2">—</b>';
+    document.getElementById('s2').innerHTML='F₃ = <b id="f3">—</b>';
+  }
   document.getElementById('card').innerHTML = M.card;
   document.getElementById('steps').innerHTML = M.steps;
   document.getElementById('trans').innerHTML = M.trans;
@@ -367,6 +465,10 @@ sl.addEventListener('input', ()=>{
   draw();
 });
 
+document.getElementById('sh2').addEventListener('input', e=>{
+  state.playing=false; state.h2 = +e.target.value/1000; draw();
+});
+
 ths.addEventListener('input', ()=>{
   document.getElementById('thv').textContent = ths.value+'°';
   draw();
@@ -386,7 +488,7 @@ function tick(){
 applyModel();
 // 支持 #0..#3 直达某个模型（方便截图与上课直接打开）
 const hm=parseInt((location.hash||'').replace('#',''),10);
-if(!isNaN(hm)&&hm>=0&&hm<4){
+if(!isNaN(hm)&&hm>=0&&hm<5){
   state.m=hm; state.playing=false; state.p=0.42;
   [...document.querySelectorAll('#tabs button')].forEach((x,i)=>x.classList.toggle('on', i===hm));
   applyModel(); sl.value=Math.round(state.p*1000);
