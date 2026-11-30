@@ -266,7 +266,14 @@ function arrow(a,b,color,label){
   ctx.closePath(); ctx.fillStyle=color; ctx.fill();
   ctx.shadowBlur=0;
   if(label){
-    const mx=(x1+x2)/2, my=(y1+y2)/2;
+    const L=Math.hypot(x2-x1,y2-y1);
+    const nx=-(y2-y1)/L, ny=(x2-x1)/L, off=19;
+    // 标签沿法线偏移，选离原点更远的一侧，避免压住别的箭头
+    const ox0=TX(O), oy0=TY(O);
+    const c1={x:(x1+x2)/2+nx*off, y:(y1+y2)/2+ny*off};
+    const c2={x:(x1+x2)/2-nx*off, y:(y1+y2)/2-ny*off};
+    const d1=Math.hypot(c1.x-ox0,c1.y-oy0), d2=Math.hypot(c2.x-ox0,c2.y-oy0);
+    const mx=d1>=d2?c1.x:c2.x, my=d1>=d2?c1.y:c2.y;
     ctx.font='600 15px -apple-system,"PingFang SC",sans-serif';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     const w=ctx.measureText(label).width+10;
