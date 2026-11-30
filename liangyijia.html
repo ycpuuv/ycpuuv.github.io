@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晾衣架模型 · 距离决定拉力</title>
+<style>
+:root{--bg:#0b0f14;--panel:#141a21;--line:#232b36;--fg:#e8eef6;--dim:#93a1b1;
+--gold:#f2c14e;--cyan:#4cc9f0;--orange:#ff8c42;--green:#4ade80;--red:#ff5c5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+padding:14px 14px 40px;max-width:860px;margin:0 auto}
+h1{font-size:23px;margin:6px 0 6px}h1 span{color:var(--gold)}
+.sub{color:var(--dim);font-size:14px;margin:0 0 14px}
+.sub b{color:var(--gold);font-weight:600}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:14px;
+background:radial-gradient(circle at 50% 35%,#151b23,#0b0f14)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px}
+.row+.row{margin-top:8px}
+.row label{font-size:14px;color:var(--dim);white-space:nowrap;min-width:84px}
+input[type=range]{-webkit-appearance:none;flex:1;height:26px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#2a3542;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+background:var(--gold);margin-top:-8px;box-shadow:0 0 0 4px rgba(242,193,78,.18)}
+input[type=range]::-moz-range-track{height:6px;background:#2a3542;border-radius:3px}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--gold)}
+.val{color:var(--gold);font-weight:600;min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.stats div{flex:1 1 120px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+padding:8px 10px;font-size:13.5px;color:var(--dim)}
+.stats b{display:block;font-size:20px;color:var(--fg);font-variant-numeric:tabular-nums}
+.stats .g b{color:var(--gold)} .stats .c b{color:var(--cyan)} .stats .o b{color:var(--orange)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);
+border-radius:12px;padding:12px 14px;margin:12px 0}
+.card h3{font-size:17px;margin:0 0 8px;color:var(--gold)}
+.card p{margin:6px 0;font-size:15px}
+.card ol{margin:6px 0 0 -12px;padding-left:26px}
+.card li{font-size:15px;margin:7px 0}
+.card em{color:var(--cyan);font-style:normal;font-weight:600}
+.card strong{color:var(--gold)}
+.tip{margin-top:10px;padding:8px 10px;background:#1b232c;border-radius:8px;font-size:14px;color:var(--dim)}
+.tip b{color:var(--green)}
+.trans{color:var(--dim);font-size:14.5px;border-top:1px dashed var(--line);padding-top:12px;margin-top:16px}
+.trans b{color:var(--gold)}
+a.back{display:inline-block;margin-top:14px;color:var(--cyan);text-decoration:none;font-size:14.5px}
+footer{color:#5d6b7a;font-size:12.5px;text-align:center;margin-top:22px}
+#scene{max-width:600px;margin:0 auto}
+</style>
+</head>
+<body>
+
+<h1>晾衣架模型 · <span>距离决定拉力</span></h1>
+<p class="sub">同一条绳，张力处处相等。两个挂点一拉远，绳就绷紧——<b>拉力只在"距离"变的时候变，绳整体上下移动是变不了的</b>。</p>
+
+<canvas id="scene"></canvas>
+
+<div class="panel">
+  <div class="row">
+    <label>两点间距 d</label>
+    <input type="range" id="sd" min="200" max="980" value="500">
+    <span class="val" id="vd">0.50 L</span>
+  </div>
+  <div class="row">
+    <label>整体升降 h</label>
+    <input type="range" id="sh" min="-90" max="90" value="0">
+    <span class="val" id="vh">0</span>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="g">F（每根绳） <b id="vt">0.58 G</b></div>
+  <div class="c">夹角 α <b id="va">30.0°</b></div>
+  <div>两绳夹角 <b id="v2a">120°</b></div>
+</div>
+
+<canvas id="curve" style="height:190px"></canvas>
+
+<div class="card">
+  <h3>为什么距离一变，拉力就变</h3>
+  <p>绳长 L 和两点间距 d 一定，重物的位置就唯一确定了。设每段绳与<b>竖直方向</b>的夹角为 α：</p>
+  <p>几何：<em>sin α = d / L</em>　　平衡：水平方向两根绳拉力相等（同一条绳），所以两侧 α 相等；竖直方向 <em>2F cos α = G</em>。</p>
+  <p>合起来：<strong>F = G / (2cos α) = G·L / (2√(L² − d²))</strong>。</p>
+  <p>这个式子里只有 d 和 L，没有"高度"。所以——<strong>d 变了，F 就变；高度变了，F 一动不动。</strong></p>
+  <div class="tip"><b>关键</b>：d/L 越大，绳越接近水平，cos α 越小，F 涨得越快。d/L = 0.9 时，拉力已经是重物重量的 1.15 倍；d/L = 0.99 时，是 3.6 倍。这就是"晾衣绳不能绷太紧"的定量解释。</div>
+</div>
+
+<div class="card">
+  <h3>课堂上值得追问的三件事</h3>
+  <ol>
+    <li>为什么两侧拉力一定相等？—— 同一条绳，同一段绳里张力处处相等。</li>
+    <li>为什么两侧与竖直的夹角一定相等？—— 水平方向合力为零，F sin α₁ = F sin α₂，所以 α₁ = α₂。</li>
+    <li>把重物往一边拨会怎样？—— 光滑挂钩会自己滑回中点；卡住不动的挂钩，靠的是摩擦力。</li>
+  </ol>
+</div>
+
+<p class="trans">所以"晾衣绳别绷太紧"不是经验之谈，是 <b>F = GL/(2√(L²−d²))</b> 在提醒你：d 接近 L 的时候，分母趋近于零。</p>
+
+<a class="back" href="li-dongtai.html">← 回到：力的动态平衡四种模型</a>
+<footer>拖动滑块 · 深色屏在教室里更清楚</footer>
+
+<script>
+const R = d=>d*Math.PI/180;
+
+/* ================= 场景 ================= */
+const sc = document.getElementById('scene'), sctx = sc.getContext('2d');
+let SW=0, SH=0, SCALE=1;
+function fitScene(){
+  const dpr = window.devicePixelRatio||1;
+  SW = Math.min(600, document.documentElement.clientWidth - 28);
+  SCALE = SW*0.90/1.33;
+  SH = Math.max(300, Math.round(58 + 0.63*SCALE + 34));
+  sc.width = Math.round(SW*dpr); sc.height = Math.round(SH*dpr);
+  sc.style.height = SH+'px';
+  sctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+/* 曲线画布 */
+const cu = document.getElementById('curve'), cctx = cu.getContext('2d');
+let UW=0, UH=0;
+function fitCurve(){
+  const dpr = window.devicePixelRatio||1;
+  UW = Math.min(600, document.documentElement.clientWidth - 28); UH = 190;
+  cu.width = Math.round(UW*dpr); cu.height = Math.round(UH*dpr);
+  cctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+let D = 0.5, HGT = 0;          // d/L, 整体升降（世界单位）
+const LROPE = 1;
+
+const T_of = d => 1/(2*Math.sqrt(Math.max(1e-6, 1-d*d)));
+
+function arrowLine(ctx,x1,y1,x2,y2,color,w){
+  const ang=Math.atan2(y2-y1,x2-x1), hl=11, hw=0.42;
+  ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-hl*0.9*Math.cos(ang), y2-hl*0.9*Math.sin(ang)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-hl*Math.cos(ang-hw), y2-hl*Math.sin(ang-hw));
+  ctx.lineTo(x2-hl*Math.cos(ang+hw), y2-hl*Math.sin(ang+hw));
+  ctx.closePath(); ctx.fillStyle=color; ctx.fill();
+}
+
+function drawScene(){
+  if(!SW) return;
+  sctx.clearRect(0,0,SW,SH);
+  const s = SCALE;     // 世界单位 → 像素
+  const cx = SW/2, cy = 58 + HGT*s;
+
+  const A = {x:-D/2, y:0}, B = {x:D/2, y:0};
+  const hh = 0.5*Math.sqrt(Math.max(0,1-D*D));
+  const P = {x:0, y:-hh};
+  const TX = p => cx + p.x*s;
+  const TY = p => cy - p.y*s;
+
+  // 横杆（挂点所在）
+  sctx.strokeStyle='#3a4655'; sctx.lineWidth=6; sctx.lineCap='round';
+  sctx.beginPath(); sctx.moveTo(TX(A)-30,TY(A)); sctx.lineTo(TX(B)+30,TY(B)); sctx.stroke();
+  // 支点
+  [A,B].forEach(p=>{
+    sctx.beginPath(); sctx.arc(TX(p),TY(p),7,0,7);
+    sctx.fillStyle='#8b98a8'; sctx.fill();
+  });
+
+  // 竖直参考线
+  sctx.save(); sctx.setLineDash([5,6]); sctx.strokeStyle='rgba(140,160,185,.45)'; sctx.lineWidth=1.5;
+  sctx.beginPath(); sctx.moveTo(TX(P),TY(P)); sctx.lineTo(TX(P),TY(P)-hh*s-28); sctx.stroke();
+  sctx.restore();
+
+  // 两根绳
+  sctx.strokeStyle='#e8eef6'; sctx.lineWidth=3; sctx.lineCap='round';
+  sctx.beginPath(); sctx.moveTo(TX(A),TY(A)); sctx.lineTo(TX(P),TY(P));
+  sctx.lineTo(TX(B),TY(B)); sctx.stroke();
+
+  // 夹角 α（在 P 处，绳与竖直之间）
+  const alpha = Math.asin(Math.min(0.999,D));
+  sctx.strokeStyle='rgba(76,201,240,.85)'; sctx.lineWidth=2;
+  sctx.beginPath();
+  sctx.arc(TX(P),TY(P), 46, -Math.PI/2, -Math.PI/2 - alpha, true);
+  sctx.stroke();
+  sctx.beginPath();
+  sctx.arc(TX(P),TY(P), 46, -Math.PI/2, -Math.PI/2 + alpha, false);
+  sctx.stroke();
+
+  sctx.font='600 15px -apple-system,"PingFang SC",sans-serif';
+  sctx.fillStyle='#4cc9f0'; sctx.textAlign='center'; sctx.textBaseline='middle';
+  sctx.fillText('α', TX(P)-30, TY(P)-40);
+  sctx.fillText('α', TX(P)+30, TY(P)-40);
+
+  // 拉力箭头（沿绳向外，长度随 F）
+  const F = T_of(D);
+  const lenPx = 26 + 34*Math.min(F,2.6);
+  [A,B].forEach(q=>{
+    const dx=q.x-P.x, dy=q.y-P.y, m=Math.hypot(dx,dy);
+    const ex=TX(P)+dx/m*lenPx, ey=TY(P)-dy/m*lenPx;
+    arrowLine(sctx, TX(P),TY(P), ex, ey, '#f2c14e', 3.4);
+    sctx.fillStyle='#f2c14e'; sctx.font='600 14px -apple-system,sans-serif';
+    sctx.fillText('F', ex+ (dx>0?12:-12), ey-8);
+  });
+
+  // 重物
+  sctx.beginPath(); sctx.arc(TX(P),TY(P),9,0,7);
+  sctx.fillStyle='#ff8c42'; sctx.shadowColor='#ff8c42'; sctx.shadowBlur=14; sctx.fill(); sctx.shadowBlur=0;
+  sctx.strokeStyle='#ff8c42'; sctx.lineWidth=2;
+  sctx.beginPath(); sctx.moveTo(TX(P),TY(P)+9); sctx.lineTo(TX(P),TY(P)+30); sctx.stroke();
+  sctx.fillStyle='#ff8c42';
+  sctx.fillRect(TX(P)-16, TY(P)+30, 32, 20);
+  sctx.fillStyle='#0b0f14'; sctx.font='700 13px -apple-system,sans-serif';
+  sctx.fillText('G', TX(P), TY(P)+41);
+}
+
+function drawCurve(){
+  if(!UW) return;
+  const W=UW, Hh=UH, pad={l:38,r:12,t:16,b:26};
+  cctx.clearRect(0,0,W,Hh);
+  const x = d => pad.l + (d-0.2)/(0.98-0.2)*(W-pad.l-pad.r);
+  const ymax = 4;
+  const y = t => Hh-pad.b - Math.min(t,ymax)/ymax*(Hh-pad.t-pad.b);
+
+  // 坐标轴
+  cctx.strokeStyle='#2a3542'; cctx.lineWidth=1.5;
+  cctx.beginPath(); cctx.moveTo(pad.l,pad.t); cctx.lineTo(pad.l,Hh-pad.b);
+  cctx.lineTo(W-pad.r,Hh-pad.b); cctx.stroke();
+  cctx.fillStyle='#93a1b1'; cctx.font='11px -apple-system,sans-serif'; cctx.textAlign='right';
+  for(let t=1;t<=4;t++){ cctx.fillText(t+'G', pad.l-6, y(t)+4); }
+  cctx.textAlign='center';
+  for(const d of [0.2,0.4,0.6,0.8,0.9]){ cctx.fillText(d.toFixed(1), x(d), Hh-pad.b+15); }
+  cctx.fillStyle='#6d7c8c'; cctx.fillText('d / L', W-pad.r-18, Hh-6);
+
+  // 曲线
+  cctx.strokeStyle='#4cc9f0'; cctx.lineWidth=2.6; cctx.beginPath();
+  for(let i=0;i<=200;i++){
+    const d=0.2+(0.98-0.2)*i/200, t=T_of(d);
+    i? cctx.lineTo(x(d),y(t)) : cctx.moveTo(x(d),y(t));
+  }
+  cctx.stroke();
+
+  // 危险区
+  cctx.fillStyle='rgba(255,92,92,.10)';
+  cctx.fillRect(x(0.9),pad.t, W-pad.r-x(0.9), Hh-pad.b-pad.t);
+
+  // 当前点
+  const t=T_of(D);
+  cctx.beginPath(); cctx.arc(x(D),y(t),6,0,7);
+  cctx.fillStyle='#f2c14e'; cctx.shadowColor='#f2c14e'; cctx.shadowBlur=12; cctx.fill(); cctx.shadowBlur=0;
+  cctx.strokeStyle='rgba(242,193,78,.5)'; cctx.lineWidth=1.5;
+  cctx.beginPath(); cctx.moveTo(x(D),y(t)); cctx.lineTo(x(D),Hh-pad.b); cctx.stroke();
+}
+
+function update(){
+  const F = T_of(D), alpha = Math.asin(Math.min(0.999,D));
+  document.getElementById('vd').textContent = D.toFixed(2)+' L';
+  document.getElementById('vh').textContent = (HGT>=0?'+':'')+(HGT*100).toFixed(0);
+  document.getElementById('vt').textContent = F.toFixed(2)+' G';
+  document.getElementById('va').textContent = (alpha*180/Math.PI).toFixed(1)+'°';
+  document.getElementById('v2a').textContent = (180-2*alpha*180/Math.PI).toFixed(0)+'°';
+  drawScene(); drawCurve();
+}
+
+document.getElementById('sd').addEventListener('input', e=>{ D = +e.target.value/1000; update(); });
+document.getElementById('sh').addEventListener('input', e=>{ HGT = +e.target.value/100; update(); });
+
+new ResizeObserver(()=>{ const hm=location.hash.match(/d=([0-9.]+)/);
+if(hm){ D=Math.min(0.98,Math.max(0.2,parseFloat(hm[1]))); document.getElementById('sd').value=Math.round(D*1000); }
+fitScene(); fitCurve(); update(); }).observe(document.body);
+const hm=location.hash.match(/d=([0-9.]+)/);
+if(hm){ D=Math.min(0.98,Math.max(0.2,parseFloat(hm[1]))); document.getElementById('sd').value=Math.round(D*1000); }
+fitScene(); fitCurve(); update();
+</script>
+</body>
+</html>
