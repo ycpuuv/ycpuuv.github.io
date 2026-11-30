@@ -220,46 +220,76 @@ const MODELS = [
       </ol><div class="tip"><b>口诀</b>：夹角不变走圆弧，正弦定理定大小。</div>`,
     trans:`四个模型，四个词：<b>直线、圆、中垂线、圆弧</b>。做题时先问自己一句——"哪一个没变"，答案就出来了。`
   },
-  { // ⑤ 晾衣架：两根竖直杆
+  { // ⑤ 晾衣架：一固定、一可升降
     custom:true, lo:0, hi:1,
     label:'两杆间距 d',
     draw(){
       const L=1;
-      const d = 0.25 + state.p*0.70;
-      const ye = -0.30 + (state.h2-0.5)*0.95;
-      const hh = 0.5*Math.sqrt(Math.max(0.0001, L*L-d*d));
-      const A={x:-d/2,y:ye}, B={x:d/2,y:ye}, P={x:0,y:ye-hh};
+      const d = 0.28 + state.p*0.62;              // 两杆间距
+      const al = Math.asin(Math.min(0.999,d));    // sinα = d/L
+      const tan = Math.tan(al), cot = 1/tan;
+      let b = (state.h2-0.5)*1.0;                 // 右端相对左端的高度差
+      const bmax = 0.85*d*cot;
+      if(b> bmax) b= bmax;
+      if(b<-bmax) b=-bmax;
+      const u = (d - b*tan)/2;
+      const h = u*cot;
+      const A={x:-d/2,y:0}, B={x:d/2,y:b}, P={x:-b*tan/2, y:-h};
 
-      view = computeView([A,B,P,{x:-d/2,y:ye-1.15},{x:d/2,y:ye+0.5},{x:0,y:P.y-0.6}], 0.08);
+      view = computeView([A,B,P,{x:-d/2,y:-1.3},{x:d/2,y:0.95},{x:0,y:-1.35}], 0.06);
       ctx.clearRect(0,0,CW,CH);
 
+      // 两根竖直杆
       ctx.strokeStyle='#465262'; ctx.lineWidth=10; ctx.lineCap='round';
       [-1,1].forEach(k=>{
         const x=k*d/2;
-        ctx.beginPath(); ctx.moveTo(TX({x:x,y:ye-1.15}),TY({x:x,y:ye-1.15}));
-        ctx.lineTo(TX({x:x,y:ye+0.5}),TY({x:x,y:ye+0.5})); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(TX({x:x,y:-1.3}),TY({x:x,y:-1.3}));
+        ctx.lineTo(TX({x:x,y:0.95}),TY({x:x,y:0.95})); ctx.stroke();
       });
-      [A,B].forEach(q=>{ dot(q,'#e8eef6',6); });
 
+      // 左端固定（方形），右端可动（圆点）
+      ctx.fillStyle='#e8eef6';
+      ctx.fillRect(TX(A)-6,TY(A)-6,12,12);
+      dot(B,'#e8eef6',7);
+
+      // 高度参考线 + b 标注
+      ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(150,170,190,.45)'; ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.moveTo(TX(A),TY(A)); ctx.lineTo(TX({x:d/2,y:0}),TY(A)); ctx.stroke();
+      ctx.restore();
+      if(Math.abs(b)>0.02){
+        const xb=d/2+0.055;
+        ctx.strokeStyle='#8b98a8'; ctx.lineWidth=1.6;
+        ctx.beginPath(); ctx.moveTo(TX({x:xb,y:0}),TY({x:xb,y:0})); ctx.lineTo(TX({x:xb,y:b}),TY({x:xb,y:b})); ctx.stroke();
+        [-1,1].forEach(k=>{
+          const q={x:xb,y:k*b/2};
+          ctx.beginPath(); ctx.moveTo(TX(q)-5,TY(q)); ctx.lineTo(TX(q)+5,TY(q)); ctx.stroke();
+        });
+        ctx.fillStyle='#93a1b1'; ctx.font='600 13px -apple-system,sans-serif';
+        ctx.textAlign='left'; ctx.textBaseline='middle';
+        ctx.fillText('b',TX({x:xb,y:b/2})+8,TY({x:xb,y:b/2}));
+      }
+
+      // 绳
       ctx.strokeStyle='#e8eef6'; ctx.lineWidth=3; ctx.lineCap='round';
       ctx.beginPath(); ctx.moveTo(TX(A),TY(A)); ctx.lineTo(TX(P),TY(P)); ctx.lineTo(TX(B),TY(B)); ctx.stroke();
 
-      const al=Math.asin(Math.min(0.999,d));
+      // 竖直参考线
       ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(150,170,190,.5)'; ctx.lineWidth=1.4;
-      ctx.beginPath(); ctx.moveTo(TX(P),TY(P)); ctx.lineTo(TX(P),TY(P)-Math.max(30,hh*view.s+10)); ctx.stroke(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(TX(P),TY(P)); ctx.lineTo(TX(P),TY(P)-Math.max(30,h*view.s*0.85)); ctx.stroke(); ctx.restore();
 
+      // α 角（两侧恒相等）
       ctx.strokeStyle='rgba(76,201,240,.9)'; ctx.lineWidth=2;
       [-1,1].forEach(k=>{
         ctx.beginPath();
         const a1=-Math.PI/2 + k*al;
         ctx.arc(TX(P),TY(P),44,Math.min(-Math.PI/2,a1),Math.max(-Math.PI/2,a1)); ctx.stroke();
       });
-
       ctx.font='600 14px -apple-system,"PingFang SC",sans-serif';
       ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillStyle='#4cc9f0';
       ctx.fillText('α',TX(P)-27,TY(P)-40); ctx.fillText('α',TX(P)+27,TY(P)-40);
 
+      // 拉力
       const F=1/(2*Math.sqrt(Math.max(1e-6,1-d*d)));
       const lp=22+28*Math.min(F,2.4);
       [A,B].forEach(q=>{
@@ -268,6 +298,7 @@ const MODELS = [
         arrow(P,tip,'#f2c14e','F');
       });
 
+      // 钩码
       ctx.beginPath(); ctx.arc(TX(P),TY(P),8,0,7);
       ctx.fillStyle='#4cc9f0'; ctx.shadowColor='#4cc9f0'; ctx.shadowBlur=12; ctx.fill(); ctx.shadowBlur=0;
       ctx.strokeStyle='#ff8c42'; ctx.lineWidth=2;
@@ -275,7 +306,8 @@ const MODELS = [
       ctx.fillStyle='#ff8c42'; ctx.fillRect(TX(P)-14,TY(P)+24,28,18);
       ctx.fillStyle='#0b0f14'; ctx.font='700 12px sans-serif'; ctx.fillText('G',TX(P),TY(P)+34);
 
-      const yD=ye+0.34;
+      // 间距 d
+      const yD=0.80;
       ctx.strokeStyle='rgba(242,193,78,.85)'; ctx.lineWidth=1.8;
       ctx.beginPath(); ctx.moveTo(TX({x:-d/2,y:yD}),TY({x:-d/2,y:yD}));
       ctx.lineTo(TX({x:d/2,y:yD}),TY({x:d/2,y:yD})); ctx.stroke();
@@ -283,25 +315,26 @@ const MODELS = [
         ctx.beginPath(); ctx.moveTo(TX({x:k*d/2,y:yD}),TY({x:k*d/2,y:yD})-6);
         ctx.lineTo(TX({x:k*d/2,y:yD}),TY({x:k*d/2,y:yD})+6); ctx.stroke();
       });
-      ctx.fillStyle='#f2c14e'; ctx.font='600 14px -apple-system,sans-serif';
-      ctx.fillText('d = '+d.toFixed(2)+' L',TX({x:0,y:yD}),TY({x:0,y:yD})-15);
+      ctx.fillStyle='#f2c14e'; ctx.font='600 14px -apple-system,sans-serif'; ctx.textAlign='center';
+      ctx.fillText('d = '+d.toFixed(2)+' L',TX({x:0,y:yD}),TY({x:0,y:yD})-14);
 
       document.getElementById('f2').textContent=(al*180/Math.PI).toFixed(1)+'°';
       document.getElementById('f3').textContent=F.toFixed(2)+' G';
-      document.getElementById('stat3').innerHTML='两绳夹角 <b id="fmin">'+(180-2*al*180/Math.PI).toFixed(0)+'°</b>';
+      document.getElementById('stat3').innerHTML='高度差 b <b id="fmin">'+(b>=0?'+':'')+b.toFixed(2)+' L</b>';
     },
-    card:`<h3>⑤ 晾衣架：两根竖直杆上的"活结"</h3>
-      <p>两根竖直杆，间距 d 可调；绳长固定；两端系在杆上，能沿杆上下滑；中间挂一个<b>光滑</b>钩码——钩能沿绳自由滑。</p>
-      <p>钩光滑 → 同一条绳张力处处相等 → 两侧水平分量必须抵消 → 两侧与竖直的夹角一定相等。</p>
-      <p>几何 <em>sin α = d / L</em>，平衡 <em>2F cos α = G</em>，所以 <strong>F = G·L / (2√(L²−d²))</strong>。</p>
-      <p>式子里只有 d 和 L。<strong>d 不变，绳在杆上怎么上下滑，F 一点不变；只有把两杆拉开，F 才涨。</strong></p>`,
+    card:`<h3>⑤ 晾衣架：一端固定，一端能升降</h3>
+      <p>两根竖直杆，间距 d；<b>左端固定，右端可沿杆上下滑</b>；绳长固定；中间挂光滑钩码——钩能沿绳自由滑。</p>
+      <p>钩光滑 → 两侧张力相等 → 两侧水平分量必须抵消 → <strong>两侧与竖直的夹角恒相等，都是 α</strong>。</p>
+      <p>而整根绳的水平跨度是 d、总长是 L，所以 <em>sin α = d / L</em>，<strong>跟两端高度差毫无关系</strong>。平衡给出 <em>2F cos α = G</em>，于是</p>
+      <p><strong>F = G·L / (2√(L²−d²))</strong>。</p>
+      <p>右端上下移动时，钩码会沿绳左右平移（往高处那一侧反而跑向低处），绳子形状变了，<strong>但 α 和 F 一点不变</strong>。只有改 d 或换绳长，F 才变。</p>`,
     steps:`<h3>解题三步</h3><ol>
-      <li>先判"是不是一根绳 + 光滑钩"——是，则张力处处相等，两侧角必相等。</li>
-      <li>写几何：sin α = d / L（d 两杆间距，L 整根绳长）。</li>
-      <li>写平衡：2F cos α = G，代入得 F = GL/(2√(L²−d²))，再讨论 d 怎么变。</li>
-      </ol><div class="tip"><b>口诀</b>：一绳同张力，两角必相等；只有距离变，拉力才会变。</div>
+      <li>确认"一根绳 + 光滑钩"：张力处处相等，两侧角必相等。</li>
+      <li>把两端高度差直接忽略：水平跨度 d、总长 L，直接 sin α = d/L。</li>
+      <li>平衡方程 2F cos α = G → F = GL/(2√(L²−d²))，只随 d 变。</li>
+      </ol><div class="tip"><b>口诀</b>：一绳同张力，两角必相等；长短只看跨度，高低全不影响。</div>
       <p style="margin-top:8px"><a href="liangyijia.html" style="color:#4cc9f0;text-decoration:none;font-weight:600">→ 专题页：T–d/L 曲线和数值</a></p>`,
-    trans:`四个变力模型加一个生活原型，齐了：<b>方向不变→直线，大小不变→圆，两力等大→中垂线，夹角不变→圆弧，一绳挂钩→只由距离定。</b>`
+    trans:`五个模型收口：<b>方向不变→直线，大小不变→圆，两力等大→中垂线，夹角不变→圆弧，一绳挂钩→只看跨度。</b>`
   }
 ];
 
@@ -492,6 +525,8 @@ if(!isNaN(hm)&&hm>=0&&hm<5){
   state.m=hm; state.playing=false; state.p=0.42;
   [...document.querySelectorAll('#tabs button')].forEach((x,i)=>x.classList.toggle('on', i===hm));
   applyModel(); sl.value=Math.round(state.p*1000);
+  const hh=(location.hash.match(/h=(\d+)/)||[])[1];
+  if(hh){ state.h2=+hh/1000; document.getElementById('sh2').value=hh; draw(); }
 }
 new ResizeObserver(resize).observe(cv);
 resize();
