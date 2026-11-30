@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拉密定理 = 外接圆直径 · 力三角形的圆</title>
+<style>
+:root{--bg:#080b10;--panel:rgba(20,26,33,.85);--line:#222b36;--fg:#e9eff7;--dim:#8fa0b3;
+--gold:#f3c65a;--cyan:#49c9f0;--orange:#ff8c42;--green:#4ade80;--red:#ff5c5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+padding:16px 14px 44px;max-width:880px;margin:0 auto;
+background:
+ radial-gradient(1200px 600px at 50% -10%, rgba(243,198,90,.07), transparent 60%),
+ radial-gradient(900px 500px at 100% 100%, rgba(73,201,240,.06), transparent 60%),
+ var(--bg)}
+header{text-align:center;margin:10px 0 18px}
+.kicker{font-size:12.5px;letter-spacing:3px;color:var(--gold);opacity:.85;margin-bottom:6px}
+h1{font-size:24px;margin:0;letter-spacing:.5px;font-weight:700}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{color:var(--dim);font-size:14px;margin:8px auto 0;max-width:640px;line-height:1.7}
+.rule{height:1px;margin:16px auto;max-width:520px;
+background:linear-gradient(90deg,transparent,rgba(243,198,90,.55),transparent)}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:16px;
+background:radial-gradient(circle at 50% 30%,#121a23,#080b10 70%);
+box-shadow:0 18px 50px rgba(0,0,0,.45) inset, 0 0 0 1px rgba(255,255,255,.02)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin:12px 0;
+backdrop-filter:blur(6px)}
+.row{display:flex;align-items:center;gap:10px}
+.row+.row{margin-top:8px}
+.row label{font-size:13.5px;color:var(--dim);white-space:nowrap;min-width:72px}
+.row .v{color:var(--gold);font-weight:700;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;flex:1;height:26px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;
+background:linear-gradient(90deg,rgba(243,198,90,.7),#2a3542)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+background:var(--gold);margin-top:-8.5px;box-shadow:0 0 0 4px rgba(243,198,90,.16),0 0 14px rgba(243,198,90,.5)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--gold)}
+.eqbox{background:linear-gradient(180deg,rgba(243,198,90,.10),rgba(243,198,90,.02));
+border:1px solid rgba(243,198,90,.35);border-radius:14px;padding:12px;margin:12px 0}
+.eqbox .t{font-size:13px;color:var(--dim);letter-spacing:1px;margin-bottom:8px;text-align:center}
+.eq{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+font-size:16px;font-variant-numeric:tabular-nums}
+.eq .n{color:var(--fg);font-weight:700}
+.eq .x{color:var(--dim)}
+.eq .s{color:var(--gold)}
+.eq .b{color:var(--green);font-size:18px}
+.bars{margin-top:10px}
+.bar{height:9px;border-radius:5px;background:#1a222c;overflow:hidden;margin:6px 0;position:relative}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));width:0%;
+transition:width .18s ease}
+.barlab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.card h3{font-size:16.5px;margin:0 0 10px;color:var(--gold);letter-spacing:.5px}
+.card h3 span{color:var(--dim);font-weight:400;font-size:13px;margin-left:6px;letter-spacing:0}
+.card p{margin:8px 0;font-size:15px}
+ol.steps{margin:6px 0 0 -10px;padding-left:26px;counter-reset:s}
+ol.steps li{font-size:15px;margin:9px 0;position:relative}
+ol.steps li b{color:var(--gold)}
+.card em{color:var(--cyan);font-style:normal;font-weight:600}
+.card strong{color:var(--gold)}
+.tip{margin-top:10px;padding:9px 11px;background:#131a22;border-radius:9px;font-size:14px;color:var(--dim);
+border-left:3px solid var(--green)}
+.tip b{color:var(--green)}
+.trans{color:var(--dim);font-size:14.5px;border-top:1px dashed var(--line);padding-top:14px;margin-top:18px;text-align:center}
+.trans b{color:var(--gold)}
+a.back{display:block;text-align:center;margin-top:16px;color:var(--cyan);text-decoration:none;font-size:14.5px}
+footer{color:#56657a;font-size:12.5px;text-align:center;margin-top:24px}
+@media(max-width:420px){h1{font-size:20px} .eq{font-size:14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">VECTOR TRIANGLE · GEOMETRY</div>
+  <h1>拉密定理，就是力三角形的<em>外接圆直径</em></h1>
+  <p class="sub">三个力平衡 → 首尾相接 → 一个三角形。这个三角形有唯一的外接圆。<br>而"每个力 ÷ 它所对角的正弦"那个相等的常数，不是别的，正是这个圆的直径。</p>
+</header>
+<div class="rule"></div>
+
+<canvas id="cv"></canvas>
+
+<div class="panel">
+  <div class="row">
+    <label>夹角 θ</label>
+    <input type="range" id="sth" min="55" max="140" value="90">
+    <span class="v" id="vth">90°</span>
+  </div>
+  <div class="row">
+    <label>分角 β</label>
+    <input type="range" id="sb" min="5" max="95" value="40">
+    <span class="v" id="vb">40°</span>
+  </div>
+</div>
+
+<div class="eqbox">
+  <div class="t">三个比值，任何时刻都相等 —— 而且都等于外接圆直径</div>
+  <div class="eq">
+    <span class="s">F₂/sinβ</span><span class="x">=</span>
+    <span class="s">F₃/sinγ</span><span class="x">=</span>
+    <span class="s">G/sin(180°−θ)</span>
+    <span class="b">≡</span>
+    <span class="n" id="e2r" style="color:var(--gold);font-size:18px">—</span>
+  </div>
+  <div class="bars">
+    <div class="barlab"><span>F₂ / sinβ</span><span id="r1">—</span></div>
+    <div class="bar"><i id="b1"></i></div>
+    <div class="barlab"><span>F₃ / sinγ</span><span id="r2">—</span></div>
+    <div class="bar"><i id="b2"></i></div>
+    <div class="barlab"><span>G / sin(180°−θ)</span><span id="r3">—</span></div>
+    <div class="bar"><i id="b3"></i></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <label style="min-width:70px">内切圆 r</label>
+    <span class="v" id="vr">—</span>
+    <label style="min-width:auto">最大值</label>
+    <span class="v" id="vrm">—</span>
+  </div>
+  <div class="bar"><i id="br"></i></div>
+  <div class="barlab"><span>β = γ 时 r 最大 —— 也就是两个力相等</span><span id="pr">—</span></div>
+</div>
+
+<div class="card">
+  <h3>为什么一定相等<span>——四步，每一步都不能跳</span></h3>
+  <ol class="steps">
+    <li><b>闭合：</b>三个力平衡，矢量首尾相接必然回到起点，于是围成一个三角形。三条边，就是三个力的大小。</li>
+    <li><b>对角：</b>三角形的每个内角，等于"另外两个力夹角"的补角。因为力在顶点处是沿边延长出去的，夹角取的是外角。</li>
+    <li><b>同一个圆：</b>任意三角形都有唯一外接圆，半径 R 满足 <em>a/sin A = 2R</em>（正弦定理）。这一条对任何三角形都成立，跟物理无关——是纯几何。</li>
+    <li><b>补角：</b>sin(180°−θ) = sinθ，所以"力除以它的内对角"和"力除以另两力夹角的正弦"是同一个数。拉密定理到这里就成了正弦定理的一个改写。</li>
+  </ol>
+  <div class="tip"><b>所以</b>：拉密常数不是算出来的巧合，它是<b>那个外接圆的直径</b>。三条边不同长、三个角不同大，但"边除对角"全都等于同一个 2R——这是圆的属性。</div>
+</div>
+
+<div class="card">
+  <h3>这一个圆，同时解释了三个模型</h3>
+  <p><strong>① 为什么"夹角不变"时轨迹是圆弧。</strong>θ 固定 → G 所对的角固定 → 由 a = 2R sinA，R 就被锁死了。G 是一条定弦，顶点只能在这个<b>定圆</b>的弧上滑动。所谓"辅助圆"，就是外接圆本身。</p>
+  <p><strong>② 为什么力有上限 G/sinθ。</strong>圆里最长的弦是直径。当某个力恰好变成直径（它所对的角为 90°），它就取到最大值 2R = G/sinθ。公式里看不出道理，圆上一眼就明白。</p>
+  <p><strong>③ 为什么"两力相等"时最特别。</strong>内切圆半径 <em>r = 4R·sin(A/2)sin(B/2)sin(C/2)</em>。A 与 R 定住后，β=γ 时 r 取最大——此时三角形是等腰的，而等腰正是"两力大小相等、关于竖直方向对称"。<b>内切圆最大 = 两力等大的那一刻。</b></p>
+  <div class="tip"><b>一句话记住</b>：<b>外接圆管"比值"，内切圆管"相等"。</b>外接圆给上限，内切圆给对称。</div>
+</div>
+
+<p class="trans">圆画出来，公式就不用背了：<b>比值是直径，上限是直径，对称是内切圆最大。</b></p>
+<a class="back" href="li-dongtai.html">← 回到：力的动态平衡五种模型</a>
+<footer>拖动滑块看三个比值始终同步 · 深色屏在教室里更清楚</footer>
+
+<script>
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let CW=0, CH=0, DPR=1;
+function fit(){
+  DPR=window.devicePixelRatio||1;
+  CW=Math.min(820, document.documentElement.clientWidth-28);
+  CH=Math.round(Math.min(520, Math.max(320, CW*0.72)));
+  cv.width=Math.round(CW*DPR); cv.height=Math.round(CH*DPR);
+  cv.style.height=CH+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+const R2D=x=>x*180/Math.PI, D2R=x=>x*Math.PI/180;
+
+let TH=90, BETA=40;
+
+function geom(){
+  const A = D2R(180-TH);        // 顶点 A 的内角（对应 G）
+  const B = D2R(BETA);
+  const C = Math.PI-A-B;
+  const a = 1;                  // G
+  const b = Math.sin(B)/Math.sin(A);   // 对 B → F₂
+  const c = Math.sin(C)/Math.sin(A);   // 对 C → F₃
+  // 顶点：Vb=(0,0), Vc=(a,0), Va 在上方
+  const Vb={x:0,y:0}, Vc={x:a,y:0};
+  const x=(c*c+a*a-b*b)/(2*a), y=Math.sqrt(Math.max(1e-9, c*c-x*x));
+  const Va={x,y};
+  const R=a/(2*Math.sin(A));
+  const Oc={x:a/2, y:0.5/Math.tan(A)};
+  const peri=a+b+c;
+  const Oi={x:(a*Va.x+b*Vb.x+c*Vc.x)/peri, y:(a*Va.y+b*Vb.y+c*Vc.y)/peri};
+  const area=0.5*a*y, s=peri/2, r=area/s;
+  return {A,B,C,a,b,c,Va,Vb,Vc,R,Oc,Oi,r};
+}
+
+let view={s:200,ox:0,oy:0};
+const TX=p=>view.ox+view.s*p.x, TY=p=>view.oy-view.s*p.y;
+
+function arrow(a,b,color,label){
+  const x1=TX(a),y1=TY(a),x2=TX(b),y2=TY(b);
+  const ang=Math.atan2(y2-y1,x2-x1), hl=12, hw=0.4;
+  ctx.strokeStyle=color; ctx.lineWidth=3; ctx.lineCap='round';
+  ctx.shadowColor=color; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-hl*0.9*Math.cos(ang),y2-hl*0.9*Math.sin(ang)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-hl*Math.cos(ang-hw),y2-hl*Math.sin(ang-hw));
+  ctx.lineTo(x2-hl*Math.cos(ang+hw),y2-hl*Math.sin(ang+hw));
+  ctx.closePath(); ctx.fillStyle=color; ctx.fill(); ctx.shadowBlur=0;
+  if(label){
+    const L=Math.hypot(x2-x1,y2-y1)||1;
+    const nx=-(y2-y1)/L, ny=(x2-x1)/L;
+    const cx=(x1+x2)/2, cy=(y1+y2)/2;
+    const c1={x:cx+nx*17,y:cy+ny*17}, c2={x:cx-nx*17,y:cy-ny*17};
+    const ox=TX({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+    const pick=Math.hypot(c1.x-CW/2,c1.y-CH/2)>Math.hypot(c2.x-CW/2,c2.y-CH/2)?c1:c2;
+    ctx.font='600 14px -apple-system,"PingFang SC",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const w=ctx.measureText(label).width+12;
+    ctx.fillStyle='rgba(8,11,16,.85)'; ctx.fillRect(pick.x-w/2,pick.y-11,w,22);
+    ctx.fillStyle=color; ctx.fillText(label,pick.x,pick.y+1);
+  }
+}
+
+function angleArc(V,P,Q,label,color){
+  const a1=Math.atan2(TY(P)-TY(V),TX(P)-TX(V));
+  const a2=Math.atan2(TY(Q)-TY(V),TX(Q)-TX(V));
+  let d=a2-a1; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
+  ctx.strokeStyle=color; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.arc(TX(V),TY(V),34,Math.min(a1,a1+d),Math.max(a1,a1+d)); ctx.stroke();
+  const am=a1+d/2;
+  ctx.font='600 12.5px -apple-system,sans-serif'; ctx.fillStyle=color;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(label, TX(V)+Math.cos(am)*50, TY(V)+Math.sin(am)*50);
+}
+
+function draw(){
+  const g=geom();
+  // 视野
+  const pts=[g.Va,g.Vb,g.Vc];
+  const pad=Math.max(0.18, g.R*0.16);
+  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  for(const p of pts){minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x);miny=Math.min(miny,p.y);maxy=Math.max(maxy,p.y);}
+  const cx=(minx+maxx)/2, cy=(miny+maxy)/2;
+  const halfW=Math.max(maxx-minx, 2*g.R)+pad*2, halfH=Math.max(maxy-miny, 2*g.R)+pad*2;
+  const s=Math.min(CW/halfW, CH/halfH);
+  view={s, ox:CW/2 - s*cx, oy:CH/2 + s*cy};
+
+  ctx.clearRect(0,0,CW,CH);
+
+  // 外接圆
+  ctx.save();
+  ctx.setLineDash([7,7]); ctx.lineWidth=1.6;
+  ctx.strokeStyle='rgba(243,198,90,.62)';
+  ctx.beginPath(); ctx.arc(TX(g.Oc),TY(g.Oc),g.R*s,0,7); ctx.stroke();
+  ctx.restore();
+  // 圆心 O
+  ctx.beginPath(); ctx.arc(TX(g.Oc),TY(g.Oc),3.4,0,7); ctx.fillStyle='rgba(243,198,90,.9)'; ctx.fill();
+  // 半径 R
+  ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(243,198,90,.45)'; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.moveTo(TX(g.Oc),TY(g.Oc)); ctx.lineTo(TX(g.Va),TY(g.Va)); ctx.stroke(); ctx.restore();
+  ctx.font='600 13px -apple-system,sans-serif'; ctx.fillStyle='#f3c65a'; ctx.textAlign='center';
+  ctx.fillText('R', (TX(g.Oc)+TX(g.Va))/2+10, (TY(g.Oc)+TY(g.Va))/2-6);
+
+  // 内切圆
+  ctx.save();
+  ctx.setLineDash([4,5]); ctx.lineWidth=1.5;
+  ctx.strokeStyle='rgba(73,201,240,.55)';
+  ctx.beginPath(); ctx.arc(TX(g.Oi),TY(g.Oi),g.r*s,0,7); ctx.stroke();
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(TX(g.Oi),TY(g.Oi),3,0,7); ctx.fillStyle='rgba(73,201,240,.9)'; ctx.fill();
+  ctx.font='600 12.5px -apple-system,sans-serif'; ctx.fillStyle='#49c9f0';
+  ctx.fillText('r', TX(g.Oi)+12, TY(g.Oi)-10);
+
+  // 三边：G(黄) / F₂(青) / F₃(橙)
+  let dia=null;
+  if(Math.abs(g.A-Math.PI/2)<0.035) dia='a';
+  else if(Math.abs(g.B-Math.PI/2)<0.035) dia='b';
+  else if(Math.abs(g.C-Math.PI/2)<0.035) dia='c';
+  arrow(g.Vb,g.Vc,'#f3c65a', dia==='a'?'':'G');
+  arrow(g.Va,g.Vc,'#49c9f0', dia==='b'?'':'F₂');
+  arrow(g.Va,g.Vb,'#ff8c42', dia==='c'?'':'F₃');
+
+  if(dia){
+    const side = dia==='a'?[g.Vb,g.Vc]: dia==='b'?[g.Va,g.Vc]:[g.Va,g.Vb];
+    const name = dia==='a'?'G': dia==='b'?'F₂':'F₃';
+    ctx.save(); ctx.setLineDash([]); ctx.strokeStyle='rgba(74,222,128,.85)';
+    ctx.lineWidth=7; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(TX(side[0]),TY(side[0])); ctx.lineTo(TX(side[1]),TY(side[1])); ctx.stroke();
+    ctx.restore();
+    const mx=(TX(side[0])+TX(side[1]))/2, my=(TY(side[0])+TY(side[1]))/2;
+    const dx=TX(side[1])-TX(side[0]), dy=TY(side[1])-TY(side[0]), Ln=Math.hypot(dx,dy)||1;
+    let nx=-dy/Ln, ny=dx/Ln;
+    const tc={x:TX(g.Oc)-mx, y:TY(g.Oc)-my};
+    if(nx*tc.x+ny*tc.y>0){ nx=-nx; ny=-ny; }
+    const lx=mx+nx*30, ly=my+ny*30;
+    const txt=name+' = 2R（直径）';
+    ctx.font='700 13.5px -apple-system,"PingFang SC",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const w=ctx.measureText(txt).width+14;
+    ctx.fillStyle='rgba(8,11,16,.9)'; ctx.fillRect(lx-w/2, ly-12, w, 24);
+    ctx.fillStyle='#4ade80'; ctx.fillText(txt, lx, ly);
+  }
+
+  // 角度弧
+  angleArc(g.Va,g.Vb,g.Vc,'180°−θ','rgba(243,198,90,.85)');
+  angleArc(g.Vb,g.Va,g.Vc,'β','rgba(73,201,240,.85)');
+  angleArc(g.Vc,g.Va,g.Vb,'γ','rgba(255,140,66,.85)');
+
+  // 顶点 + 角标
+  [[g.Va,'A'],[g.Vb,'B'],[g.Vc,'C']].forEach(([p,n])=>{
+    ctx.beginPath(); ctx.arc(TX(p),TY(p),4.6,0,7); ctx.fillStyle='#e9eff7'; ctx.fill();
+    ctx.font='600 13px -apple-system,sans-serif'; ctx.fillStyle='#8fa0b3';
+    ctx.fillText(n, TX(p)+ (n==='A'?-2:10), TY(p)+ (n==='A'?-14:16));
+  });
+
+  update(g);
+}
+
+function update(g){
+  const k2 = g.a/Math.sin(g.A);       // = 2R
+  document.getElementById('e2r').textContent = k2.toFixed(3)+' G';
+  const vals=[
+    g.b/Math.sin(g.B), g.c/Math.sin(g.C), g.a/Math.sin(g.A)
+  ];
+  const mx=Math.max(...vals);
+  ['r1','r2','r3'].forEach((id,i)=>{
+    document.getElementById(id).textContent=vals[i].toFixed(3);
+    document.getElementById('b'+(i+1)).style.width=(vals[i]/mx*100).toFixed(1)+'%';
+  });
+  const betaMax=(TH)/2*Math.PI/180;
+  const rmax=4*g.R*Math.sin(g.A/2)*Math.sin(betaMax/2)*Math.sin(betaMax/2);
+  const rr=Math.min(1, g.r/rmax);
+  document.getElementById('vr').textContent=g.r.toFixed(3)+' G';
+  document.getElementById('vrm').textContent=rmax.toFixed(3)+' G';
+  const br=document.getElementById('br');
+  br.style.width=(rr*100).toFixed(1)+'%';
+  br.style.background = rr>0.985 ? 'linear-gradient(90deg,#4ade80,#a7f3d0)' : 'linear-gradient(90deg,#49c9f0,#f3c65a)';
+  document.getElementById('pr').textContent=(rr*100).toFixed(1)+'%';
+  document.getElementById('vth').textContent=TH+'°';
+  const bmax=TH-5;
+  const sb=document.getElementById('sb');
+  if(+sb.max!==bmax){ sb.max=bmax; }
+  if(BETA>bmax){ BETA=bmax; sb.value=bmax; }
+  document.getElementById('vb').textContent=BETA+'°';
+}
+
+document.getElementById('sth').addEventListener('input',e=>{
+  TH=+e.target.value;
+  if(BETA>TH-5){ BETA=TH-5; document.getElementById('sb').value=BETA; }
+  draw();
+});
+document.getElementById('sb').addEventListener('input',e=>{ BETA=+e.target.value; draw(); });
+
+new ResizeObserver(()=>{fit();draw();}).observe(document.body);
+fit(); draw();
+</script>
+</body>
+</html>
