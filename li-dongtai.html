@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>力的动态平衡 · 四种模型</title>
+<style>
+:root{--bg:#0b0f14;--panel:#141a21;--line:#232b36;--fg:#e8eef6;--dim:#93a1b1;
+--gold:#f2c14e;--cyan:#4cc9f0;--orange:#ff8c42;--green:#4ade80;--red:#ff5c5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+padding:14px 14px 40px;max-width:860px;margin:0 auto}
+h1{font-size:23px;margin:6px 0 6px;letter-spacing:.5px}
+h1 span{color:var(--gold)}
+.sub{color:var(--dim);font-size:14px;margin:0 0 14px;line-height:1.6}
+.sub b{color:var(--gold);font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1 1 120px;background:var(--panel);color:var(--dim);border:1px solid var(--line);
+border-radius:10px;padding:10px 6px;font-size:15px;font-weight:600;cursor:pointer;transition:.15s}
+.tabs button.on{background:#1d2836;color:var(--gold);border-color:var(--gold)}
+canvas{width:100%;display:block;background:radial-gradient(circle at 50% 40%,#151b23,#0b0f14);
+border:1px solid var(--line);border-radius:14px;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px}
+.row+.row{margin-top:10px}
+.row label{font-size:14px;color:var(--dim);white-space:nowrap;min-width:52px}
+input[type=range]{-webkit-appearance:none;flex:1;height:26px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#2a3542;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+background:var(--gold);margin-top:-8px;box-shadow:0 0 0 4px rgba(242,193,78,.18)}
+input[type=range]::-moz-range-track{height:6px;background:#2a3542;border-radius:3px}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-radius:50%;background:var(--gold)}
+button.act{background:#1d2836;color:var(--fg);border:1px solid var(--line);border-radius:9px;
+padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+button.act:active{background:#26313f}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.stats div{flex:1 1 128px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+padding:8px 10px;font-size:14px;color:var(--dim)}
+.stats b{display:block;font-size:19px;color:var(--fg);letter-spacing:.5px}
+.stats .c b{color:var(--cyan)} .stats .o b{color:var(--orange)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);
+border-radius:12px;padding:12px 14px;margin:12px 0}
+.card h3{font-size:17px;margin:0 0 8px;color:var(--gold)}
+.card p{margin:6px 0;font-size:15px}
+.card ol{margin:6px 0 0 -12px;padding-left:26px}
+.card li{font-size:15px;margin:7px 0}
+.card em{color:var(--cyan);font-style:normal;font-weight:600}
+.card strong{color:var(--gold)}
+.card .tip{margin-top:10px;padding:8px 10px;background:#1b232c;border-radius:8px;font-size:14px;color:var(--dim)}
+.card .tip b{color:var(--green)}
+.trans{color:var(--dim);font-size:14.5px;border-top:1px dashed var(--line);padding-top:12px;margin-top:16px}
+.trans b{color:var(--gold)}
+footer{color:#5d6b7a;font-size:12.5px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+
+<h1>力的动态平衡 · <span>四种模型</span></h1>
+<p class="sub">三个力平衡，其中一个恒定（重力 G）。<b>看第二个力"什么没变"，就知道第三个力的末端往哪走</b>：方向不变→直线，大小不变→圆，两力等大→中垂线，夹角不变→圆弧。</p>
+
+<nav class="tabs" id="tabs">
+  <button data-m="0" class="on">① 方向不变</button>
+  <button data-m="1">② 大小不变</button>
+  <button data-m="2">③ 两力等大</button>
+  <button data-m="3">④ 夹角不变</button>
+</nav>
+
+<canvas id="cv"></canvas>
+
+<div class="panel">
+  <div class="row">
+    <label id="slabel">位置</label>
+    <input type="range" id="sl" min="0" max="1000" value="320">
+  </div>
+  <div class="row" id="throw" style="display:none">
+    <label>定角 θ</label>
+    <input type="range" id="th" min="50" max="140" value="90">
+    <span id="thv" style="color:var(--gold);font-weight:600;min-width:44px;text-align:right">90°</span>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="c">F₂ = <b id="f2">—</b></div>
+  <div class="o">F₃ = <b id="f3">—</b></div>
+  <div id="stat3">F₃ 最小 = <b id="fmin">—</b></div>
+</div>
+
+<div class="card" id="card"></div>
+<div class="card" id="steps"></div>
+<p class="trans" id="trans"></p>
+
+<footer>拖动滑块或让动画自己走 · 深色屏在教室里更清楚</footer>
+
+<script>
+/* ================= 数学设定 =================
+   O = 原点；P = G 的末端；G 从 O 指向 P，长度取 1
+   三个力首尾相接闭合：G(O→P) + F₂(P→Q) + F₃(Q→O) = 0
+*/
+const O = {x:0, y:0};
+const P = {x:0, y:-1};
+const G = 1;
+
+const R = (d)=>d*Math.PI/180;
+const SUB = {2:'₂', 3:'₃'};
+
+/* ---------- 四个模型 ---------- */
+const U1 = {x:Math.cos(R(30)), y:Math.sin(R(30))};   // 模型一：F₂ 方向固定（与竖直成 60°）
+
+const MODELS = [
+  { // ① 方向不变
+    lo:0, hi:1.5,
+    label:'F₂ 的大小',
+    pos(t){
+      const Q = {x:P.x+U1.x*t, y:P.y+U1.y*t};
+      return {Q, f2:t, f3:dist(Q,O)};
+    },
+    locus(){ return sample(this.lo, this.hi, 90).map(t=>this.pos(t).Q); },
+    minT(){ // 垂足
+      const d = t=>dist(this.pos(t).Q, O);
+      let best=0, bv=1e9;
+      for(let i=0;i<=1200;i++){const t=this.lo+(this.hi-this.lo)*i/1200; const v=d(t); if(v<bv){bv=v;best=t;}}
+      return {t:best, v:bv};
+    },
+    card:`<h3>① 一个力方向不变</h3>
+      <p>F₂ 的方向锁死，只有长短在变。把 G 画成固定的有向线段，从 G 的末端沿 F₂ 的方向引一条直线——<em>F₃ 的末端必然在这条直线上滑动</em>。</p>
+      <p>从 G 的起点向这条直线作垂线，垂足处 <strong>F₃ 最小</strong>，且 F₃<sub>min</sub> = G·sin α（α 是方向不变那个力与竖直方向的夹角）。</p>`,
+    steps:`<h3>解题三步</h3><ol>
+      <li>定 G：大小、方向都不动，先把这条线段画死。</li>
+      <li>定线：从 G 的末端，沿"方向不变"的力画一条直线。</li>
+      <li>作垂：从 G 的起点向这条直线作垂线段，长度就是 F₃ 的最小值，此时 F₂ 与该直线垂直。</li>
+      </ol><div class="tip"><b>口诀</b>：方向不变走直线，垂线段最短。</div>`,
+    trans:`如果那个力不是<b>方向不变</b>，而是<b>大小不变</b>呢？——轨迹就从直线变成了圆。`
+  },
+  { // ② 大小不变
+    lo:0, hi:Math.PI*2, r:0.6,
+    label:'F₂ 的方向',
+    pos(t){
+      const Q = {x:P.x+this.r*Math.cos(t), y:P.y+this.r*Math.sin(t)};
+      return {Q, f2:this.r, f3:dist(Q,O)};
+    },
+    locus(){ return sample(this.lo, this.hi, 120).map(t=>this.pos(t).Q); },
+    minT(){
+      let best=0,bv=1e9;
+      for(let i=0;i<=1440;i++){const t=this.lo+(this.hi-this.lo)*i/1440; const v=this.pos(t).f3; if(v<bv){bv=v;best=t;}}
+      return {t:best, v:bv};
+    },
+    card:`<h3>② 一个力大小不变</h3>
+      <p>F₂ 长度锁死，方向随便转——它的末端就在以 G 末端为圆心、以 F₂ 为半径的<em>圆</em>上跑。</p>
+      <p>F₃ 就是圆心到圆上那一点的距离，所以 <strong>G − F₂ ≤ F₃ ≤ G + F₂</strong>。两点与圆心共线时取极值：靠近 G 起点一侧最小，跑到另一侧最大。</p>`,
+    steps:`<h3>解题三步</h3><ol>
+      <li>画出 G（固定不动）。</li>
+      <li>以 G 的末端为圆心、以"大小不变"那个力为半径作圆。</li>
+      <li>连心：连线上与 G 起点近的那个交点，F₃ 最小 = G − F₂；远的那个，F₃ 最大 = G + F₂。</li>
+      </ol><div class="tip"><b>口诀</b>：大小不变画个圆，连心线上取极值。</div>`,
+    trans:`如果变化的那两个力恰好<b>一样大</b>呢？圆的半径就不是常数了，改成"两力相等"这个条件。`
+  },
+  { // ③ 两力等大
+    lo:-1.25, hi:1.25,
+    label:'F₂ 的末端位置',
+    pos(t){
+      const Q = {x:t, y:-0.5};
+      return {Q, f2:dist(P,Q), f3:dist(Q,O)};
+    },
+    locus(){ return sample(this.lo, this.hi, 80).map(t=>this.pos(t).Q); },
+    minT(){
+      let best=0,bv=1e9;
+      for(let i=0;i<=1200;i++){const t=this.lo+(this.hi-this.lo)*i/1200; const v=this.pos(t).f3; if(v<bv){bv=v;best=t;}}
+      return {t:best, v:bv};
+    },
+    card:`<h3>③ 两个力大小相等</h3>
+      <p>F₂ = F₃ 时，它们的合力必然沿着<em>两力夹角的角平分线</em>。要平衡重力，合力必须竖直向上——所以这条角平分线是竖直的，两个力关于竖直方向<strong>对称</strong>。</p>
+      <p>于是第三个矢量的末端只能在中垂线上跑：<strong>F = G / (2cos α)</strong>，α 是每个力与竖直方向的夹角。夹角越小力越小，两力几乎竖直向上时，各自趋近 <strong>G/2</strong>。</p>
+      <p><strong>生活实例</strong>：晾衣绳不能绷太紧 —— 同一条绳两段拉力大小相等，张角越小，每段拉力越大；两人对称抬同一个重物；拱桥的拱石两侧受力对称；斧头劈柴时两个侧面受到的支持力对称。</p>`,
+    steps:`<h3>解题三步</h3><ol>
+      <li>画 G，取它的中点。</li>
+      <li>过中点作垂线（中垂线）——第三个矢量的末端一定在这条线上。</li>
+      <li>用 F = G/(2cos α) 比较：α 越小，F 越小；理论下限是 G/2。</li>
+      </ol><div class="tip"><b>口诀</b>：两力等大，角平分线竖直，末端走中垂线。</div>`,
+    trans:`如果这两个力的<b>夹角是个定值</b>，而大小都在变呢？——那就是最后一种，也是考得最多的一种。`
+  },
+  { // ④ 夹角不变
+    lo:0, hi:1, th:R(90),
+    label:'F₂ 的方向',
+    pos(p){
+      const th=this.th;
+      if(p<=0.001) p=0.001; if(p>=0.999) p=0.999;
+      const psi = p*th;                     // 三角形在 P 处的内角
+      const f2 = Math.sin(th-psi)/Math.sin(th);
+      const Q = {x:f2*Math.sin(psi), y:-1+f2*Math.cos(psi)};
+      return {Q, f2, f3:dist(Q,O)};
+    },
+    locus(){
+      const a=[];
+      for(let i=1;i<=140;i++){ a.push(this.pos(i/141).Q); }
+      return a;
+    },
+    minT(){
+      let best=0,bv=1e9;
+      for(let i=1;i<1000;i++){const p=i/1000; const v=this.pos(p).f3; if(v<bv){bv=v;best=p;}}
+      return {t:best, v:bv, norm:true};
+    },
+    card:`<h3>④ 两个力夹角不变</h3>
+      <p>在矢量三角形里，G 是公共边；F₂ 与 F₃ 的夹角 θ 固定，意味着 <strong>G 所对的内角 = 180° − θ 也固定</strong>。</p>
+      <p>对一条定长线段张定角的点，轨迹是一段<em>圆弧</em>（圆周角定理）。设三角形另外两个角为 β、γ，由正弦定理：<strong>F₂/sin β = F₃/sin γ = G/sin θ</strong>，且 <strong>β + γ = θ</strong>（定值）。</p>
+      <p>所以两个力此消彼长：谁对应的角接近 90°，谁就大（上限 G/sin θ）；谁接近 0°，谁就小。</p>
+      <p><strong>解法一 · 辅助圆</strong>：G 是定长弦，第三个顶点对 G 张的角固定，所以它落在一个定圆上；把圆画出来，极值就看圆上离 O 最近、最远的那两点。</p>
+      <p><strong>解法二 · 拉米定理</strong>：三个共点力平衡，每个力除以它所对角的正弦，比值相等 —— <em>G / sin θ = F₂ / sin α = F₃ / sin β</em>，α、β 分别是 G 与 F₃、G 与 F₂ 的夹角，且 α + β = 360° − θ。θ 是定值，分母就定了，哪个角趋近 90°，哪个力就大。</p>`,
+    steps:`<h3>解题三步</h3><ol>
+      <li>画 G 作公共边，G 的对角固定为 180° − θ。</li>
+      <li>第三个顶点就在这段圆弧上滑——这就是"夹角不变"的几何含义。</li>
+      <li>套正弦定理：β + γ = θ 是定值，β 增大 γ 必减小，两个力一个变大一个变小。</li>
+      </ol><div class="tip"><b>口诀</b>：夹角不变走圆弧，正弦定理定大小。</div>`,
+    trans:`四个模型，四个词：<b>直线、圆、中垂线、圆弧</b>。做题时先问自己一句——"哪一个没变"，答案就出来了。`
+  }
+];
+
+/* ---------- 工具 ---------- */
+function dist(a,b){return Math.hypot(a.x-b.x, a.y-b.y);}
+function sample(lo,hi,n){const a=[];for(let i=0;i<=n;i++)a.push(lo+(hi-lo)*i/n);return a;}
+
+/* ---------- 画布 ---------- */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let CW=0, CH=0;
+function resize(){
+  const rect=cv.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  CW=rect.width; CH=Math.max(300, Math.min(470, Math.round(rect.width*0.80)));
+  cv.width=Math.round(CW*dpr); cv.height=Math.round(CH*dpr);
+  cv.style.height=CH+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  draw();
+}
+
+let state={m:0, p:0.32, playing:true, phase:1.1};
+let view={s:120, ox:0, oy:0};
+
+function computeView(points){
+  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  for(const q of points){
+    if(q.x<minx)minx=q.x; if(q.x>maxx)maxx=q.x;
+    if(q.y<miny)miny=q.y; if(q.y>maxy)maxy=q.y;
+  }
+  minx=Math.min(minx,O.x,P.x)-0.42; maxx=Math.max(maxx,O.x,P.x)+0.42;
+  miny=Math.min(miny,O.y,P.y)-0.42; maxy=Math.max(maxy,O.y,P.y)+0.42;
+  const bw=maxx-minx, bh=maxy-miny;
+  const s=Math.min(CW/bw, CH/bh);
+  return {s, ox:CW/2 - s*(minx+maxx)/2, oy:CH/2 + s*(miny+maxy)/2};
+}
+const TX=p=>view.ox+view.s*p.x;
+const TY=p=>view.oy-view.s*p.y;
+
+function arrow(a,b,color,label){
+  const x1=TX(a), y1=TY(a), x2=TX(b), y2=TY(b);
+  if(Math.hypot(x2-x1,y2-y1)<2) return;
+  const ang=Math.atan2(y2-y1,x2-x1), hl=12, hw=0.42;
+  ctx.strokeStyle=color; ctx.lineWidth=3.4; ctx.lineCap='round';
+  ctx.shadowColor=color; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.moveTo(x1,y1);
+  ctx.lineTo(x2-hl*0.9*Math.cos(ang), y2-hl*0.9*Math.sin(ang)); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-hl*Math.cos(ang-hw), y2-hl*Math.sin(ang-hw));
+  ctx.lineTo(x2-hl*Math.cos(ang+hw), y2-hl*Math.sin(ang+hw));
+  ctx.closePath(); ctx.fillStyle=color; ctx.fill();
+  ctx.shadowBlur=0;
+  if(label){
+    const mx=(x1+x2)/2, my=(y1+y2)/2;
+    ctx.font='600 15px -apple-system,"PingFang SC",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const w=ctx.measureText(label).width+10;
+    ctx.fillStyle='rgba(11,15,20,.82)';
+    ctx.fillRect(mx-w/2, my-11, w, 22);
+    ctx.fillStyle=color; ctx.fillText(label, mx, my+1);
+  }
+}
+
+function dot(p,color,r=5){
+  ctx.beginPath(); ctx.arc(TX(p),TY(p),r,0,7); ctx.fillStyle=color;
+  ctx.shadowColor=color; ctx.shadowBlur=12; ctx.fill(); ctx.shadowBlur=0;
+}
+
+function draw(){
+  if(!CW) return;
+  ctx.clearRect(0,0,CW,CH);
+  const M=MODELS[state.m];
+  M.th = state.m===3 ? R(parseFloat(document.getElementById('th').value)) : M.th;
+
+  const pts = M.locus();
+  const all = pts.concat([O,P]);
+  view = computeView(all);
+
+  // 轨迹
+  ctx.save();
+  ctx.setLineDash([6,6]); ctx.lineWidth=2; ctx.strokeStyle='rgba(120,160,200,.55)';
+  ctx.beginPath();
+  pts.forEach((q,i)=> i? ctx.lineTo(TX(q),TY(q)) : ctx.moveTo(TX(q),TY(q)));
+  ctx.stroke();
+  ctx.restore();
+
+  // 极值点
+  const mn = M.minT();
+  const t = M.lo + (M.hi-M.lo)*state.p;
+  const tp = mn.norm ? state.p : t;   // 归一化参数
+  const pt = mn.norm ? mn.t : (mn.t-M.lo)/(M.hi-M.lo);
+
+  // 最小点标记
+  const qmin = mn.norm ? M.pos(mn.t).Q : M.pos(mn.t).Q;
+  ctx.beginPath(); ctx.arc(TX(qmin),TY(qmin),8,0,7);
+  ctx.strokeStyle='rgba(74,222,128,.9)'; ctx.lineWidth=2; ctx.stroke();
+
+  // 三个力
+  const cur = M.pos(t);
+  arrow(O,P,'#f2c14e','G');
+  arrow(P,cur.Q,'#4cc9f0', state.m===1?'F₂（定长）':'F₂');
+  arrow(cur.Q,O,'#ff8c42','F₃');
+
+  dot(O,'#e8eef6',4);
+  dot(cur.Q,'#4cc9f0',6);
+
+  // 读数
+  const f2=cur.f2, f3=cur.f3;
+  document.getElementById('f2').textContent = (f2).toFixed(2)+' G';
+  document.getElementById('f3').textContent = (f3).toFixed(2)+' G';
+  const st3=document.getElementById('stat3');
+  if(state.m===3){ st3.innerHTML='力最大上限 G/sinθ = <b id="fmin">'+(1/Math.sin(M.th)).toFixed(2)+' G</b>'; }
+  else { st3.innerHTML='F₃ 最小 = <b id="fmin">'+mn.v.toFixed(2)+' G</b>'; }
+}
+
+/* ---------- 交互 ---------- */
+const sl=document.getElementById('sl'), ths=document.getElementById('th'),
+      slabel=document.getElementById('slabel');
+
+function applyModel(){
+  const M=MODELS[state.m];
+  slabel.textContent = M.label;
+  document.getElementById('throw').style.display = state.m===3 ? 'flex':'none';
+  document.getElementById('card').innerHTML = M.card;
+  document.getElementById('steps').innerHTML = M.steps;
+  document.getElementById('trans').innerHTML = M.trans;
+  state.p = state.m===3 ? 0.35 : 0.32;
+  sl.value = Math.round(state.p*1000);
+  draw();
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  [...document.querySelectorAll('#tabs button')].forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  state.m = +b.dataset.m;
+  applyModel();
+});
+
+sl.addEventListener('input', ()=>{
+  state.playing=false;
+  state.p = +sl.value/1000;
+  if(state.m===3) state.phase = Math.acos(1-2*state.p);
+  draw();
+});
+
+ths.addEventListener('input', ()=>{
+  document.getElementById('thv').textContent = ths.value+'°';
+  draw();
+});
+
+/* 自动播放 */
+function tick(){
+  if(state.playing){
+    state.phase += 0.0075;                      // 慢速
+    state.p = 0.5 - 0.5*Math.cos(state.phase);
+    sl.value = Math.round(state.p*1000);
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+
+applyModel();
+// 支持 #0..#3 直达某个模型（方便截图与上课直接打开）
+const hm=parseInt((location.hash||'').replace('#',''),10);
+if(!isNaN(hm)&&hm>=0&&hm<4){
+  state.m=hm; state.playing=false; state.p=0.42;
+  [...document.querySelectorAll('#tabs button')].forEach((x,i)=>x.classList.toggle('on', i===hm));
+  applyModel(); sl.value=Math.round(state.p*1000);
+}
+new ResizeObserver(resize).observe(cv);
+resize();
+tick();
+</script>
+</body>
+</html>
