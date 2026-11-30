@@ -91,6 +91,9 @@ footer{color:#56657a;font-size:12.5px;text-align:center;margin-top:24px}
     <input type="range" id="sb" min="5" max="95" value="40">
     <span class="v" id="vb">40°</span>
   </div>
+  <div class="row">
+    <button id="tg" style="flex:1;background:#151d26;color:#8fa0b3;border:1px solid #222b36;border-radius:9px;padding:8px;font-size:13.5px;font-weight:600">＋ 显示内切圆（可选）</button>
+  </div>
 </div>
 
 <div class="eqbox">
@@ -112,7 +115,7 @@ footer{color:#56657a;font-size:12.5px;text-align:center;margin-top:24px}
   </div>
 </div>
 
-<div class="panel">
+<div class="panel" id="rwrap" style="display:none">
   <div class="row">
     <label style="min-width:70px">内切圆 r</label>
     <span class="v" id="vr">—</span>
@@ -138,8 +141,8 @@ footer{color:#56657a;font-size:12.5px;text-align:center;margin-top:24px}
   <h3>这一个圆，同时解释了三个模型</h3>
   <p><strong>① 为什么"夹角不变"时轨迹是圆弧。</strong>θ 固定 → G 所对的角固定 → 由 a = 2R sinA，R 就被锁死了。G 是一条定弦，顶点只能在这个<b>定圆</b>的弧上滑动。所谓"辅助圆"，就是外接圆本身。</p>
   <p><strong>② 为什么力有上限 G/sinθ。</strong>圆里最长的弦是直径。当某个力恰好变成直径（它所对的角为 90°），它就取到最大值 2R = G/sinθ。公式里看不出道理，圆上一眼就明白。</p>
-  <p><strong>③ 为什么"两力相等"时最特别。</strong>内切圆半径 <em>r = 4R·sin(A/2)sin(B/2)sin(C/2)</em>。A 与 R 定住后，β=γ 时 r 取最大——此时三角形是等腰的，而等腰正是"两力大小相等、关于竖直方向对称"。<b>内切圆最大 = 两力等大的那一刻。</b></p>
-  <div class="tip"><b>一句话记住</b>：<b>外接圆管"比值"，内切圆管"相等"。</b>外接圆给上限，内切圆给对称。</div>
+  <p><strong>③ 内切圆不是工具，只是一面旗子。</strong>它的半径 <em>r = 4R·sin(A/2)sin(B/2)sin(C/2)</em>：A 和 R 定住后，β = γ 时 r 最大——而 β = γ 就是等腰，就是两个力大小相等。<b>所以"内切圆撑到最大"只是"两力相等"的另一种说法，它不参与解题。</b></p>
+  <div class="tip"><b>说实话</b>：动态平衡的四个真工具是矢量三角形、正弦定理、相似三角形、外接圆。<b>内切圆高考基本不考，不必背公式</b>——知道它能当"两力相等"的指示灯就够了。上面那个按钮可以关掉它，图会更干净。</div>
 </div>
 
 <p class="trans">圆画出来，公式就不用背了：<b>比值是直径，上限是直径，对称是内切圆最大。</b></p>
@@ -159,7 +162,7 @@ function fit(){
 }
 const R2D=x=>x*180/Math.PI, D2R=x=>x*Math.PI/180;
 
-let TH=90, BETA=40;
+let TH=90, BETA=40, SHOW_IN=false;
 
 function geom(){
   const A = D2R(180-TH);        // 顶点 A 的内角（对应 G）
@@ -227,8 +230,9 @@ function draw(){
   const pad=Math.max(0.18, g.R*0.16);
   let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
   for(const p of pts){minx=Math.min(minx,p.x);maxx=Math.max(maxx,p.x);miny=Math.min(miny,p.y);maxy=Math.max(maxy,p.y);}
-  const cx=(minx+maxx)/2, cy=(miny+maxy)/2;
-  const halfW=Math.max(maxx-minx, 2*g.R)+pad*2, halfH=Math.max(maxy-miny, 2*g.R)+pad*2;
+  // 以圆心为基准取景，保证外接圆完整落在画布里
+  const cx=g.Oc.x, cy=g.Oc.y;
+  const halfW=2*(g.R+pad), halfH=2*(g.R+pad);
   const s=Math.min(CW/halfW, CH/halfH);
   view={s, ox:CW/2 - s*cx, oy:CH/2 + s*cy};
 
@@ -248,7 +252,8 @@ function draw(){
   ctx.font='600 13px -apple-system,sans-serif'; ctx.fillStyle='#f3c65a'; ctx.textAlign='center';
   ctx.fillText('R', (TX(g.Oc)+TX(g.Va))/2+10, (TY(g.Oc)+TY(g.Va))/2-6);
 
-  // 内切圆
+  // 内切圆（可选）
+  if(SHOW_IN){
   ctx.save();
   ctx.setLineDash([4,5]); ctx.lineWidth=1.5;
   ctx.strokeStyle='rgba(73,201,240,.55)';
@@ -257,6 +262,7 @@ function draw(){
   ctx.beginPath(); ctx.arc(TX(g.Oi),TY(g.Oi),3,0,7); ctx.fillStyle='rgba(73,201,240,.9)'; ctx.fill();
   ctx.font='600 12.5px -apple-system,sans-serif'; ctx.fillStyle='#49c9f0';
   ctx.fillText('r', TX(g.Oi)+12, TY(g.Oi)-10);
+  }
 
   // 三边：G(黄) / F₂(青) / F₃(橙)
   let dia=null;
@@ -337,6 +343,15 @@ document.getElementById('sth').addEventListener('input',e=>{
   draw();
 });
 document.getElementById('sb').addEventListener('input',e=>{ BETA=+e.target.value; draw(); });
+document.getElementById('tg').addEventListener('click',()=>{
+  SHOW_IN=!SHOW_IN;
+  const b=document.getElementById('tg');
+  b.textContent = SHOW_IN ? '－ 隐藏内切圆' : '＋ 显示内切圆（可选）';
+  b.style.color = SHOW_IN ? '#49c9f0' : '#8fa0b3';
+  b.style.borderColor = SHOW_IN ? '#1f6feb88' : '#222b36';
+  document.getElementById('rwrap').style.display = SHOW_IN ? 'block' : 'none';
+  draw();
+});
 
 new ResizeObserver(()=>{fit();draw();}).observe(document.body);
 fit(); draw();
