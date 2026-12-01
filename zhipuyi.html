@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>质谱仪 · 从加速到分离的动态演示</title>
+<style>
+:root{--bg:#070b12;--panel:#0e1521;--line:#1e2937;--tx:#e8eefc;--mu:#8fa2bd;
+--gold:#f3c65a;--cyan:#38d9f0;--green:#4ade80;--red:#ff7a6b;--pink:#ff86d8;--lime:#b6f36a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 15% -10%,#101d33 0%,var(--bg) 62%);
+color:var(--tx);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+h1{font-size:clamp(20px,4.4vw,30px);margin:0 0 6px}
+h1 span{color:var(--gold)}
+.sub{color:var(--mu);font-size:14px;margin-bottom:20px}
+.lead{background:linear-gradient(135deg,rgba(243,198,90,.09),rgba(56,217,240,.06));
+border:1px solid rgba(243,198,90,.22);border-radius:14px;padding:16px 18px;margin-bottom:18px;font-size:15.5px}
+.lead b{color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+#cv{width:100%;display:block;border-radius:10px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.ctl{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ctl .h{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mu);margin-bottom:6px}
+.ctl .h b{color:var(--cyan);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:26px;-webkit-appearance:none;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:#1b2a3d;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+background:var(--gold);margin-top:-7px;box-shadow:0 0 0 3px rgba(243,198,90,.16)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:7px 12px;border-radius:20px;border:1px solid var(--line);background:#0b1220;
+color:var(--mu);font-size:13.5px;cursor:pointer;user-select:none}
+.chip.on{color:#0a0f18;font-weight:700}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.rd{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rd .k{font-size:12.5px;color:var(--mu)}
+.rd .v{font-size:18px;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums}
+h2{font-size:18px;margin:26px 0 10px;color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;font-size:15px}
+.card b{color:var(--gold)}
+.card em{color:var(--cyan);font-style:normal}
+ul{margin:8px 0 0;padding-left:20px}li{margin:5px 0}
+.foot{color:var(--mu);font-size:13px;text-align:center;margin-top:26px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>质谱仪 · <span>把质量变成距离</span></h1>
+  <div class="sub">加速 → 偏转 → 落点。同一个 U、同一个 B，质量不同，落点不同</div>
+
+  <div class="lead">
+    <b>一句话：</b>质谱仪不称质量，它<b>量距离</b>。
+    离子先被电场加速，速度由 m 决定；再被磁场弯成半圆，半径又由 m 决定。
+    于是<b>质量被翻译成圆弧的直径 x</b>，落点就是质量的刻度。
+  </div>
+
+  <div class="panel"><canvas id="cv"></canvas></div>
+
+  <div class="panel">
+    <div class="ctrls">
+      <div class="ctl"><div class="h"><span>加速电压 U</span><b id="vU">2000 V</b></div>
+        <input type="range" id="sU" min="1000" max="5000" step="100" value="2000"></div>
+      <div class="ctl"><div class="h"><span>磁感应强度 B</span><b id="vB">0.50 T</b></div>
+        <input type="range" id="sB" min="0.10" max="1.20" step="0.01" value="0.50"></div>
+    </div>
+    <div class="chips" id="isoChips"></div>
+    <div class="chips" id="qChips"></div>
+    <div class="reads">
+      <div class="rd"><div class="k">速度 v</div><div class="v" id="rv">—</div></div>
+      <div class="rd"><div class="k">半径 r</div><div class="v" id="rr">—</div></div>
+      <div class="rd"><div class="k">落点 x = 2r</div><div class="v" id="rx">—</div></div>
+      <div class="rd"><div class="k">半圈时间 T/2</div><div class="v" id="rt">—</div></div>
+    </div>
+  </div>
+
+  <h2>三步，把质量换成距离</h2>
+  <div class="card">
+    <p><b>① 加速：电场做功，质量决定速度。</b><em>qU = ½mv²</em>，得 <em>v = √(2qU/m)</em>。
+    <b>质量大的跑得慢</b>——这是第一层筛选。</p>
+    <p style="margin-top:8px"><b>② 偏转：磁场只改变方向，不改速度。</b><em>qvB = mv²/r</em>，得 <em>r = mv/(qB)</em>。
+    把 ① 中的 v 代进来：</p>
+    <p style="margin-top:8px;text-align:center;font-size:17px"><em>r = (1/B)·√(2mU/q)</em>　→　<em>x = 2r = (2/B)·√(2mU/q)</em></p>
+    <p style="margin-top:8px"><b>③ 落点：直径就是刻度。</b>离子从缝里垂直进入磁场，做半圆回到边界，
+    落点离入口正好是直径 <em>2r</em>。反过来，<em>m = qB²x²/(8U)</em>。</p>
+  </div>
+
+  <h2>三个必考结论，拖一遍就记住</h2>
+  <div class="card">
+    <ul>
+      <li><b>同 U、同 B、同 q：</b><em>x ∝ √m</em>。质量变 4 倍，落点只远 1 倍——所以轻元素挤在一起，重元素拉得开。</li>
+      <li><b>U 加倍：</b><em>x</em> 变成原来的 √2 ≈ 1.41 倍。加速更狠，转得更大。</li>
+      <li><b>q 加倍：</b><em>x</em> 变成原来的 1/√2 ≈ 0.71 倍。同质量、多带一个电荷，半径反而变小。</li>
+    </ul>
+    <p style="margin-top:10px;color:var(--mu)">把 U 从 2000 拉到 4000，看两条线的间距怎么变——不是翻倍，是翻了 √2 倍。这是最常见的错解。</p>
+  </div>
+
+  <h2>为什么真实质谱仪还要一个"速度选择器"</h2>
+  <div class="card">
+    <p>上面整套推导有一个隐含前提：<b>所有离子的速度都由 U 唯一决定</b>。</p>
+    <p style="margin-top:8px">但实际电离出来的离子，初速度各不相同。速度一乱，<em>r = mv/(qB)</em> 里 v 就不确定，
+    落点就不再只对应质量，质谱线会被抹成一片。</p>
+    <p style="margin-top:8px">所以真实仪器在加速之后、进入磁场之前，加一段<b>正交电磁场</b>：
+    <em>qE = qvB</em>，只有 <em>v = E/B</em> 的离子能直线通过，其余全部偏掉。
+    <b>先把速度调成同一个值，质量才和落点一一对应。</b></p>
+    <p style="margin-top:8px;color:var(--mu)">这一条经常被跳过。跳过它，质谱仪的"能测质量"就是一句空话。</p>
+  </div>
+
+  <div class="foot">
+    模型：q = 1.60×10⁻¹⁹ C，1 u = 1.66×10⁻²⁷ kg，垂直入射、忽略重力与相对论效应<br>
+    画面按当前落点自动缩放，刻度尺标注的是真实长度
+  </div>
+</div>
+
+<script>
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const QE=1.602e-19, UU=1.6605e-27;
+let U=2000, B=0.50, q=1;
+const ISO=[{n:'H',z:'¹H⁺',m:1,c:'#b6f36a'},{n:'C12',z:'¹²C⁺',m:12,c:'#38d9f0'},
+{n:'C13',z:'¹³C⁺',m:13,c:'#f3c65a'},{n:'O',z:'¹⁶O⁺',m:16,c:'#ff86d8'},
+{n:'U235',z:'²³⁵U⁺',m:235,c:'#ff9d5c'},{n:'U238',z:'²³⁸U⁺',m:238,c:'#8fb4ff'}];
+let picked=['C12','O'];
+let SW=0,SH=0,DPR=1;
+
+function rOf(m){ return Math.sqrt(2*m*UU*U/(q*QE))/B; }   // m
+function vOf(m){ return Math.sqrt(2*q*QE*U/(m*UU)); }     // m/s
+function tOf(m){ return Math.PI*m*UU/(q*QE*B); }          // s
+
+function fit(){
+  const w=cv.clientWidth;
+  const h=Math.max(330, Math.min(520, w*0.60));
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  cv.width=w*DPR; cv.height=h*DPR; cv.style.height=h+'px';
+  SW=w; SH=h; ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+function fmt(v,u){ return v>=1e4? (v/1e4).toFixed(2)+'×10⁴ '+u : v.toFixed(2)+' '+u; }
+
+function draw(tms){
+  ctx.clearRect(0,0,SW,SH);
+  const g=ctx.createLinearGradient(0,0,0,SH);
+  g.addColorStop(0,'#081018'); g.addColorStop(1,'#060a10');
+  ctx.fillStyle=g; ctx.fillRect(0,0,SW,SH);
+
+  const narrow=SW<560;
+  const xb = narrow? SW*0.40 : SW*0.36;     // 磁场边界
+  const yb = narrow? SH-52 : SH-60;         // 入射点
+  const xin= Math.max(26, xb*0.16);
+
+  // ---- 加速区 ----
+  ctx.fillStyle='rgba(56,217,240,.05)';
+  ctx.fillRect(xin, yb-56, xb-xin-8, 112);
+  ctx.strokeStyle='rgba(56,217,240,.25)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.strokeRect(xin, yb-56, xb-xin-8, 112); ctx.setLineDash([]);
+  // 极板
+  ctx.fillStyle='#2b4a66';
+  rr(xb-64,yb-56,7,112,3); ctx.fill();
+  rr(xin+8,yb-56,7,112,3); ctx.fill();
+  // 离子源
+  ctx.fillStyle='rgba(243,198,90,.9)';
+  ctx.beginPath(); ctx.arc(xin+16,yb,5,0,7); ctx.fill();
+  ctx.font='600 11.5px sans-serif'; ctx.fillStyle='#f3c65a'; ctx.textAlign='left';
+  ctx.fillText('离子源', xin+8, yb-40);
+  ctx.fillStyle='#38d9f0'; ctx.textAlign='right';
+  ctx.fillText('加速电场 U', xb-14, yb-40);
+
+  // ---- 磁场区 ----
+  ctx.fillStyle='rgba(140,160,255,.045)';
+  ctx.fillRect(xb, 10, SW-xb-8, yb-10);
+  ctx.strokeStyle='rgba(140,160,255,.22)'; ctx.lineWidth=1;
+  ctx.strokeRect(xb, 10, SW-xb-8, yb-10);
+  // ⊙ 符号
+  ctx.save(); ctx.globalAlpha=.30; ctx.strokeStyle='#8fb4ff'; ctx.lineWidth=1;
+  const cols=Math.max(1,Math.floor((SW-xb-120)/68)), rows=Math.max(2,Math.floor((yb-70)/68));
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+    const px=xb+96+i*68, py=52+j*68;
+    if(px>SW-20||py>yb-24) continue;
+    ctx.beginPath(); ctx.arc(px,py,5,0,7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px-2.6,py-2.6); ctx.lineTo(px+2.6,py+2.6);
+    ctx.moveTo(px+2.6,py-2.6); ctx.lineTo(px-2.6,py+2.6); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle='rgba(143,180,255,.9)'; ctx.font='600 12px sans-serif'; ctx.textAlign='right';
+  ctx.fillText('磁场 B（垂直纸面向里）', SW-16, 26);
+
+  // ---- 探测器（边界上的刻度板）----
+  ctx.fillStyle='rgba(200,220,255,.10)';
+  ctx.fillRect(xb-3, 10, 6, yb-10);
+
+  // ---- 自动缩放：以最大落点为准 ----
+  const list = ISO.filter(o=>picked.includes(o.n));
+  let rmax=0; list.forEach(o=>{ rmax=Math.max(rmax, 2*rOf(o.m)); });
+  const pxMax = yb-46;
+  const pxPerM = rmax>0 ? pxMax/rmax : 1;
+
+  // 刻度尺
+  const stepM = niceStep(rmax);
+  ctx.font='600 10.5px sans-serif'; ctx.textAlign='right';
+  for(let i=0;i<40;i++){
+    const v=i*stepM; if(v>rmax*1.02) break;
+    const y=yb-v*pxPerM;
+    if(y<16) break;
+    ctx.strokeStyle='rgba(200,220,255,.25)';
+    ctx.beginPath(); ctx.moveTo(SW-26,y); ctx.lineTo(SW-12,y); ctx.stroke();
+    ctx.fillStyle='rgba(200,220,255,.55)';
+    const cm=v*100;
+    ctx.fillText((cm<10?cm.toFixed(1):cm.toFixed(0))+' cm', SW-30, y+3.5);
+  }
+
+  // ---- 每条弧 + 动画点 ----
+  const ph=(tms/2600)%1;
+  const sorted=[...list].sort((a,b)=>rOf(a.m)-rOf(b.m));
+  const labelY={}; let prevY=1e9;
+  sorted.forEach(o=>{
+    let y=yb-2*rOf(o.m)*pxPerM;
+    if(prevY-y<34) y=prevY-34;
+    labelY[o.n]=y; prevY=y;
+  });
+  list.forEach((o,idx)=>{
+    const r=rOf(o.m)*pxPerM, cy=yb-r;
+    if(r<1) return;
+    // 弧
+    ctx.strokeStyle=o.c+'55'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(xb, cy, r, Math.PI/2, -Math.PI/2, true); ctx.stroke();
+    // 落点
+    const ly=yb-2*r, ty=labelY[o.n];
+    ctx.fillStyle=o.c; ctx.fillRect(xb-6, ly-1.5, 14, 3);
+    ctx.strokeStyle=o.c+'55'; ctx.lineWidth=1;
+    if(Math.abs(ty-ly)>3){ ctx.beginPath(); ctx.moveTo(xb-6, ly); ctx.lineTo(xb-14, ty+6); ctx.stroke(); }
+    ctx.textAlign='right';
+    ctx.font='700 11.5px sans-serif'; ctx.fillStyle=o.c;
+    ctx.fillText(o.z, xb-18, ty+2);
+    ctx.font='600 10.5px sans-serif'; ctx.fillStyle='rgba(255,255,255,.6)';
+    ctx.fillText((2*rOf(o.m)*100).toFixed(1)+' cm', xb-18, ty+16);
+    // 运动点：t 从 0 到 π
+    const p=((ph + idx*0.12)%1);
+    const ang=Math.PI/2 - p*Math.PI;
+    const px=xb + r*Math.cos(ang), py=cy + r*Math.sin(ang);
+    const rg=ctx.createRadialGradient(px,py,0,px,py,9);
+    rg.addColorStop(0,'#ffffff'); rg.addColorStop(.35,o.c); rg.addColorStop(1,o.c+'00');
+    ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(px,py,9,0,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(px,py,2.6,0,7); ctx.fill();
+  });
+
+  // 入口
+  ctx.fillStyle='#4ade80'; ctx.beginPath(); ctx.arc(xb,yb,4,0,7); ctx.fill();
+  ctx.font='600 11px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='#4ade80';
+  ctx.fillText('入口缝', xb+10, yb+18);
+
+  // 说明
+  ctx.textAlign='center'; ctx.font='700 12.5px sans-serif'; ctx.fillStyle='rgba(255,255,255,.55)';
+  ctx.fillText('落点 x = 2r　·　x 越大，质量越大', SW/2, SH-12);
+
+  // 读数
+  if(list.length){
+    const o=list[0];
+    document.getElementById('rv').textContent=fmt(vOf(o.m)/1e3,'km/s');
+    document.getElementById('rr').textContent=(rOf(o.m)*100).toFixed(1)+' cm';
+    document.getElementById('rx').textContent=(2*rOf(o.m)*100).toFixed(1)+' cm';
+    const tt=tOf(o.m)*1e6;
+    document.getElementById('rt').textContent=tt.toFixed(2)+' μs';
+  }
+}
+function niceStep(m){
+  const raw=m/5, p=Math.pow(10,Math.floor(Math.log10(raw)));
+  const c=[1,2,2.5,5,10];
+  for(const k of c) if(raw<=k*p) return k*p;
+  return 10*p;
+}
+function loop(ts){ draw(ts); requestAnimationFrame(loop); }
+
+/* ---- 控件 ---- */
+const chipBox=document.getElementById('isoChips');
+ISO.forEach(o=>{
+  const d=document.createElement('div');
+  d.className='chip'+(picked.includes(o.n)?' on':'');
+  d.textContent=o.z;
+  if(picked.includes(o.n)){ d.style.background=o.c; d.style.borderColor=o.c; }
+  d.onclick=()=>{
+    if(picked.includes(o.n)){ if(picked.length>1) picked=picked.filter(x=>x!==o.n); }
+    else picked.push(o.n);
+    syncChips();
+  };
+  d.dataset.k=o.n; d.dataset.c=o.c;
+  chipBox.appendChild(d);
+});
+function syncChips(){
+  [...chipBox.children].forEach(d=>{
+    const on=picked.includes(d.dataset.k);
+    d.className='chip'+(on?' on':'');
+    d.style.background=on?d.dataset.c:'#0b1220';
+    d.style.borderColor=on?d.dataset.c:'#1e2937';
+  });
+}
+const qBox=document.getElementById('qChips');
+[1,2].forEach(n=>{
+  const d=document.createElement('div');
+  d.className='chip'+(n===q?' on':''); d.textContent='电荷 +'+n;
+  d.style.background=n===q?'#38d9f0':'#0b1220'; d.style.borderColor=n===q?'#38d9f0':'#1e2937';
+  d.onclick=()=>{ q=n; [...qBox.children].forEach((x,i)=>{
+      const on=(i+1)===q; x.className='chip'+(on?' on':'');
+      x.style.background=on?'#38d9f0':'#0b1220'; x.style.borderColor=on?'#38d9f0':'#1e2937'; });
+  };
+  qBox.appendChild(d);
+});
+
+document.getElementById('sU').addEventListener('input',e=>{
+  U=+e.target.value; document.getElementById('vU').textContent=U+' V'; });
+document.getElementById('sB').addEventListener('input',e=>{
+  B=+e.target.value; document.getElementById('vB').textContent=B.toFixed(2)+' T'; });
+
+window.addEventListener('resize',fit);
+fit(); loop(0);
+</script>
+</body>
+</html>
