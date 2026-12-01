@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>静电计为什么能测电容器电压 · 动态演示</title>
+<style>
+:root{--bg:#070b12;--panel:#0e1521;--line:#1e2937;--tx:#e8eefc;--mu:#8fa2bd;
+--gold:#f3c65a;--cyan:#38d9f0;--green:#4ade80;--red:#ff7a6b;--purple:#b79cff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 20% -10%,#12203a 0%,var(--bg) 62%);
+color:var(--tx);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+h1{font-size:clamp(20px,4.4vw,30px);margin:0 0 6px;letter-spacing:.02em}
+h1 span{color:var(--gold)}
+.sub{color:var(--mu);font-size:14px;margin-bottom:20px}
+.lead{background:linear-gradient(135deg,rgba(56,217,240,.10),rgba(243,198,90,.06));
+border:1px solid rgba(56,217,240,.22);border-radius:14px;padding:16px 18px;margin-bottom:20px;font-size:15.5px}
+.lead b{color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+#cv{width:100%;display:block;border-radius:10px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ctl{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ctl .h{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mu);margin-bottom:6px}
+.ctl .h b{color:var(--cyan);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:26px;background:transparent;-webkit-appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:#1b2a3d;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+background:var(--gold);margin-top:-7px;box-shadow:0 0 0 3px rgba(243,198,90,.16)}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;padding:11px 8px;border-radius:11px;border:1px solid var(--line);
+background:#0b1220;color:var(--tx);font-size:14.5px;font-weight:600;cursor:pointer}
+.btn.on{background:rgba(74,222,128,.13);border-color:rgba(74,222,128,.5);color:var(--green)}
+.btn.off{background:rgba(255,122,107,.12);border-color:rgba(255,122,107,.45);color:var(--red)}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.rd{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rd .k{font-size:12.5px;color:var(--mu)}
+.rd .v{font-size:19px;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums}
+.rd.warn .v{color:var(--red)}
+.rd.good .v{color:var(--green)}
+h2{font-size:18px;margin:26px 0 10px;color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;font-size:15px}
+.card b{color:var(--gold)}
+.card em{color:var(--cyan);font-style:normal}
+.q{color:var(--green);font-weight:700}
+ul{margin:8px 0 0;padding-left:20px}
+li{margin:5px 0}
+.foot{color:var(--mu);font-size:13px;text-align:center;margin-top:26px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>静电计为什么能测<span>电容器</span>两端的电势差</h1>
+  <div class="sub">并联 · 几乎不取电 · 张角标定 —— 三件事说清楚，再看它怎么"扰动"被测对象</div>
+
+  <div class="lead">
+    <b>一句话：</b>静电计测的从来不是电容器，是<b>它自己两端</b>的电压。
+    它能代表电容器，只因为两者并联，而它的电容小到几乎不影响电路。
+    <span style="color:var(--mu)">——"几乎"两个字，就是这门实验的全部精度来源。</span>
+  </div>
+
+  <div class="panel"><canvas id="cv"></canvas></div>
+
+  <div class="panel">
+    <div class="ctrls">
+      <div class="ctl"><div class="h"><span>极板间距 d</span><b id="vd">4.0 mm</b></div>
+        <input type="range" id="sd" min="1" max="10" step="0.1" value="4"></div>
+      <div class="ctl"><div class="h"><span>介质 εr</span><b id="ve">1.00</b></div>
+        <input type="range" id="se" min="1" max="5.5" step="0.01" value="1"></div>
+      <div class="ctl"><div class="h"><span>静电计电容 C<sub>e</sub></span><b id="vc">5.0 pF</b></div>
+        <input type="range" id="sc" min="0.5" max="50" step="0.5" value="5"></div>
+    </div>
+    <div class="btns">
+      <button class="btn on" id="bsrc">接电源（U 恒定）</button>
+      <button class="btn" id="bdis">断开电源（Q 恒定）</button>
+    </div>
+    <div class="reads">
+      <div class="rd"><div class="k">电容 C</div><div class="v" id="rC">—</div></div>
+      <div class="rd"><div class="k">电荷 Q</div><div class="v" id="rQ">—</div></div>
+      <div class="rd"><div class="k">真实电压 U<sub>真</sub></div><div class="v" id="rU">—</div></div>
+      <div class="rd" id="rdM"><div class="k">静电计读数 U<sub>测</sub></div><div class="v" id="rUm">—</div></div>
+      <div class="rd"><div class="k">指针张角 θ</div><div class="v" id="rT">—</div></div>
+      <div class="rd" id="rdE"><div class="k">读数偏低</div><div class="v" id="rE">—</div></div>
+    </div>
+  </div>
+
+  <h2>为什么能测：三步，一步都不能省</h2>
+
+  <div class="card">
+    <p><b>第一步：并联，所以电压相同。</b>金属球接电容器的一个极板，外壳接另一个极板（并接地）。
+    两个导体相连的那一端电势相等，所以静电计两端的电势差 <em>U<sub>e</sub></em> 恒等于电容器两端的 <em>U</em>。
+    <b>并联是"能测"的全部前提</b>——串联就没有这个等式。</p>
+  </div>
+
+  <div class="card">
+    <p><b>第二步：它几乎不取电荷。</b>电压表靠电流驱动，哪怕内阻 10 MΩ，对 pF 级电容也是一根导线，
+    电荷瞬间放光。静电计靠的是<b>静电斥力</b>，输入电阻在 10<sup>14</sup> Ω 以上，工作时不形成持续电流，
+    只做一次极小的电荷分配。</p>
+    <p style="margin-top:8px"><b>第三步：张角要标定。</b>指针偏转由电场力矩与重力矩平衡决定：<em>sin θ ∝ U²</em>。
+    所以刻度<b>不是线性的</b>，刻度盘上的数字是标定出来的，不能按比例读。</p>
+  </div>
+
+  <div class="card" style="border-color:rgba(255,122,107,.35)">
+    <p><b>但"几乎"是要付代价的。</b>静电计一接上，就和电容器并联成一个更大的电容
+    <em>C + C<sub>e</sub></em>。电荷要在两者之间重新分配，于是：</p>
+    <p style="margin-top:8px"><em>U<sub>测</sub> = Q / (C + C<sub>e</sub>)</em>　而　<em>U<sub>真</sub> = Q / C</em></p>
+    <p style="margin-top:8px">读数<b>永远偏低</b>，偏低的比例正好是 <em>C<sub>e</sub> / (C + C<sub>e</sub>)</em>。
+    上面第三个滑块拉到 50 pF，你就能看到这个偏差被放大到无法忽视。</p>
+    <p style="margin-top:8px;color:var(--mu)">这就是物理实验的第一课：<b>测量必然扰动被测对象</b>。
+    静电计之所以能用，不是因为它不扰动，是因为它扰动得足够小。</p>
+  </div>
+
+  <h2>三个必考场景，拖一遍就懂</h2>
+  <div class="card">
+    <ul>
+      <li><b>接电源时改变 d：</b>C 变、Q 变、<b>U 不变</b>，指针<b>纹丝不动</b>。学生最容易在这里想错。</li>
+      <li><b>断开电源后改变 d：</b>Q 不变、C 变、<b>U 变</b>，指针跟着偏。</li>
+      <li><b>断开电源后插入介质：</b>C 变大、U 变小，指针<b>往回掉</b>——这是"介质提高电容"的实验证据。</li>
+    </ul>
+    <p style="margin-top:10px;color:var(--mu)">口诀：<b>接电源看 Q，断电源看 U。</b>
+    电源在，它替你补电荷；电源断，电荷只能自己重新分配。</p>
+  </div>
+
+  <h2>为什么不用电压表</h2>
+  <div class="card">
+    <p>电压表的内阻再大，也是"有电流才有力矩"。对几十 pF 的电容器，
+    表的内阻和电容组成的 RC 时间常数只有毫秒级，指针还没抬起来，电荷已经放完了。</p>
+    <p style="margin-top:8px">静电计不取电流，只取<b>一次</b>极小的电荷；电压表一直在取电流。
+    <b>这一条差别，决定了谁能在静电学里当仪表。</b></p>
+  </div>
+
+  <div class="foot">
+    模型：平行板 C = ε₀ε<sub>r</sub>S/d，S = 0.02 m²，电源 1000 V<br>
+    张角按 sin θ = (U/1200)² 标定，仅示意刻度非线性，不代表某台具体仪器
+  </div>
+</div>
+
+<script>
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const EPS0=8.854e-12, S=0.02, US=1000, USCALE=1200;
+let d=4e-3, er=1, Ce=5e-12, connected=true, Qtot=0, theta=0, thetaT=0;
+
+function Cc(){ return EPS0*er*S/d; }
+function recompute(){
+  if(connected){ Qtot=(Cc()+Ce)*US; }
+}
+function Utrue(){ return connected? US : Qtot/Cc(); }
+function Umeas(){ return connected? US : Qtot/(Cc()+Ce); }
+function angOf(U){ let s=Math.pow(U/USCALE,2); s=Math.max(0,Math.min(0.999,s)); return Math.asin(s)*180/Math.PI; }
+
+let SW=0,SH=0,DPR=1;
+function fit(){
+  const w=cv.clientWidth, h=Math.max(340, Math.min(560, w*0.62));
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  cv.width=w*DPR; cv.height=h*DPR; cv.style.height=h+'px';
+  SW=w; SH=h; ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+function draw(){
+  ctx.clearRect(0,0,SW,SH);
+  const g=ctx.createLinearGradient(0,0,0,SH);
+  g.addColorStop(0,'#081018'); g.addColorStop(1,'#060a10');
+  ctx.fillStyle=g; ctx.fillRect(0,0,SW,SH);
+
+  const narrow = SW < 560;
+  const cx = narrow ? SW*0.26 : SW*0.32;
+  const cy = SH*0.46;
+  const plateH = Math.min(narrow?150:220, SH*0.44);
+  const gap = narrow ? (18 + (d*1000)*4.2) : (30 + (d*1000)*9.5);
+  const px1 = cx-gap/2, px2 = cx+gap/2;
+  const top = cy-plateH/2, bot = cy+plateH/2;
+
+  const ballR = narrow?11:14;
+  const ballY = top+16;
+  const ex = narrow ? SW*0.66 : Math.min(SW-72, SW*0.72);
+  let R = narrow?54:78;
+  let ccy = ballY + (narrow?110:150);
+  if(ccy+R > SH-72){ R = Math.max(38, SH-72-ccy); }
+  const gy = SH-56;
+
+  // 导线 1：右板顶 → 球
+  ctx.strokeStyle='rgba(150,220,255,.8)'; ctx.lineWidth=2; ctx.lineJoin='round';
+  ctx.beginPath();
+  ctx.moveTo(px2, top+plateH*0.16);
+  ctx.lineTo(px2, top-24);
+  ctx.lineTo(ex, top-24);
+  ctx.lineTo(ex, ballY-ballR);
+  ctx.stroke();
+
+  // 导线 2：左板底 → 底部干线 → 外壳
+  ctx.beginPath();
+  ctx.moveTo(px1, bot-plateH*0.16);
+  ctx.lineTo(px1, gy);
+  ctx.lineTo(ex, gy);
+  ctx.lineTo(ex, ccy+R);
+  ctx.stroke();
+  ctx.strokeStyle='rgba(150,220,255,.65)';
+  [11,7.5,4].forEach((w,i)=>{ ctx.beginPath(); ctx.moveTo(px1-w,gy+9+i*6); ctx.lineTo(px1+w,gy+9+i*6); ctx.stroke(); });
+
+  // 极板
+  const grad=ctx.createLinearGradient(px1,0,px2,0);
+  grad.addColorStop(0,'#2b4a66'); grad.addColorStop(.5,'#5a92c0'); grad.addColorStop(1,'#2b4a66');
+  [px1,px2].forEach(x=>{
+    ctx.fillStyle=grad; rr(x-7,top,14,plateH,4); ctx.fill();
+    ctx.strokeStyle='rgba(150,215,255,.65)'; ctx.lineWidth=1.2; ctx.stroke();
+  });
+
+  // 场线 + 电荷
+  ctx.save(); ctx.globalAlpha=connected?0.5:0.3;
+  ctx.strokeStyle='rgba(90,200,255,.55)'; ctx.lineWidth=1;
+  for(let i=1;i<=5;i++){
+    const y=top+plateH*i/6;
+    ctx.beginPath(); ctx.moveTo(px1+9,y); ctx.lineTo(px2-9,y); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.font='700 14px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(let i=1;i<=4;i++){
+    const y=top+plateH*i/5;
+    ctx.fillStyle='rgba(255,125,115,.95)'; ctx.fillText('+',px1+7+ (narrow?7:14),y);
+    ctx.fillStyle='rgba(95,185,255,.95)';  ctx.fillText('−',px2-(narrow?7:14),y);
+  }
+
+  // 间距标注：窄屏放极板右侧，宽屏放极板下方
+  ctx.fillStyle='#f3c65a'; ctx.font='600 13px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('d = '+(d*1000).toFixed(1)+' mm', px2+14, cy+4);
+  ctx.strokeStyle='rgba(243,198,90,.35)'; ctx.setLineDash([3,3]); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(px2+4,cy); ctx.lineTo(px2+12,cy); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 外壳
+  ctx.strokeStyle='rgba(130,180,220,.55)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(ex,ccy,R,0,7); ctx.stroke();
+  ctx.fillStyle='rgba(120,170,210,.055)'; ctx.fill();
+
+  // 金属球
+  const bg=ctx.createRadialGradient(ex-ballR*0.35,ballY-ballR*0.35,2,ex,ballY,ballR);
+  bg.addColorStop(0,'#e6eeff'); bg.addColorStop(1,'#6f8bb0');
+  ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(ex,ballY,ballR,0,7); ctx.fill();
+
+  // 杆
+  ctx.strokeStyle='#b9cbe6'; ctx.lineWidth=narrow?2.4:3; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(ex,ballY+ballR); ctx.lineTo(ex,ccy); ctx.stroke();
+
+  // 指针
+  const deg=theta*Math.PI/180, L=R*0.82;
+  const tx=ex+Math.sin(deg)*L, ty=ccy+Math.cos(deg)*L;
+  ctx.strokeStyle='#f3c65a'; ctx.lineWidth=3.2;
+  ctx.beginPath(); ctx.moveTo(ex,ccy); ctx.lineTo(tx,ty); ctx.stroke();
+  ctx.fillStyle='#f3c65a'; ctx.beginPath(); ctx.arc(ex,ccy,3.6,0,7); ctx.fill();
+
+  // 张角
+  ctx.strokeStyle='rgba(243,198,90,.4)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(ex,ccy); ctx.lineTo(ex,ccy+L); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(ex,ccy,L*0.55,-Math.PI/2,-Math.PI/2+deg); ctx.stroke();
+  ctx.fillStyle='#f3c65a'; ctx.font='600 13.5px sans-serif';
+  if(narrow){
+    ctx.textAlign='center';
+    ctx.fillText('θ = '+theta.toFixed(0)+'°', ex, ccy+R+18);
+  }else{
+    ctx.textAlign='right';
+    ctx.fillText('θ = '+theta.toFixed(0)+'°', ex-L*0.30, ccy+L*1.02);
+  }
+
+  ctx.textAlign='center'; ctx.font='700 13.5px sans-serif';
+  ctx.fillStyle=connected?'#4ade80':'#ff7a6b';
+  ctx.fillText(connected?'电源接通 · U 恒定':'电源断开 · Q 恒定', SW/2, SH-14);
+}
+
+function refresh(){
+  const C=Cc(), Ut=Utrue(), Um=Umeas();
+  thetaT=angOf(Um);
+  document.getElementById('rC').textContent=(C*1e12).toFixed(1)+' pF';
+  document.getElementById('rQ').textContent=(Qtot*1e9).toFixed(1)+' nC';
+  document.getElementById('rU').textContent=Ut.toFixed(0)+' V';
+  document.getElementById('rUm').textContent=Um.toFixed(0)+' V';
+  document.getElementById('rT').textContent=theta.toFixed(0)+'°';
+  const err=connected?0:(1-C/(C+Ce))*100;
+  const eEl=document.getElementById('rE');
+  eEl.textContent=connected?'0 %':('−'+err.toFixed(1)+' %');
+  document.getElementById('rdE').className='rd '+(err>15?'warn':(err>0?'':'good'));
+  document.getElementById('rdM').className='rd '+(connected?'good':'');
+}
+
+function loop(){
+  theta += (thetaT-theta)*0.12;
+  draw(); refresh();
+  requestAnimationFrame(loop);
+}
+
+function setMode(c){
+  connected=c;
+  document.getElementById('bsrc').className='btn '+(c?'on':'');
+  document.getElementById('bdis').className='btn '+(c?'':'off');
+  if(c){ recompute(); } else { Qtot=(Cc()+Ce)*US; }
+  thetaT=angOf(Umeas());
+}
+
+document.getElementById('sd').addEventListener('input',e=>{
+  d=+e.target.value/1000; document.getElementById('vd').textContent=(+e.target.value).toFixed(1)+' mm';
+  if(!connected){ } else recompute();
+});
+document.getElementById('se').addEventListener('input',e=>{
+  er=+e.target.value; document.getElementById('ve').textContent=er.toFixed(2);
+  if(connected) recompute();
+});
+document.getElementById('sc').addEventListener('input',e=>{
+  Ce=+e.target.value*1e-12; document.getElementById('vc').textContent=(+e.target.value).toFixed(1)+' pF';
+  if(connected) recompute();
+});
+document.getElementById('bsrc').addEventListener('click',()=>setMode(true));
+document.getElementById('bdis').addEventListener('click',()=>setMode(false));
+
+window.addEventListener('resize',()=>{ fit(); });
+fit(); setMode(true); loop();
+</script>
+</body>
+</html>
