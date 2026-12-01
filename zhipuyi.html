@@ -160,10 +160,14 @@ function draw(tms){
   // 离子源
   ctx.fillStyle='rgba(243,198,90,.9)';
   ctx.beginPath(); ctx.arc(xin+16,yb,5,0,7); ctx.fill();
-  ctx.font='600 11.5px sans-serif'; ctx.fillStyle='#f3c65a'; ctx.textAlign='left';
-  ctx.fillText('离子源', xin+8, yb-40);
-  ctx.fillStyle='#38d9f0'; ctx.textAlign='right';
-  ctx.fillText('加速电场 U', xb-14, yb-40);
+  ctx.font='600 11.5px sans-serif';
+  if(narrow){
+    ctx.fillStyle='#f3c65a'; ctx.textAlign='left';  ctx.fillText('离子源', xin+26, yb+4);
+    ctx.fillStyle='#38d9f0'; ctx.textAlign='center'; ctx.fillText('加速电场 U', (xin+xb)/2, yb-66);
+  }else{
+    ctx.fillStyle='#f3c65a'; ctx.textAlign='left';  ctx.fillText('离子源', xin+8, yb-40);
+    ctx.fillStyle='#38d9f0'; ctx.textAlign='right'; ctx.fillText('加速电场 U', xb-14, yb-40);
+  }
 
   // ---- 磁场区 ----
   ctx.fillStyle='rgba(140,160,255,.045)';
@@ -172,7 +176,7 @@ function draw(tms){
   ctx.strokeRect(xb, 10, SW-xb-8, yb-10);
   // ⊙ 符号
   ctx.save(); ctx.globalAlpha=.30; ctx.strokeStyle='#8fb4ff'; ctx.lineWidth=1;
-  const cols=Math.max(1,Math.floor((SW-xb-120)/68)), rows=Math.max(2,Math.floor((yb-70)/68));
+  const cols=Math.max(1,Math.floor((SW-xb-96)/68)), rows=Math.max(2,Math.floor((yb-70)/68));
   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
     const px=xb+96+i*68, py=52+j*68;
     if(px>SW-20||py>yb-24) continue;
