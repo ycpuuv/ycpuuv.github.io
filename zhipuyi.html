@@ -54,6 +54,15 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:5px 0}
     于是<b>质量被翻译成圆弧的直径 x</b>，落点就是质量的刻度。
   </div>
 
+  <h2>先看一个真问题</h2>
+  <div class="card">
+    <p><b>铀-235 和铀-238，化学性质几乎一模一样</b>，只差三个中子。靠化学反应分不开，靠离心也极难——
+    它们的质量只差 1.3%。</p>
+    <p style="margin-top:8px">怎么办？<b>让它们带电，加速，扔进磁场，量落点。</b>
+    在这台仪器里，两者的落点相差 <em>2.5 mm</em>——就这么一点。所以真实质谱仪要做得很长，还要加聚焦。</p>
+    <p style="margin-top:8px;color:var(--mu)">你接下来拖动的两个滑块（U 和 B），就是当年工程师用来"把 2.5 mm 拉大"的手段。</p>
+  </div>
+
   <div class="panel"><canvas id="cv"></canvas></div>
 
   <div class="panel">
@@ -103,6 +112,61 @@ ul{margin:8px 0 0;padding-left:20px}li{margin:5px 0}
     <em>qE = qvB</em>，只有 <em>v = E/B</em> 的离子能直线通过，其余全部偏掉。
     <b>先把速度调成同一个值，质量才和落点一一对应。</b></p>
     <p style="margin-top:8px;color:var(--mu)">这一条经常被跳过。跳过它，质谱仪的"能测质量"就是一句空话。</p>
+  </div>
+
+
+  <h2>四道例题，覆盖全部考法</h2>
+
+  <div class="card">
+    <p><b>例 1</b>　¹²C⁺ 和 ¹³C⁺ 从同一入口进入，U = 2000 V，B = 0.50 T。求两个落点的间距。</p>
+    <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--cyan);font-size:14px">看解析</summary>
+      <p style="margin-top:8px">由 <em>x = (2/B)·√(2mU/q)</em>，同 U、B、q 时 <em>x ∝ √m</em>。</p>
+      <p style="margin-top:6px">x₁₂ = 8.92 cm，x₁₃ = 9.29 cm，<b>Δx ≈ 3.6 mm</b>。</p>
+      <p style="margin-top:6px;color:var(--mu)">注意：质量差 8.3%，落点只差 4.1%——因为平方根把它压了一半。</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <p><b>例 2</b>　把加速电压提高到 4 倍，同一个离子的落点变成原来的几倍？</p>
+    <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--cyan);font-size:14px">看解析</summary>
+      <p style="margin-top:8px"><em>x ∝ √U</em>，所以是 <b>2 倍</b>，不是 4 倍。</p>
+      <p style="margin-top:6px;color:var(--mu)">这是最常见错解。原因：U 加倍使 v 变成 √2 倍，而 r = mv/(qB) 只线性依赖 v。</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <p><b>例 3</b>　同一个离子，电荷从 +e 变成 +2e，落点变成原来的几倍？</p>
+    <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--cyan);font-size:14px">看解析</summary>
+      <p style="margin-top:8px"><em>x ∝ 1/√q</em>，所以是 <b>1/√2 ≈ 0.71 倍</b>。</p>
+      <p style="margin-top:6px;color:var(--mu)">物理解释：电荷加倍，加速更有力（v 变大 √2 倍），但同时磁场偏转也更有力（r 变小 √2 倍），一增一减，净效果是变小。</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <p><b>例 4</b>　某离子落点距入口 20.0 cm，B = 0.50 T，U = 2000 V，q = +e。求它的质量。</p>
+    <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--cyan);font-size:14px">看解析</summary>
+      <p style="margin-top:8px">由 <em>m = qB²x²/(8U)</em>：</p>
+      <p style="margin-top:6px">m = 1.60×10⁻¹⁹ × 0.25 × 0.0400 ÷ (8 × 2000) = <b>1.00×10⁻²⁵ kg ≈ 60 u</b>。</p>
+      <p style="margin-top:6px;color:var(--mu)">这就是质谱仪"称质量"的全部内容：不是称，是量距离，再代公式。</p>
+    </details>
+  </div>
+
+  <div class="card" style="border-color:rgba(255,122,107,.35)">
+    <p><b>易错点</b>　如果离子进入磁场时速度不是由 U 唯一决定的（初速不为零、或加速不完全），上面所有公式还成立吗？</p>
+    <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--cyan);font-size:14px">看解析</summary>
+      <p style="margin-top:8px">不成立。<em>r = mv/(qB)</em> 里 v 不再是 m 的单值函数，同一 m 会打出一片，谱线糊掉。</p>
+      <p style="margin-top:6px">所以要用<b>速度选择器</b>：正交电磁场 <em>qE = qvB</em>，只放行 <em>v = E/B</em> 的离子。先统一速度，质量才和落点一一对应。</p>
+    </details>
+  </div>
+
+  <h2>课堂上怎么用这一页（三步，八分钟）</h2>
+  <div class="card">
+    <ul>
+      <li><b>第一步，只动 B。</b>从 0.5 拉到 1.2，让全班看落点整体回缩。问一句：为什么 B 越大，弧越小？</li>
+      <li><b>第二步，只动 U。</b>2000 → 4000，落点没有翻倍，只变成 1.41 倍。停在这里，让学生估一估，再公布答案。</li>
+      <li><b>第三步，同时选 ¹²C⁺ 和 ¹³C⁺。</b>两条线只差 3.6 mm，几乎重合。这时候再讲铀浓缩为什么那么难——学生会有感觉。</li>
+    </ul>
+    <p style="margin-top:10px;color:var(--mu)">顺序不要反：先让学生看见"落点会动"，再让他们算"动多少"，最后才讲"为什么分不开"。</p>
   </div>
 
   <div class="foot">
