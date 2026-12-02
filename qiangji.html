@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山西强基计划 · 报名流程与避坑指南</title>
+<style>
+:root{--bg:#070b12;--pane:#0e1520;--line:rgba(120,160,220,.16);--fg:#e8eef7;--mu:#8fa3bd;
+ --gold:#f3c65a;--cyan:#38d9f0;--green:#3ddc84;--red:#ff6b5e;--purple:#b48cff;}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#12203a 0%,var(--bg) 62%);
+ color:var(--fg);font:15px/1.72 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+ padding:18px 14px 50px;max-width:860px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:.5px}
+.lead{color:var(--mu);font-size:13.5px;margin-bottom:18px;line-height:1.7}
+h2{font-size:17px;margin:26px 0 10px;padding-left:11px;border-left:3px solid var(--gold);letter-spacing:.5px}
+h3{font-size:14.5px;margin:16px 0 6px;color:#cfdae8}
+p{margin:8px 0}
+.card{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:10px 0}
+.card.gold{border-left:3px solid var(--gold)}
+.card.cyan{border-left:3px solid var(--cyan)}
+.card.red{border-left:3px solid var(--red)}
+.card.green{border-left:3px solid var(--green)}
+ul,ol{margin:8px 0 8px 20px;padding:0}
+li{margin:5px 0}
+b,strong{color:#fff}
+em{font-style:normal;color:var(--gold);font-weight:600}
+.num{color:var(--cyan);font-weight:700}
+.mu{color:var(--mu);font-size:13px}
+/* 步骤 */
+.steps{counter-reset:s;margin:10px 0}
+.step{position:relative;background:var(--pane);border:1px solid var(--line);border-radius:12px;
+ padding:12px 15px 12px 46px;margin:9px 0}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:13px;top:12px;
+ width:22px;height:22px;border-radius:50%;background:rgba(243,198,90,.14);color:var(--gold);
+ font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.step h4{margin:0 0 4px;font-size:14.5px;color:#fff}
+.step .tip{color:var(--mu);font-size:12.5px;margin-top:4px}
+a{color:var(--cyan);text-decoration:none;border-bottom:1px dotted rgba(56,217,240,.4)}
+/* 时间轴 */
+.tl{border-left:2px solid rgba(243,198,90,.3);margin:12px 0 12px 8px;padding-left:16px}
+.tl .it{position:relative;margin:0 0 14px}
+.tl .it::before{content:'';position:absolute;left:-23px;top:7px;width:8px;height:8px;border-radius:50%;
+ background:var(--gold);box-shadow:0 0 0 3px rgba(243,198,90,.15)}
+.tl .t{font-size:12.5px;color:var(--gold);font-weight:700;letter-spacing:.5px}
+.tl .d{font-size:13.5px;color:#cfdae8}
+/* 自测 */
+.check{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dotted rgba(120,160,220,.14);cursor:pointer}
+.check:last-of-type{border-bottom:none}
+.check input{margin-top:5px;width:17px;height:17px;accent-color:var(--gold);flex-shrink:0}
+.check span{font-size:14px}
+#verdict{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:14px;line-height:1.65;
+ background:rgba(56,217,240,.08);border:1px solid rgba(56,217,240,.25)}
+/* 坑 */
+.pit{display:flex;gap:10px;padding:10px 0;border-bottom:1px dotted rgba(120,160,220,.14)}
+.pit:last-child{border-bottom:none}
+.pit .n{color:var(--red);font-weight:700;font-size:13px;min-width:22px}
+.pit .c{font-size:14px}
+details{background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:0;margin:8px 0}
+summary{padding:11px 14px;cursor:pointer;font-size:14px;color:#cfdae8;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'+ ';color:var(--gold)}
+details[open] summary::before{content:'− '}
+details .ans{padding:0 14px 12px;color:var(--mu);font-size:13.5px;line-height:1.7}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td:first-child,th:first-child{white-space:nowrap;width:96px}
+th{color:var(--gold);font-weight:600;font-size:12.5px;letter-spacing:.5px}
+.foot{color:#5f7391;font-size:12px;margin-top:28px;line-height:1.8;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:560px){
+ body{padding:14px 11px 40px}h1{font-size:19px}h2{font-size:15.5px}
+ .step{padding:11px 12px 11px 42px}.step::before{left:11px}
+}
+</style>
+</head>
+<body>
+
+<h1>山西强基计划 · 从报名到录取</h1>
+<p class="lead">写给第一次接触强基的人。看完这一页，你能自己判断该不该报、报哪所、材料怎么交、什么时候动手。</p>
+
+<div class="card gold">
+  <b>一句话定义：</b>强基计划是 39 所“双一流”高校招基础学科拔尖学生的通道，<em>不是降分录取</em>。
+  综合成绩 = 高考 <span class="num">85%</span> + 校考 <span class="num">15%</span>，高考仍是绝对主力。
+  <br><br>
+  <b>一句话规则：</b>录取在提前批之前。被录走，后面所有批次作废；没录上，后面一切照常，等于多一次冲刺机会。
+</div>
+
+<h2>一、先看清楚它是什么</h2>
+
+<table>
+  <tr><th>项目</th><th>说明</th></tr>
+  <tr><td>招生院校</td><td>39 所“双一流”（全部 985）</td></tr>
+  <tr><td>专业方向</td><td>数学、物理、化学、生物、力学、基础医学、历史、哲学、古文字学；2026 年新增人工智能、集成电路、量子信息、储能科学与工程等交叉方向</td></tr>
+  <tr><td>培养方式</td><td>本硕博贯通、小班化、导师制；推免直博、公派留学、科研项目优先</td></tr>
+  <tr><td>能不能转专业</td><td><b>原则上不能</b>。这是最容易忽略的一条</td></tr>
+  <tr><td>录取批次</td><td>提前批之前，单独录取</td></tr>
+</table>
+
+<div class="card red">
+  <b>先把这句话记住：</b>强基不是“低分上名校”的漏洞。它是一个“用八年读一个基础学科”的承诺。
+  想本科毕业就工作的，别报。
+</div>
+
+<h2>二、山西的盘子有多大</h2>
+<p>以下数字来自太原市招生考试管理中心的公开解读（2025 年数据）：</p>
+<ul>
+  <li>在晋投放的院校：<em>34 所</em>。中央民族、华东师大、国防科大、西北工业、东北大学近两年未在山西投放。</li>
+  <li>总计划：<em>196 人</em>，比上年增长 <span class="num">18.7%</span>。</li>
+  <li>结构：物理类 <span class="num">172</span> 人，历史类 <span class="num">24</span> 人，理科占八成以上。</li>
+  <li>计划较多的学校：清华、西安交大、北航。</li>
+  <li>关键一条：2025 年山西录取的强基考生里，<em>超过七成没有竞赛奖项</em>——常规通道才是主路。</li>
+</ul>
+
+<div class="card cyan">
+  <b>这意味着什么：</b>196 个名额，摊到全省几十万考生，是极窄的一条缝。但它不占用你的正常志愿，
+  所以对“够得着特招线、又愿意读基础学科”的学生，报它几乎只有成本、没有风险。
+</div>
+
+<h2>三、四个问题，判断你该不该报</h2>
+
+<div class="card">
+  <label class="check"><input type="checkbox" id="c1"><span>高考成绩能稳定达到山西省<b>特殊类型招生控制线</b>（不是本科线）</span></label>
+  <label class="check"><input type="checkbox" id="c2"><span>选科匹配：理工类基本要求<b>物理 + 化学</b>同选；文科类要求<b>历史</b></span></label>
+  <label class="check"><input type="checkbox" id="c3"><span>愿意一路读到<b>博士</b>，接受至少八年做基础研究</span></label>
+  <label class="check"><input type="checkbox" id="c4"><span>接受<b>不能转专业</b>，也接受强基专业偏理论、不偏就业</span></label>
+  <div id="verdict">勾选上面四条，这里会给出结论。</div>
+</div>
+
+<h2>四、全年时间轴（按 2026 年节奏）</h2>
+<div class="tl">
+  <div class="it"><div class="t">3 月下旬 — 4 月上旬</div><div class="d">各校陆续发布招生简章。这一年你能选哪所，取决于简章里“在山西投放什么专业、几个人、什么选科”。</div></div>
+  <div class="it"><div class="t">4 月 7 日 — 4 月 30 日</div><div class="d">网上报名。多数学校 4 月 30 日截止，窗口只有 10–20 天；<b>破格生通常提前 3–7 天截止</b>。</div></div>
+  <div class="it"><div class="t">6 月 7–9 日</div><div class="d">高考。这一项占综合成绩 85%，报名之后重心立刻回到考试。</div></div>
+  <div class="it"><div class="t">6 月中下旬</div><div class="d">公布入围名单，入围者到校参加校测（笔试 + 面试 + 体测）。部分学校在本地设考点。</div></div>
+  <div class="it"><div class="t">7 月 5 日前</div><div class="d">完成录取。录了，后续批次不再投档；没录，正常填志愿。</div></div>
+</div>
+
+<h2>五、报名六步（照着做）</h2>
+<div class="steps">
+  <div class="step">
+    <h4>注册学信网账号</h4>
+    <div>打开阳光高考平台 <a href="https://gaokao.chsi.com.cn/" target="_blank" rel="noopener">gaokao.chsi.com.cn</a>，右上角注册。
+    必须用<b>考生本人</b>身份信息，手机号填常用的，后面所有通知都走这里。</div>
+    <div class="tip">用电脑，Chrome 或 Edge。手机浏览器容易在最后上传环节卡住。</div>
+  </div>
+  <div class="step">
+    <h4>进入强基计划报名系统</h4>
+    <div>首页找“特殊类型招生信息服务平台”→ 强基计划，或直接开 <a href="https://bm.chsi.com.cn/jcxkzs/" target="_blank" rel="noopener">bm.chsi.com.cn/jcxkzs/</a>，页面列出 39 所高校，点目标学校。</div>
+    <div class="tip">一个账号可以看所有学校，但最终只能提交一所。</div>
+  </div>
+  <div class="step">
+    <h4>核对基本信息</h4>
+    <div>系统自动带出高考报名信息，逐项核对姓名、身份证号、考生号。<b>新高考省份要在这里勾选选考科目</b>，勾错后面全废。</div>
+    <div class="tip">再填一个紧急联系人，至少一人。</div>
+  </div>
+  <div class="step">
+    <h4>查招生计划</h4>
+    <div>点“招生计划查询”，看清楚这所学校<b>在山西</b>放了什么专业、几个人、选科要求。破格生和普通生计划是分开列的。</div>
+    <div class="tip">这一步决定你后面能不能报——计划里没有的专业，填了也没用。</div>
+  </div>
+  <div class="step">
+    <h4>填专业志愿</h4>
+    <div>阅读报名须知 → 选择是否申请破格（有竞赛银牌以上才选“是”，要上传证书）→ 填附加信息（部分学校要下载表格、中学盖章、本人签字后扫描上传）→ 勾选专业并排序，选择是否服从调剂。</div>
+    <div class="tip">破格审核没通过，可以在报名截止前取消报名、改按普通生重报——<b>但要在截止前</b>。</div>
+  </div>
+  <div class="step">
+    <h4>确认志愿 → 打印 → 签名 → 上传</h4>
+    <div>确认后系统生成 PDF 志愿表，<b>下载打印、本人亲笔签名、扫描或拍照上传</b>，版本号要和系统里一致。看到“报名成功”才算完成。</div>
+    <div class="tip">最常见的失败：以为点了确认就完事，没上传签名表。等于没报。</div>
+  </div>
+</div>
+
+<h2>六、十个坑（按踩坑概率排序）</h2>
+<div class="card">
+  <div class="pit"><div class="n">01</div><div class="c"><b>只能报一所，提交即锁定。</b>没有“多报几所碰运气”这回事，报名截止后一个字都改不了。</div></div>
+  <div class="pit"><div class="n">02</div><div class="c"><b>破格生截止更早。</b>多数学校给破格生单独设截止日，比普通生早 3–7 天。有竞赛奖的反而要更早动手。</div></div>
+  <div class="pit"><div class="n">03</div><div class="c"><b>没上传签名表 = 没报名。</b>系统里显示“已提交”不算完，要看到“报名成功”。</div></div>
+  <div class="pit"><div class="n">04</div><div class="c"><b>选科不匹配，志愿直接无效。</b>理工类基本要求物理 + 化学同选，文科要求历史。高二选科时就该定下来。</div></div>
+  <div class="pit"><div class="n">05</div><div class="c"><b>体测不合格不录取。</b>是合格性考核，不计分，但不合格直接出局。项目一般含 50 米跑、立定跳远等。</div></div>
+  <div class="pit"><div class="n">06</div><div class="c"><b>以为强基是降分通道。</b>高考占 85%，分数不够照样进不去；校考只占 15%，翻不了盘。</div></div>
+  <div class="pit"><div class="n">07</div><div class="c"><b>以为进校还能转专业。</b>强基原则上不许转出，转出即失去强基身份和相关政策。</div></div>
+  <div class="pit"><div class="n">08</div><div class="c"><b>材料造假。</b>系统与学信网、高考报名库互通，造假取消资格并记入诚信档案，影响当年所有录取。</div></div>
+  <div class="pit"><div class="n">09</div><div class="c"><b>报完就不管了。</b>审核状态、破格结果、缴费、准考证打印，都要自己盯系统，没人打电话通知你。</div></div>
+  <div class="pit"><div class="n">10</div><div class="c"><b>不看“在山西招不招”。</b>39 所里只有 34 所在晋投放，有的学校只在部分省招生，报了也没计划。</div></div>
+</div>
+
+<h2>七、校测怎么准备</h2>
+<ul>
+  <li><b>笔试：</b>难度略高于高考，接近竞赛基础水平。理科重点在数学、物理的推理与建模，不是刷怪题。</li>
+  <li><b>面试：</b>专家与考生“双随机”抽签，全程录音录像。常见问法是“你为什么选这个专业”“你怎么看某个科学问题”，要能结合国家需求和本地产业讲清楚。</li>
+  <li><b>体测：</b>合格性，提前一个月练 50 米和立定跳远就够，别临时抱佛脚。</li>
+  <li><b>材料：</b>真实、简洁。不需要论文、专利，竞赛破格生只上传获奖证书。</li>
+</ul>
+
+<h2>八、常见问题</h2>
+<details><summary>报了强基，还能正常填志愿吗？</summary>
+<div class="ans">能。强基和普通志愿不冲突。被强基录取，后面批次不再投档；没被录取，后面一切正常。</div></details>
+
+<details><summary>没有竞赛奖项，是不是就没戏？</summary>
+<div class="ans">不是。2025 年山西录取的强基考生里超过七成没有竞赛奖项，靠高考成绩走常规通道。竞赛只是破格通道的门票，不是必需品。</div></details>
+
+<details><summary>强基专业是不是不好就业？</summary>
+<div class="ans">方向不同。强基本科偏基础，出路主要靠继续深造——整体深造率超过 95%。想本科毕业就工作，它不合适；想做研究、进实验室、读博，它是捷径。</div></details>
+
+<details><summary>可以同时报强基和综合评价吗？</summary>
+<div class="ans">可以，两者是不同通道。但要注意时间冲突和各自的锁档规则，校测撞期时要提前取舍。</div></details>
+
+<details><summary>高一高二现在该做什么？</summary>
+<div class="ans">三件事：选科定死（理工方向物理 + 化学）、把数学物理的地基打牢、高二暑假开始了解目标学校的专业和培养方案。政策每年微调，但“高考占 85%”这条不会变。</div></details>
+
+<div class="foot">
+数据来源：教育部阳光高考平台（gaokao.chsi.com.cn / bm.chsi.com.cn）；太原市招生考试管理中心 2026 年 3 月公开解读（新华网山西频道转载）；
+各校 2026 年强基计划招生简章。<br>
+说明：本页按 2026 年政策口径整理，2027 年及以后的报名时间、专业设置以当年简章为准。
+</div>
+
+<script>
+(function(){
+  var ids=['c1','c2','c3','c4'], v=document.getElementById('verdict');
+  function run(){
+    var n=ids.filter(function(i){return document.getElementById(i).checked}).length;
+    var miss=ids.map(function(i,k){return document.getElementById(i).checked?null:k+1}).filter(Boolean);
+    var msg;
+    if(n===0) msg='勾选上面四条，这里会给出结论。四条是硬条件，不是打分项。';
+    else if(n===4) msg='<b style="color:#3ddc84">四条都满足：可以报。</b>接下来只剩一件事——在 4 月简章里挑一所“在山西有计划、专业你也认”的学校，别贪名气。';
+    else if(miss.indexOf(2)>=0) msg='<b style="color:#ff6b5e">第 2 条不满足，基本可以放弃。</b>选科不匹配，系统里连专业都填不进去，这是硬门槛，没有补救办法。';
+    else if(miss.indexOf(1)>=0) msg='<b style="color:#ff6b5e">第 1 条不满足，先别考虑。</b>够不到特殊类型招生控制线，进不了入围名单。把精力放回高考，分数上来了一切都好说。';
+    else if(miss.indexOf(3)>=0||miss.indexOf(4)>=0) msg='<b style="color:#f3c65a">还有硬条件没想清楚。</b>不愿读博、或不能接受不转专业，进去会很痛苦。这两条不是能力问题，是意愿问题，只能自己回答。';
+    else msg='已满足 '+n+' 条，还差 '+(4-n)+' 条。';
+    v.innerHTML=msg;
+  }
+  ids.forEach(function(i){document.getElementById(i).addEventListener('change',run)}); run();
+})();
+</script>
+</body>
+</html>
