@@ -3,96 +3,325 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>云室工作站 · 总目录</title>
+<title>云室工作站 · 物理教学资源库</title>
+<meta name="description" content="一个高中物理老师的资源库：高三专题、按册课件、试题库、教学研究。">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  :root{--gold:#d4a373;--gold2:#f4a261;--bg:#0b0b14;--pane:#12121f;--line:#1e1e30;--fg:#d4d4dc;--mu:#6b6b85}
-  body{font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--fg);
-        background-image:radial-gradient(ellipse at 15% 0%,rgba(212,163,115,.05) 0%,transparent 55%);}
-  header{position:sticky;top:0;z-index:9;background:rgba(11,11,20,.94);backdrop-filter:blur(8px);
-          border-bottom:1px solid var(--line);padding:14px 18px 10px}
-  .hd{max-width:960px;margin:0 auto;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-  h1{font-size:1.05em;letter-spacing:4px;font-weight:600;
-      background:linear-gradient(135deg,#d4a373,#f4a261);-webkit-background-clip:text;
-      -webkit-text-fill-color:transparent;background-clip:text}
-  .hd span{font-size:.68em;color:var(--mu);letter-spacing:1px}
-  .search{max-width:960px;margin:10px auto 0}
-  .search input{width:100%;padding:10px 14px;border-radius:9px;border:1px solid var(--line);
-      background:#0e0e1a;color:var(--fg);font-size:.85em;outline:none}
-  .search input:focus{border-color:#3a3a58}
-  .search .hint{font-size:.66em;color:var(--mu);margin-top:6px}
-  main{max-width:960px;margin:0 auto;padding:16px 18px 60px}
-  .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-  .quick a{font-size:.72em;padding:7px 13px;border-radius:99px;border:1px solid #2a2a44;
-      color:#c8b49a;text-decoration:none;background:#101020}
-  .quick a:hover{border-color:var(--gold);color:var(--gold2)}
-  .sec{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;background:#0e0e1a;overflow:hidden}
-  .sec summary{font-size:.95em;font-weight:600;color:#e8dcc8;padding:13px 16px;display:flex;
-      align-items:center;gap:9px;letter-spacing:1px;background:#101020;cursor:pointer;list-style:none}
-  .sec summary::-webkit-details-marker{display:none}
-  .sec summary::before{content:'▸';color:#5c5c78;font-size:.8em;transition:.2s}
-  .sec[open] summary::before{transform:rotate(90deg);color:var(--gold)}
-  .sec summary:hover{color:var(--gold2)}
-  .sec summary b{font-size:1.05em}
-  .sec summary em{font-style:normal;font-size:.62em;color:var(--mu);font-weight:400;letter-spacing:0;margin-left:4px}
-  .sec[open] summary{border-bottom:1px solid var(--line)}
-  .cnt{margin-left:auto;font-size:.62em;color:var(--mu);font-weight:400}
-  .grp{padding:6px 16px 12px}
-  .grp h3{font-size:.74em;color:#8d7a63;font-weight:500;letter-spacing:1px;margin:12px 0 6px;
-      display:flex;align-items:center;gap:8px}
-  .grp h3 span{font-size:.85em;color:#4d4d66}
-  .grp h3::after{content:'';flex:1;height:1px;background:#191928}
-  ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
-  li a{display:block;padding:6px 0;color:#bfbfd0;text-decoration:none;font-size:.84em;
-      border-bottom:1px dotted #17172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  li a:hover{color:var(--gold2)}
-  .new{font-style:normal;font-size:.62em;color:#0b0b14;background:var(--gold);border-radius:4px;
-      padding:1px 5px;margin-left:6px;vertical-align:1px}
-  footer{text-align:center;color:#3c3c52;font-size:.66em;padding:26px 0 34px}
+  :root{
+    --gold:#e0b184;--gold2:#f4d2ab;--gold3:#c98f5f;
+    --bg:#07070f;--line:rgba(150,140,190,.14);--fg:#e6e6f0;--mu:#8a8aa6;--cyan:#6fd7e8;
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);
+    color:var(--fg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.85}
+  .glow{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 18% -8%, rgba(224,177,132,.10), transparent 62%),
+      radial-gradient(760px 460px at 88% 8%, rgba(111,215,232,.06), transparent 60%),
+      radial-gradient(700px 700px at 50% 108%, rgba(120,90,200,.07), transparent 65%)}
+  .vig{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(7,7,15,.20) 0%,rgba(7,7,15,.50) 42%,var(--bg) 90%)}
+  header{position:fixed;top:0;left:0;right:0;z-index:20;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(7,7,15,.60);border-bottom:1px solid transparent;
+    transition:border-color .3s,background .3s}
+  header.solid{border-color:var(--line);background:rgba(7,7,15,.88)}
+  .hd{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+  .logo{font-size:15px;letter-spacing:5px;font-weight:600;white-space:nowrap;
+    background:linear-gradient(120deg,#c98f5f,#f4d2ab 45%,#e0b184);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .search{flex:1;position:relative;max-width:520px;margin-left:auto}
+  .search input{width:100%;padding:9px 38px 9px 36px;border-radius:99px;
+    border:1px solid var(--line);background:rgba(16,16,30,.72);color:var(--fg);
+    font-size:13px;outline:none;transition:.25s;-webkit-appearance:none}
+  .search input:focus{border-color:rgba(224,177,132,.55);background:rgba(22,22,40,.92);
+    box-shadow:0 0 0 3px rgba(224,177,132,.08)}
+  .search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mu)}
+  .search kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);
+    font-size:10px;color:var(--mu);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .bar{height:2px;width:0;background:linear-gradient(90deg,var(--gold3),var(--gold2),var(--cyan));
+    transition:width .1s linear}
+  .hero{position:relative;z-index:2;min-height:88vh;display:flex;align-items:center;
+    justify-content:center;text-align:center;padding:120px 22px 60px}
+  .hero-in{max-width:760px}
+  .tag{display:inline-block;font-size:11.5px;letter-spacing:3px;color:var(--gold);
+    border:1px solid rgba(224,177,132,.28);border-radius:99px;padding:5px 14px;
+    background:rgba(224,177,132,.05);margin-bottom:26px}
+  h1{font-size:clamp(38px,7vw,68px);font-weight:700;letter-spacing:10px;line-height:1.18;
+    background:linear-gradient(135deg,#8f6a4a 0%,#e8c39e 34%,#fff3e0 52%,#d9a877 72%,#a97b52 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    background-size:200% 200%;animation:shine 9s ease-in-out infinite;
+    filter:drop-shadow(0 6px 30px rgba(224,177,132,.18))}
+  .lead{margin-top:18px;font-size:15px;color:#a9a9c2;letter-spacing:1px;line-height:1.9}
+  .lead b{color:#e8d6c0;font-weight:500}
+  .stats{margin-top:34px;display:flex;justify-content:center;gap:34px;flex-wrap:wrap}
+  .stat{min-width:76px}
+  .stat i{display:block;font-style:normal;font-size:26px;font-weight:700;color:#f0dcc6;
+    font-variant-numeric:tabular-nums;letter-spacing:1px}
+  .stat span{font-size:11px;color:var(--mu);letter-spacing:2px}
+  .scroll-hint{margin-top:46px;font-size:11px;color:#5d5d78;letter-spacing:2px;
+    animation:bob 2.4s ease-in-out infinite}
+  .quick{position:relative;z-index:2;max-width:1060px;margin:0 auto 26px;padding:0 20px;
+    display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+  .quick a{font-size:12.5px;padding:9px 17px;border-radius:99px;text-decoration:none;
+    color:#cbb49c;border:1px solid rgba(224,177,132,.22);background:rgba(20,20,34,.6);
+    transition:.25s;white-space:nowrap}
+  .quick a:hover{color:#1a1208;background:linear-gradient(120deg,#e0b184,#f4d2ab);
+    border-color:transparent;transform:translateY(-2px);box-shadow:0 8px 22px rgba(224,177,132,.22)}
+  main{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:0 20px 80px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+  .card{margin:0}
+  .card.span2{grid-column:span 2}
+  .card.wide{grid-column:1/-1}
+  .card.wide .groups{columns:3;column-gap:24px}
+  .card.wide .grp{break-inside:avoid}
+  .card{break-inside:avoid;margin:0 0 16px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(22,22,38,.82),rgba(14,14,26,.88));
+    border:1px solid var(--line);padding:18px 18px 14px;position:relative;overflow:hidden;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s}
+  .card::before{content:'';position:absolute;inset:0;opacity:0;pointer-events:none;
+    background:radial-gradient(320px 200px at 50% 0%,rgba(224,177,132,.13),transparent 70%);
+    transition:opacity .4s}
+  .card:hover{transform:translateY(-3px);border-color:rgba(224,177,132,.30);
+    box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .card:hover::before{opacity:1}
+  .card-hd{display:flex;align-items:center;gap:9px;margin-bottom:3px}
+  .ic{font-size:16px;filter:saturate(.85)}
+  .card h2{font-size:15.5px;font-weight:600;letter-spacing:2px;color:#efe3d2}
+  .card .n{margin-left:auto;font-size:10.5px;color:var(--mu);border:1px solid var(--line);
+    border-radius:99px;padding:1px 8px;font-variant-numeric:tabular-nums}
+  .desc{font-size:11.5px;color:#6f6f8c;letter-spacing:.6px;margin-bottom:10px}
+  .grp{margin-top:11px}
+  .grp h3{font-size:10.5px;color:#8f7a63;letter-spacing:1.4px;font-weight:500;
+    display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  .grp h3::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(224,177,132,.16),transparent)}
+  ul{list-style:none}
+  li a{display:flex;align-items:center;gap:7px;padding:4.5px 0;color:#b9b9cf;
+    text-decoration:none;font-size:12.5px;line-height:1.55;transition:.18s}
+  li a::before{content:'';width:0;height:1px;background:var(--gold);transition:width .22s;flex-shrink:0}
+  li a:hover{color:#f4e3cf;transform:translateX(2px)}
+  li a:hover::before{width:12px}
+  .new{font-style:normal;font-size:9.5px;color:#150e06;background:linear-gradient(120deg,#e0b184,#f4d2ab);
+    border-radius:3px;padding:0 4px;margin-left:5px;font-weight:700;line-height:1.6}
+  li.hit a{color:#ffe9cf}
+  .reveal{opacity:0;transform:translateY(22px);
+    transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  body.js .tag,body.js h1,body.js .lead,body.js .stats{opacity:0;transform:translateY(20px)}
+  body.js.ready .tag,body.js.ready h1,body.js.ready .lead,body.js.ready .stats{
+    opacity:1;transform:none;transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+  body.js.ready .tag{transition-delay:.05s}
+  body.js.ready h1{transition-delay:.15s}
+  body.js.ready .lead{transition-delay:.30s}
+  body.js.ready .stats{transition-delay:.46s}
+  @keyframes shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  @keyframes bob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(6px);opacity:1}}
+  footer{position:relative;z-index:2;text-align:center;padding:40px 20px 56px;
+    color:#4a4a63;font-size:11.5px;letter-spacing:1px;line-height:2}
+  footer b{color:#7d7d99;font-weight:500}
   .none{display:none!important}
-  @media(max-width:640px){
-    ul{grid-template-columns:1fr} h1{letter-spacing:2px}
-    .grp{padding:4px 13px 10px} .sec h2{padding:11px 13px}
+  @media(max-width:760px){
+    .grid{grid-template-columns:1fr}
+    .card.span2,.card.wide{grid-column:auto}
+    .card.wide .groups{columns:1}
+    .hd{padding:10px 14px;gap:10px}
+    .logo{letter-spacing:3px;font-size:13.5px}
+    .search kbd{display:none}
+    .hero{min-height:78vh;padding:104px 18px 46px}
+    h1{letter-spacing:6px}
+    main{padding:0 14px 60px}
+    .quick{padding:0 14px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="hd"><h1>云室工作站</h1><span>总目录 · 107 页</span></div>
-  <div class="search">
-    <input id="q" type="search" placeholder="搜一下：动量、示波器、信号灯、传送带……" autocomplete="off">
-    <div class="hint" id="hint">两级目录：先看板块，再看子类。共 107 个页面。</div>
+<canvas id="bg"></canvas>
+<div class="glow"></div>
+<div class="vig"></div>
+
+<header id="hdr">
+  <div class="hd">
+    <div class="logo">云室工作站</div>
+    <div class="search">
+      <span class="ic">⌕</span>
+      <input id="q" type="search" placeholder="搜：动量 · 示波器 · 强基 · 传送带…" autocomplete="off">
+      <kbd>/</kbd>
+    </div>
   </div>
+  <div class="bar" id="bar"></div>
 </header>
-<main>
-  <div class="quick">
-    <a href="高考物理_考前最后一眼.html">考前最后一眼</a><a href="shiti.html">试题库</a><a href="wuli-fenlei.html">课件三级总目录</a><a href="yundongxue.html">运动学两题</a>
+
+<section class="hero">
+  <div class="hero-in">
+    <div class="tag">PHYSICS · 教学 · 资源</div>
+    <h1>云室工作站</h1>
+    <p class="lead">带电粒子飞过，留下一条可见的径迹。<br><b>这里记录的是那些径迹</b>——课上讲透的一个模型，课后想明白的一件事。</p>
+    <div class="stats">
+      <div class="stat"><i>107</i><span>个页面</span></div>
+      <div class="stat"><i>7</i><span>个板块</span></div>
+      <div class="stat"><i>3</i><span>届高三</span></div>
+    </div>
+    <div class="scroll-hint">向下 · 目录</div>
   </div>
-  <details class="sec" open><summary><b>🎯</b>高三专区<em>真题 · 一轮 · 压轴 · 冲刺</em><span class="cnt">17 项</span></summary><div class="body"><div class="grp"><h3>一轮复习<span>2</span></h3><ul><li data-k="一轮复习导学课_六本书串讲.html 高三物理一轮复习 · 六本书导学"><a href="一轮复习导学课_六本书串讲.html">高三物理一轮复习 · 六本书导学</a></li><li data-k="star-system-3d.html 双星与多星系统 · 三维动画演示 ｜ 高三物理一轮复习"><a href="star-system-3d.html">双星与多星系统 · 三维动画演示 ｜ 高三物理一轮复习</a></li></ul></div><div class="grp"><h3>二轮 · 压轴专题<span>5</span></h3><ul><li data-k="jiaodongliang.html 巧用角动量求解高考物理压轴题 · 要点整理"><a href="jiaodongliang.html">巧用角动量求解高考物理压轴题 · 要点整理</a></li><li data-k="zhixin-dingli.html 质心运动定理 · 高考压轴题的降维打法"><a href="zhixin-dingli.html">质心运动定理 · 高考压轴题的降维打法</a></li><li data-k="duoci-pengzhuang.html 多次碰撞 · 质心法与 v-t 图像法"><a href="duoci-pengzhuang.html">多次碰撞 · 质心法与 v-t 图像法</a></li><li data-k="detach-two-thirds.html 脱离时刻 · cosθ = 2/3 的两张面孔"><a href="detach-two-thirds.html">脱离时刻 · cosθ = 2/3 的两张面孔</a></li><li data-k="dongliang-nengliang-4ti.html 动量与能量 · 四道典型题（简便解法与动态演示）"><a href="dongliang-nengliang-4ti.html">动量与能量 · 四道典型题（简便解法与动态演示）</a></li></ul></div><div class="grp"><h3>真题解析<span>5</span></h3><ul><li data-k="2026gaokao.html 2026年山西省高考物理真题"><a href="2026gaokao.html">2026年山西省高考物理真题</a></li><li data-k="2026gaokao-physics.html 2026山西高考物理真题·课件"><a href="2026gaokao-physics.html">2026山西高考物理真题·课件</a></li><li data-k="shanxi15.html 2025 陕晋青宁 15 题 · 三阶段账本"><a href="shanxi15.html">2025 陕晋青宁 15 题 · 三阶段账本</a></li><li data-k="rotating-cup-2025.html 2025江苏卷T4 · 原题精讲与轨迹图谱动画"><a href="rotating-cup-2025.html">2025江苏卷T4 · 原题精讲与轨迹图谱动画</a></li><li data-k="yijuan25.html 2023 全国乙卷 25 题 · 圆盘与小球（质心法 + v-t 图）"><a href="yijuan25.html">2023 全国乙卷 25 题 · 圆盘与小球（质心法 + v-t 图）</a></li></ul></div><div class="grp"><h3>考前冲刺<span>4</span></h3><ul><li data-k="高考物理_考前最后一眼.html 高考物理·考前最后一眼 | 易错警示版"><a href="高考物理_考前最后一眼.html">高考物理·考前最后一眼 | 易错警示版</a></li><li data-k="物理题讲解_10-12.html 物理题精讲：加速度车厢·地球仪路径·超声测速"><a href="物理题讲解_10-12.html">物理题精讲：加速度车厢·地球仪路径·超声测速</a></li><li data-k="zhaosheng-zhengce-3nian.html 近三年普通高校招生工作通知的变化与物理学科解读"><a href="zhaosheng-zhengce-3nian.html">近三年普通高校招生工作通知的变化与物理学科解读</a></li><li data-k="doppler_speed.html 高中物理复习：雷达测速与多普勒效应"><a href="doppler_speed.html">高中物理复习：雷达测速与多普勒效应</a></li></ul></div><div class="grp"><h3>强基与升学政策<span>1</span></h3><ul><li data-k="qiangji.html 山西强基计划 · 报名流程与避坑指南"><a href="qiangji.html">山西强基计划 · 报名流程与避坑指南<i class="new">新</i></a></li></ul></div></div></details><details class="sec" open><summary><b>📐</b>物理课件<em>按册 · 按章 · 按模型</em><span class="cnt">67 项</span></summary><div class="body"><div class="grp"><h3>必修一 · 运动学与力<span>25</span></h3><ul><li data-k="yundongxue.html 运动学两题 · 信号灯与超声波测速"><a href="yundongxue.html">运动学两题 · 信号灯与超声波测速<i class="new">新</i></a></li><li data-k="必修一_推导与进阶.html 必修一 · 前两章 · 推导与进阶"><a href="必修一_推导与进阶.html">必修一 · 前两章 · 推导与进阶</a></li><li data-k="必修一_运动学复习_三天冲刺.html 必修一 · 前两章复习 · 三天冲刺"><a href="必修一_运动学复习_三天冲刺.html">必修一 · 前两章复习 · 三天冲刺</a></li><li data-k="匀变速直线运动公式推导.html 匀变速直线运动基本公式推导"><a href="匀变速直线运动公式推导.html">匀变速直线运动基本公式推导</a></li><li data-k="运动学推论_一题多解.html 运动学推论：一题多解 · 多解归一"><a href="运动学推论_一题多解.html">运动学推论：一题多解 · 多解归一</a></li><li data-k="运动学推论应用_思维导图.html 运动学推论应用 · 思维导图"><a href="运动学推论应用_思维导图.html">运动学推论应用 · 思维导图</a></li><li data-k="追及问题_交互探究课.html 运动学追击问题 — 交互式探究课"><a href="追及问题_交互探究课.html">运动学追击问题 — 交互式探究课</a></li><li data-k="追车碰撞动态分析.html 追车碰撞动态分析"><a href="追车碰撞动态分析.html">追车碰撞动态分析</a></li><li data-k="加速度判断题_9道.html 加速度易混辨析 · 9道判断题"><a href="加速度判断题_9道.html">加速度易混辨析 · 9道判断题</a></li><li data-k="ETC通道_运动过程动画.html ETC通道·运动过程动画"><a href="ETC通道_运动过程动画.html">ETC通道·运动过程动画</a></li><li data-k="stroboscopic_effect.html 频闪效应物理模拟器"><a href="stroboscopic_effect.html">频闪效应物理模拟器</a></li><li data-k="strobe-rotating-disk.html 频闪观测转动圆盘 · 专题突破"><a href="strobe-rotating-disk.html">频闪观测转动圆盘 · 专题突破</a></li><li data-k="ax-tuxiang.html 变加速与相遇：a-x 图像法 &amp; 相对运动"><a href="ax-tuxiang.html">变加速与相遇：a-x 图像法 &amp; 相对运动</a></li><li data-k="shuizhu-bianxi.html 水柱为什么越往下越细"><a href="shuizhu-bianxi.html">水柱为什么越往下越细</a></li><li data-k="hengjiemian-sudu.html 横截面积怎么决定落地速度"><a href="hengjiemian-sudu.html">横截面积怎么决定落地速度</a></li><li data-k="太原市高一物理期末复习.html 太原市高一物理（必修一）期末复习知识点"><a href="太原市高一物理期末复习.html">太原市高一物理（必修一）期末复习知识点</a></li><li data-k="dynamic-balance.html 高考动态平衡 · 交互课件"><a href="dynamic-balance.html">高考动态平衡 · 交互课件</a></li><li data-k="li-dongtai.html 力的动态平衡 · 四种模型"><a href="li-dongtai.html">力的动态平衡 · 四种模型<i class="new">新</i></a></li><li data-k="liangyijia.html 晾衣架模型 · 距离决定拉力"><a href="liangyijia.html">晾衣架模型 · 距离决定拉力<i class="new">新</i></a></li><li data-k="yuan-lami.html 拉密定理 = 外接圆直径 · 力三角形的圆"><a href="yuan-lami.html">拉密定理 = 外接圆直径 · 力三角形的圆<i class="new">新</i></a></li><li data-k="moxing-tanhuang.html 滑块—弹簧模型 · 交互仿真"><a href="moxing-tanhuang.html">滑块—弹簧模型 · 交互仿真</a></li><li data-k="guan-qiu.html 金属管与小球 · 换参考系变匀速"><a href="guan-qiu.html">金属管与小球 · 换参考系变匀速</a></li><li data-k="xiaqiu-chuanguan.html 小球穿管 · 为什么穿过时间等于 L/v₀"><a href="xiaqiu-chuanguan.html">小球穿管 · 为什么穿过时间等于 L/v₀</a></li><li data-k="xiaqiu-shuangshijiao.html 小球穿管 · 换参考系就变匀速"><a href="xiaqiu-shuangshijiao.html">小球穿管 · 换参考系就变匀速</a></li><li data-k="xiaqiu-xuesheng.html 小球穿管 · 学生版（点一下出答案）"><a href="xiaqiu-xuesheng.html">小球穿管 · 学生版（点一下出答案）</a></li></ul></div><div class="grp"><h3>必修二 · 曲线运动与能量<span>14</span></h3><ul><li data-k="projectile-envelope.html 抛体 · 弹道包络（安全抛物线）"><a href="projectile-envelope.html">抛体 · 弹道包络（安全抛物线）</a></li><li data-k="envelope-360.html 全方向抛体 · 炮台的包络"><a href="envelope-360.html">全方向抛体 · 炮台的包络</a></li><li data-k="projectile-fountain-3d.html 斜上抛 · 全向喷泉三维演示"><a href="projectile-fountain-3d.html">斜上抛 · 全向喷泉三维演示</a></li><li data-k="archimedes-triangle.html 阿基米德三角形 × 抛体运动"><a href="archimedes-triangle.html">阿基米德三角形 × 抛体运动</a></li><li data-k="oblique-vector-triangle.html 斜抛 · 斜交分解与矢量三角形"><a href="oblique-vector-triangle.html">斜抛 · 斜交分解与矢量三角形</a></li><li data-k="circular-six-params.html 圆周运动 · 六参量关系与推导"><a href="circular-six-params.html">圆周运动 · 六参量关系与推导</a></li><li data-k="astro-motion-3d.html 天体运动 · 三维动画演示 ｜ 星下点 · 洛希极限 · 遮光时间"><a href="astro-motion-3d.html">天体运动 · 三维动画演示 ｜ 星下点 · 洛希极限 · 遮光时间</a></li><li data-k="moto-lean-angle.html 摩托车压弯角的动力学分析"><a href="moto-lean-angle.html">摩托车压弯角的动力学分析</a></li><li data-k="iso-circle-friction.html 等时圆 · 光滑与粗糙"><a href="iso-circle-friction.html">等时圆 · 光滑与粗糙</a></li><li data-k="chuansongdai-nengliang.html 传送带上的能量去哪了 · 功与能的关系"><a href="chuansongdai-nengliang.html">传送带上的能量去哪了 · 功与能的关系</a></li><li data-k="li4-tanhuang-pingpao.html 例4 弹簧弹开·平抛·滑行"><a href="li4-tanhuang-pingpao.html">例4 弹簧弹开·平抛·滑行</a></li><li data-k="li5-chuansongdai-dingzi.html 例5 传送带·碰撞·绳过钉子"><a href="li5-chuansongdai-dingzi.html">例5 传送带·碰撞·绳过钉子</a></li><li data-k="moxing-qumian.html 滑块—曲(斜)面模型 · 交互仿真"><a href="moxing-qumian.html">滑块—曲(斜)面模型 · 交互仿真</a></li><li data-k="elastic-cord-slider.html 第10题 · 弹性绳滑块沿杆往复运动动画"><a href="elastic-cord-slider.html">第10题 · 弹性绳滑块沿杆往复运动动画</a></li></ul></div><div class="grp"><h3>必修三 · 电场 电路 磁场<span>7</span></h3><ul><li data-k="dianchang3d.html 电场线与等势面 · 三维"><a href="dianchang3d.html">电场线与等势面 · 三维</a></li><li data-k="dianchang-dongtai.html 圆周上各点电势 · φ-x 图像的由来"><a href="dianchang-dongtai.html">圆周上各点电势 · φ-x 图像的由来</a></li><li data-k="dianchang-xian.html 电荷的电场线 · 为什么它不是轨迹"><a href="dianchang-xian.html">电荷的电场线 · 为什么它不是轨迹</a></li><li data-k="jingdianji.html 静电计为什么能测电容器电压 · 动态演示"><a href="jingdianji.html">静电计为什么能测电容器电压 · 动态演示<i class="new">新</i></a></li><li data-k="rc-lab.html RC 充放电实验台 · i–t 面积 = 电荷量"><a href="rc-lab.html">RC 充放电实验台 · i–t 面积 = 电荷量</a></li><li data-k="duoyong-dianbiao.html 多用电表 · 原理与读数"><a href="duoyong-dianbiao.html">多用电表 · 原理与读数</a></li><li data-k="shiboqi.html 示波器原理 · 三维交互仿真实验室"><a href="shiboqi.html">示波器原理 · 三维交互仿真实验室<i class="new">新</i></a></li></ul></div><div class="grp"><h3>选择性必修一 · 动量 振动 光<span>15</span></h3><ul><li data-k="duoci-pengzhuang.html 多次碰撞 · 质心法与 v-t 图像法"><a href="duoci-pengzhuang.html">多次碰撞 · 质心法与 v-t 图像法</a></li><li data-k="dongliang-nengliang-4ti.html 动量与能量 · 四道典型题（简便解法与动态演示）"><a href="dongliang-nengliang-4ti.html">动量与能量 · 四道典型题（简便解法与动态演示）</a></li><li data-k="zhixin-dingli.html 质心运动定理 · 高考压轴题的降维打法"><a href="zhixin-dingli.html">质心运动定理 · 高考压轴题的降维打法</a></li><li data-k="jiaodongliang.html 巧用角动量求解高考物理压轴题 · 要点整理"><a href="jiaodongliang.html">巧用角动量求解高考物理压轴题 · 要点整理</a></li><li data-k="moxing-zidan.html 子弹打木块 · 交互仿真"><a href="moxing-zidan.html">子弹打木块 · 交互仿真</a></li><li data-k="jianxie-yuanzhou.html 简谐运动与圆周运动"><a href="jianxie-yuanzhou.html">简谐运动与圆周运动</a></li><li data-k="danfangxiang-jianxie.html 单方向的简谐运动 · 参数可调"><a href="danfangxiang-jianxie.html">单方向的简谐运动 · 参数可调</a></li><li data-k="damping-general.html 单侧简谐运动 · 恒定摩擦阻尼规律"><a href="damping-general.html">单侧简谐运动 · 恒定摩擦阻尼规律</a></li><li data-k="yuanzhou-jianxie.html 圆周运动 → 简谐运动 · 投影法（竖式）"><a href="yuanzhou-jianxie.html">圆周运动 → 简谐运动 · 投影法（竖式）</a></li><li data-k="机械振动波_复习课件.html 机械振动和机械波复习课件"><a href="机械振动波_复习课件.html">机械振动和机械波复习课件</a></li><li data-k="danbai.html 用单摆测量重力加速度 · 课件"><a href="danbai.html">用单摆测量重力加速度 · 课件</a></li><li data-k="jixiebo-heng-zong.html 机械波：横波与纵波 · 交互演示"><a href="jixiebo-heng-zong.html">机械波：横波与纵波 · 交互演示</a></li><li data-k="jixiebo-quan.html 机械波 · 全套交互课件"><a href="jixiebo-quan.html">机械波 · 全套交互课件</a></li><li data-k="lisaru.html 两个正弦合成 · 李萨如图"><a href="lisaru.html">两个正弦合成 · 李萨如图</a></li><li data-k="diffraction-scenes.html 光的诗篇 · 衍射之境"><a href="diffraction-scenes.html">光的诗篇 · 衍射之境</a></li></ul></div><div class="grp"><h3>选择性必修二 · 电磁感应与传感器<span>2</span></h3><ul><li data-k="ampere-force-3d-lab.html 安培力三维实验室 · 题景专题强化01（选择性必修二）"><a href="ampere-force-3d-lab.html">安培力三维实验室 · 题景专题强化01（选择性必修二）</a></li><li data-k="zhipuyi.html 质谱仪 · 从加速到分离的动态演示"><a href="zhipuyi.html">质谱仪 · 从加速到分离的动态演示<i class="new">新</i></a></li></ul></div><div class="grp"><h3>选择性必修三 · 热学与原子<span>4</span></h3><ul><li data-k="binding-energy.html 结合能→比结合能→平均质量·课件"><a href="binding-energy.html">结合能→比结合能→平均质量·课件</a></li><li data-k="binding-energy-lecture.html 结合能与比结合能 — 高中物理"><a href="binding-energy-lecture.html">结合能与比结合能 — 高中物理</a></li><li data-k="decay-recoil.html 原子核衰变反冲 · 课堂演示"><a href="decay-recoil.html">原子核衰变反冲 · 课堂演示</a></li><li data-k="decay-temp.html α vs β⁻ 衰变反冲对比"><a href="decay-temp.html">α vs β⁻ 衰变反冲对比</a></li></ul></div></div></details><details class="sec" open><summary><b>📄</b>试题与试卷<em>真题 · 联考 · 答案 · 答题卡</em><span class="cnt">2 项</span></summary><div class="body"><div class="grp"><h3>试题库（PDF 下载）<span>1</span></h3><ul><li data-k="shiti.html 试题库"><a href="shiti.html">试题库</a></li></ul></div><div class="grp"><h3>题库（按知识点）<span>1</span></h3><ul><li data-k="tiku.html 物理题库"><a href="tiku.html">物理题库</a></li></ul></div></div></details><details class="sec" open><summary><b>🧠</b>教学研究<em>备课 · 课标 · 教案 · 随笔</em><span class="cnt">12 项</span></summary><div class="body"><div class="grp"><h3>备课与教法<span>3</span></h3><ul><li data-k="beike-gonglue.html 高中物理备课双轨攻略 · 普通生 / 优等生"><a href="beike-gonglue.html">高中物理备课双轨攻略 · 普通生 / 优等生</a></li><li data-k="jianzi-sheng.html 如何让尖子生更尖 · 要点整理"><a href="jianzi-sheng.html">如何让尖子生更尖 · 要点整理</a></li><li data-k="sixiang.html 教学思考"><a href="sixiang.html">教学思考</a></li></ul></div><div class="grp"><h3>课标 · 教材 · 概念体系<span>2</span></h3><ul><li data-k="gaozhong-wuli-kebiao-jiaocai.html 高中物理课标与教材的变化（2017 → 2025年修订）"><a href="gaozhong-wuli-kebiao-jiaocai.html">高中物理课标与教材的变化（2017 → 2025年修订）</a></li><li data-k="wuli-dagainian-tixi.html 高中物理大概念·中概念·微概念体系图"><a href="wuli-dagainian-tixi.html">高中物理大概念·中概念·微概念体系图</a></li></ul></div><div class="grp"><h3>教案<span>1</span></h3><ul><li data-k="jiaoan-dianchang-neng.html 教案 · 电场中能的性质（高考综合）"><a href="jiaoan-dianchang-neng.html">教案 · 电场中能的性质（高考综合）</a></li></ul></div><div class="grp"><h3>教育随笔<span>3</span></h3><ul><li data-k="kaibi-huanbi.html 同一个目标：26℃"><a href="kaibi-huanbi.html">同一个目标：26℃</a></li><li data-k="kaibi-life.html 同样是这件事，两种做法"><a href="kaibi-life.html">同样是这件事，两种做法</a></li><li data-k="kaibi-story.html 第四十道题"><a href="kaibi-story.html">第四十道题</a></li></ul></div><div class="grp"><h3>旧版入口<span>3</span></h3><ul><li data-k="jiaoyan.html 教学研究 · 备课与教学法"><a href="jiaoyan.html">教学研究 · 备课与教学法</a></li><li data-k="jiaoxue.html 教学资源"><a href="jiaoxue.html">教学资源</a></li><li data-k="wuli-fenlei.html 物理课件 · 三级分类总目录"><a href="wuli-fenlei.html">物理课件 · 三级分类总目录</a></li></ul></div></div></details><details class="sec" open><summary><b>🎬</b>课堂视频<em>两分钟一个知识点</em><span class="cnt">4 项</span></summary><div class="body"><div class="grp"><h3>视频集锦<span>4</span></h3><ul><li data-k="课堂视频集锦.html 课堂视频集锦 · 物理"><a href="课堂视频集锦.html">课堂视频集锦 · 物理</a></li><li data-k="运动学_课堂视频集锦.html 运动学 · 课堂视频集锦"><a href="运动学_课堂视频集锦.html">运动学 · 课堂视频集锦</a></li><li data-k="核裂变核聚变_课堂视频集锦.html 核裂变与核聚变 · 课堂视频集锦"><a href="核裂变核聚变_课堂视频集锦.html">核裂变与核聚变 · 课堂视频集锦</a></li><li data-k="bilibili-核聚变核裂变.html B站精选 · 核聚变与核裂变"><a href="bilibili-核聚变核裂变.html">B站精选 · 核聚变与核裂变</a></li></ul></div></div></details><details class="sec" open><summary><b>🧰</b>工具与资源<em>测量工具 · 外部仿真 · 友情链接</em><span class="cnt">6 项</span></summary><div class="body"><div class="grp"><h3>测量与实验工具<span>2</span></h3><ul><li data-k="youbiao-kachi.html 游标卡尺读数 0.02 mm"><a href="youbiao-kachi.html">游标卡尺读数 0.02 mm</a></li><li data-k="youbiao-kachi-light.html 游标卡尺读数 0.02 mm"><a href="youbiao-kachi-light.html">游标卡尺读数 0.02 mm</a></li></ul></div><div class="grp"><h3>外部仿真资源<span>1</span></h3><ul><li data-k="external-sims.html 外部仿真资源库"><a href="external-sims.html">外部仿真资源库</a></li></ul></div><div class="grp"><h3>其他<span>3</span></h3><ul><li data-k="ditu.html 地图试验台 · 高德 JS API"><a href="ditu.html">地图试验台 · 高德 JS API</a></li><li data-k="english-cards.html 高一英语闪卡 · 人教版"><a href="english-cards.html">高一英语闪卡 · 人教版</a></li><li data-k="youqing.html 友情链接 · 物理可视化与仿真"><a href="youqing.html">友情链接 · 物理可视化与仿真</a></li></ul></div></div></details><details class="sec" open><summary><b>🌿</b>心理与规划<em>个案 · 读书 · 人生设计</em><span class="cnt">3 项</span></summary><div class="body"><div class="grp"><h3>心理<span>1</span></h3><ul><li data-k="xinli.html 心理咨询"><a href="xinli.html">心理咨询</a></li></ul></div><div class="grp"><h3>规划与读书<span>2</span></h3><ul><li data-k="guihua.html 人生规划"><a href="guihua.html">人生规划</a></li><li data-k="人生设计课.html 《人生设计课》"><a href="人生设计课.html">《人生设计课》</a></li></ul></div></div></details>
+</section>
+
+<div class="quick"><a href="高考物理_考前最后一眼.html">考前最后一眼</a><a href="shiti.html">试题库</a><a href="qiangji.html">山西强基</a><a href="wuli-fenlei.html">课件三级总目录</a><a href="yundongxue.html">运动学两题</a></div>
+
+<main>
+  <div class="grid">
+<article class="card reveal span2" data-sec>
+  <div class="card-hd"><span class="ic">🎯</span><h2>高三专区</h2><span class="n">17</span></div>
+  <p class="desc">真题 · 一轮 · 压轴 · 冲刺</p>
+  <div class="groups"><div class="grp"><h3>一轮复习</h3><ul><li data-k="一轮复习导学课_六本书串讲.html 高三物理一轮复习 · 六本书导学"><a href="一轮复习导学课_六本书串讲.html">高三物理一轮复习 · 六本书导学</a></li><li data-k="star-system-3d.html 双星与多星系统 · 三维动画演示 ｜ 高三物理一轮复习"><a href="star-system-3d.html">双星与多星系统 · 三维动画演示 ｜ 高三物理一轮复习</a></li></ul></div><div class="grp"><h3>二轮 · 压轴专题</h3><ul><li data-k="jiaodongliang.html 巧用角动量求解高考物理压轴题 · 要点整理"><a href="jiaodongliang.html">巧用角动量求解高考物理压轴题 · 要点整理</a></li><li data-k="zhixin-dingli.html 质心运动定理 · 高考压轴题的降维打法"><a href="zhixin-dingli.html">质心运动定理 · 高考压轴题的降维打法</a></li><li data-k="duoci-pengzhuang.html 多次碰撞 · 质心法与 v-t 图像法"><a href="duoci-pengzhuang.html">多次碰撞 · 质心法与 v-t 图像法</a></li><li data-k="detach-two-thirds.html 脱离时刻 · cosθ = 2/3 的两张面孔"><a href="detach-two-thirds.html">脱离时刻 · cosθ = 2/3 的两张面孔</a></li><li data-k="dongliang-nengliang-4ti.html 动量与能量 · 四道典型题（简便解法与动态演示）"><a href="dongliang-nengliang-4ti.html">动量与能量 · 四道典型题（简便解法与动态演示）</a></li></ul></div><div class="grp"><h3>真题解析</h3><ul><li data-k="2026gaokao.html 2026年山西省高考物理真题"><a href="2026gaokao.html">2026年山西省高考物理真题</a></li><li data-k="2026gaokao-physics.html 2026山西高考物理真题·课件"><a href="2026gaokao-physics.html">2026山西高考物理真题·课件</a></li><li data-k="shanxi15.html 2025 陕晋青宁 15 题 · 三阶段账本"><a href="shanxi15.html">2025 陕晋青宁 15 题 · 三阶段账本</a></li><li data-k="rotating-cup-2025.html 2025江苏卷T4 · 原题精讲与轨迹图谱动画"><a href="rotating-cup-2025.html">2025江苏卷T4 · 原题精讲与轨迹图谱动画</a></li><li data-k="yijuan25.html 2023 全国乙卷 25 题 · 圆盘与小球（质心法 + v-t 图）"><a href="yijuan25.html">2023 全国乙卷 25 题 · 圆盘与小球（质心法 + v-t 图）</a></li></ul></div><div class="grp"><h3>考前冲刺</h3><ul><li data-k="高考物理_考前最后一眼.html 高考物理·考前最后一眼 | 易错警示版"><a href="高考物理_考前最后一眼.html">高考物理·考前最后一眼 | 易错警示版</a></li><li data-k="物理题讲解_10-12.html 物理题精讲：加速度车厢·地球仪路径·超声测速"><a href="物理题讲解_10-12.html">物理题精讲：加速度车厢·地球仪路径·超声测速</a></li><li data-k="zhaosheng-zhengce-3nian.html 近三年普通高校招生工作通知的变化与物理学科解读"><a href="zhaosheng-zhengce-3nian.html">近三年普通高校招生工作通知的变化与物理学科解读</a></li><li data-k="doppler_speed.html 高中物理复习：雷达测速与多普勒效应"><a href="doppler_speed.html">高中物理复习：雷达测速与多普勒效应</a></li></ul></div><div class="grp"><h3>强基与升学政策</h3><ul><li data-k="qiangji.html 山西强基计划 · 报名流程与避坑指南"><a href="qiangji.html">山西强基计划 · 报名流程与避坑指南<i class="new">新</i></a></li></ul></div></div>
+</article>
+<article class="card reveal" data-sec>
+  <div class="card-hd"><span class="ic">🧠</span><h2>教学研究</h2><span class="n">12</span></div>
+  <p class="desc">备课 · 课标 · 教案 · 随笔</p>
+  <div class="groups"><div class="grp"><h3>备课与教法</h3><ul><li data-k="beike-gonglue.html 高中物理备课双轨攻略 · 普通生 / 优等生"><a href="beike-gonglue.html">高中物理备课双轨攻略 · 普通生 / 优等生</a></li><li data-k="jianzi-sheng.html 如何让尖子生更尖 · 要点整理"><a href="jianzi-sheng.html">如何让尖子生更尖 · 要点整理</a></li><li data-k="sixiang.html 教学思考"><a href="sixiang.html">教学思考</a></li></ul></div><div class="grp"><h3>课标 · 教材 · 概念体系</h3><ul><li data-k="gaozhong-wuli-kebiao-jiaocai.html 高中物理课标与教材的变化（2017 → 2025年修订）"><a href="gaozhong-wuli-kebiao-jiaocai.html">高中物理课标与教材的变化（2017 → 2025年修订）</a></li><li data-k="wuli-dagainian-tixi.html 高中物理大概念·中概念·微概念体系图"><a href="wuli-dagainian-tixi.html">高中物理大概念·中概念·微概念体系图</a></li></ul></div><div class="grp"><h3>教案</h3><ul><li data-k="jiaoan-dianchang-neng.html 教案 · 电场中能的性质（高考综合）"><a href="jiaoan-dianchang-neng.html">教案 · 电场中能的性质（高考综合）</a></li></ul></div><div class="grp"><h3>教育随笔</h3><ul><li data-k="kaibi-huanbi.html 同一个目标：26℃"><a href="kaibi-huanbi.html">同一个目标：26℃</a></li><li data-k="kaibi-life.html 同样是这件事，两种做法"><a href="kaibi-life.html">同样是这件事，两种做法</a></li><li data-k="kaibi-story.html 第四十道题"><a href="kaibi-story.html">第四十道题</a></li></ul></div><div class="grp"><h3>旧版入口</h3><ul><li data-k="jiaoyan.html 教学研究 · 备课与教学法"><a href="jiaoyan.html">教学研究 · 备课与教学法</a></li><li data-k="jiaoxue.html 教学资源"><a href="jiaoxue.html">教学资源</a></li><li data-k="wuli-fenlei.html 物理课件 · 三级分类总目录"><a href="wuli-fenlei.html">物理课件 · 三级分类总目录</a></li></ul></div></div>
+</article>
+<article class="card reveal wide" data-sec>
+  <div class="card-hd"><span class="ic">📐</span><h2>物理课件</h2><span class="n">67</span></div>
+  <p class="desc">按册 · 按章 · 按模型</p>
+  <div class="groups"><div class="grp"><h3>必修一 · 运动学与力</h3><ul><li data-k="yundongxue.html 运动学两题 · 信号灯与超声波测速"><a href="yundongxue.html">运动学两题 · 信号灯与超声波测速<i class="new">新</i></a></li><li data-k="必修一_推导与进阶.html 必修一 · 前两章 · 推导与进阶"><a href="必修一_推导与进阶.html">必修一 · 前两章 · 推导与进阶</a></li><li data-k="必修一_运动学复习_三天冲刺.html 必修一 · 前两章复习 · 三天冲刺"><a href="必修一_运动学复习_三天冲刺.html">必修一 · 前两章复习 · 三天冲刺</a></li><li data-k="匀变速直线运动公式推导.html 匀变速直线运动基本公式推导"><a href="匀变速直线运动公式推导.html">匀变速直线运动基本公式推导</a></li><li data-k="运动学推论_一题多解.html 运动学推论：一题多解 · 多解归一"><a href="运动学推论_一题多解.html">运动学推论：一题多解 · 多解归一</a></li><li data-k="运动学推论应用_思维导图.html 运动学推论应用 · 思维导图"><a href="运动学推论应用_思维导图.html">运动学推论应用 · 思维导图</a></li><li data-k="追及问题_交互探究课.html 运动学追击问题 — 交互式探究课"><a href="追及问题_交互探究课.html">运动学追击问题 — 交互式探究课</a></li><li data-k="追车碰撞动态分析.html 追车碰撞动态分析"><a href="追车碰撞动态分析.html">追车碰撞动态分析</a></li><li data-k="加速度判断题_9道.html 加速度易混辨析 · 9道判断题"><a href="加速度判断题_9道.html">加速度易混辨析 · 9道判断题</a></li><li data-k="ETC通道_运动过程动画.html ETC通道·运动过程动画"><a href="ETC通道_运动过程动画.html">ETC通道·运动过程动画</a></li><li data-k="stroboscopic_effect.html 频闪效应物理模拟器"><a href="stroboscopic_effect.html">频闪效应物理模拟器</a></li><li data-k="strobe-rotating-disk.html 频闪观测转动圆盘 · 专题突破"><a href="strobe-rotating-disk.html">频闪观测转动圆盘 · 专题突破</a></li><li data-k="ax-tuxiang.html 变加速与相遇：a-x 图像法 &amp; 相对运动"><a href="ax-tuxiang.html">变加速与相遇：a-x 图像法 &amp; 相对运动</a></li><li data-k="shuizhu-bianxi.html 水柱为什么越往下越细"><a href="shuizhu-bianxi.html">水柱为什么越往下越细</a></li><li data-k="hengjiemian-sudu.html 横截面积怎么决定落地速度"><a href="hengjiemian-sudu.html">横截面积怎么决定落地速度</a></li><li data-k="太原市高一物理期末复习.html 太原市高一物理（必修一）期末复习知识点"><a href="太原市高一物理期末复习.html">太原市高一物理（必修一）期末复习知识点</a></li><li data-k="dynamic-balance.html 高考动态平衡 · 交互课件"><a href="dynamic-balance.html">高考动态平衡 · 交互课件</a></li><li data-k="li-dongtai.html 力的动态平衡 · 四种模型"><a href="li-dongtai.html">力的动态平衡 · 四种模型<i class="new">新</i></a></li><li data-k="liangyijia.html 晾衣架模型 · 距离决定拉力"><a href="liangyijia.html">晾衣架模型 · 距离决定拉力<i class="new">新</i></a></li><li data-k="yuan-lami.html 拉密定理 = 外接圆直径 · 力三角形的圆"><a href="yuan-lami.html">拉密定理 = 外接圆直径 · 力三角形的圆<i class="new">新</i></a></li><li data-k="moxing-tanhuang.html 滑块—弹簧模型 · 交互仿真"><a href="moxing-tanhuang.html">滑块—弹簧模型 · 交互仿真</a></li><li data-k="guan-qiu.html 金属管与小球 · 换参考系变匀速"><a href="guan-qiu.html">金属管与小球 · 换参考系变匀速</a></li><li data-k="xiaqiu-chuanguan.html 小球穿管 · 为什么穿过时间等于 L/v₀"><a href="xiaqiu-chuanguan.html">小球穿管 · 为什么穿过时间等于 L/v₀</a></li><li data-k="xiaqiu-shuangshijiao.html 小球穿管 · 换参考系就变匀速"><a href="xiaqiu-shuangshijiao.html">小球穿管 · 换参考系就变匀速</a></li><li data-k="xiaqiu-xuesheng.html 小球穿管 · 学生版（点一下出答案）"><a href="xiaqiu-xuesheng.html">小球穿管 · 学生版（点一下出答案）</a></li></ul></div><div class="grp"><h3>必修二 · 曲线运动与能量</h3><ul><li data-k="projectile-envelope.html 抛体 · 弹道包络（安全抛物线）"><a href="projectile-envelope.html">抛体 · 弹道包络（安全抛物线）</a></li><li data-k="envelope-360.html 全方向抛体 · 炮台的包络"><a href="envelope-360.html">全方向抛体 · 炮台的包络</a></li><li data-k="projectile-fountain-3d.html 斜上抛 · 全向喷泉三维演示"><a href="projectile-fountain-3d.html">斜上抛 · 全向喷泉三维演示</a></li><li data-k="archimedes-triangle.html 阿基米德三角形 × 抛体运动"><a href="archimedes-triangle.html">阿基米德三角形 × 抛体运动</a></li><li data-k="oblique-vector-triangle.html 斜抛 · 斜交分解与矢量三角形"><a href="oblique-vector-triangle.html">斜抛 · 斜交分解与矢量三角形</a></li><li data-k="circular-six-params.html 圆周运动 · 六参量关系与推导"><a href="circular-six-params.html">圆周运动 · 六参量关系与推导</a></li><li data-k="astro-motion-3d.html 天体运动 · 三维动画演示 ｜ 星下点 · 洛希极限 · 遮光时间"><a href="astro-motion-3d.html">天体运动 · 三维动画演示 ｜ 星下点 · 洛希极限 · 遮光时间</a></li><li data-k="moto-lean-angle.html 摩托车压弯角的动力学分析"><a href="moto-lean-angle.html">摩托车压弯角的动力学分析</a></li><li data-k="iso-circle-friction.html 等时圆 · 光滑与粗糙"><a href="iso-circle-friction.html">等时圆 · 光滑与粗糙</a></li><li data-k="chuansongdai-nengliang.html 传送带上的能量去哪了 · 功与能的关系"><a href="chuansongdai-nengliang.html">传送带上的能量去哪了 · 功与能的关系</a></li><li data-k="li4-tanhuang-pingpao.html 例4 弹簧弹开·平抛·滑行"><a href="li4-tanhuang-pingpao.html">例4 弹簧弹开·平抛·滑行</a></li><li data-k="li5-chuansongdai-dingzi.html 例5 传送带·碰撞·绳过钉子"><a href="li5-chuansongdai-dingzi.html">例5 传送带·碰撞·绳过钉子</a></li><li data-k="moxing-qumian.html 滑块—曲(斜)面模型 · 交互仿真"><a href="moxing-qumian.html">滑块—曲(斜)面模型 · 交互仿真</a></li><li data-k="elastic-cord-slider.html 第10题 · 弹性绳滑块沿杆往复运动动画"><a href="elastic-cord-slider.html">第10题 · 弹性绳滑块沿杆往复运动动画</a></li></ul></div><div class="grp"><h3>必修三 · 电场 电路 磁场</h3><ul><li data-k="dianchang3d.html 电场线与等势面 · 三维"><a href="dianchang3d.html">电场线与等势面 · 三维</a></li><li data-k="dianchang-dongtai.html 圆周上各点电势 · φ-x 图像的由来"><a href="dianchang-dongtai.html">圆周上各点电势 · φ-x 图像的由来</a></li><li data-k="dianchang-xian.html 电荷的电场线 · 为什么它不是轨迹"><a href="dianchang-xian.html">电荷的电场线 · 为什么它不是轨迹</a></li><li data-k="jingdianji.html 静电计为什么能测电容器电压 · 动态演示"><a href="jingdianji.html">静电计为什么能测电容器电压 · 动态演示<i class="new">新</i></a></li><li data-k="rc-lab.html RC 充放电实验台 · i–t 面积 = 电荷量"><a href="rc-lab.html">RC 充放电实验台 · i–t 面积 = 电荷量</a></li><li data-k="duoyong-dianbiao.html 多用电表 · 原理与读数"><a href="duoyong-dianbiao.html">多用电表 · 原理与读数</a></li><li data-k="shiboqi.html 示波器原理 · 三维交互仿真实验室"><a href="shiboqi.html">示波器原理 · 三维交互仿真实验室<i class="new">新</i></a></li></ul></div><div class="grp"><h3>选择性必修一 · 动量 振动 光</h3><ul><li data-k="duoci-pengzhuang.html 多次碰撞 · 质心法与 v-t 图像法"><a href="duoci-pengzhuang.html">多次碰撞 · 质心法与 v-t 图像法</a></li><li data-k="dongliang-nengliang-4ti.html 动量与能量 · 四道典型题（简便解法与动态演示）"><a href="dongliang-nengliang-4ti.html">动量与能量 · 四道典型题（简便解法与动态演示）</a></li><li data-k="zhixin-dingli.html 质心运动定理 · 高考压轴题的降维打法"><a href="zhixin-dingli.html">质心运动定理 · 高考压轴题的降维打法</a></li><li data-k="jiaodongliang.html 巧用角动量求解高考物理压轴题 · 要点整理"><a href="jiaodongliang.html">巧用角动量求解高考物理压轴题 · 要点整理</a></li><li data-k="moxing-zidan.html 子弹打木块 · 交互仿真"><a href="moxing-zidan.html">子弹打木块 · 交互仿真</a></li><li data-k="jianxie-yuanzhou.html 简谐运动与圆周运动"><a href="jianxie-yuanzhou.html">简谐运动与圆周运动</a></li><li data-k="danfangxiang-jianxie.html 单方向的简谐运动 · 参数可调"><a href="danfangxiang-jianxie.html">单方向的简谐运动 · 参数可调</a></li><li data-k="damping-general.html 单侧简谐运动 · 恒定摩擦阻尼规律"><a href="damping-general.html">单侧简谐运动 · 恒定摩擦阻尼规律</a></li><li data-k="yuanzhou-jianxie.html 圆周运动 → 简谐运动 · 投影法（竖式）"><a href="yuanzhou-jianxie.html">圆周运动 → 简谐运动 · 投影法（竖式）</a></li><li data-k="机械振动波_复习课件.html 机械振动和机械波复习课件"><a href="机械振动波_复习课件.html">机械振动和机械波复习课件</a></li><li data-k="danbai.html 用单摆测量重力加速度 · 课件"><a href="danbai.html">用单摆测量重力加速度 · 课件</a></li><li data-k="jixiebo-heng-zong.html 机械波：横波与纵波 · 交互演示"><a href="jixiebo-heng-zong.html">机械波：横波与纵波 · 交互演示</a></li><li data-k="jixiebo-quan.html 机械波 · 全套交互课件"><a href="jixiebo-quan.html">机械波 · 全套交互课件</a></li><li data-k="lisaru.html 两个正弦合成 · 李萨如图"><a href="lisaru.html">两个正弦合成 · 李萨如图</a></li><li data-k="diffraction-scenes.html 光的诗篇 · 衍射之境"><a href="diffraction-scenes.html">光的诗篇 · 衍射之境</a></li></ul></div><div class="grp"><h3>选择性必修二 · 电磁感应与传感器</h3><ul><li data-k="ampere-force-3d-lab.html 安培力三维实验室 · 题景专题强化01（选择性必修二）"><a href="ampere-force-3d-lab.html">安培力三维实验室 · 题景专题强化01（选择性必修二）</a></li><li data-k="zhipuyi.html 质谱仪 · 从加速到分离的动态演示"><a href="zhipuyi.html">质谱仪 · 从加速到分离的动态演示<i class="new">新</i></a></li></ul></div><div class="grp"><h3>选择性必修三 · 热学与原子</h3><ul><li data-k="binding-energy.html 结合能→比结合能→平均质量·课件"><a href="binding-energy.html">结合能→比结合能→平均质量·课件</a></li><li data-k="binding-energy-lecture.html 结合能与比结合能 — 高中物理"><a href="binding-energy-lecture.html">结合能与比结合能 — 高中物理</a></li><li data-k="decay-recoil.html 原子核衰变反冲 · 课堂演示"><a href="decay-recoil.html">原子核衰变反冲 · 课堂演示</a></li><li data-k="decay-temp.html α vs β⁻ 衰变反冲对比"><a href="decay-temp.html">α vs β⁻ 衰变反冲对比</a></li></ul></div></div>
+</article>
+<article class="card reveal" data-sec>
+  <div class="card-hd"><span class="ic">📄</span><h2>试题与试卷</h2><span class="n">2</span></div>
+  <p class="desc">真题 · 联考 · 答案 · 答题卡</p>
+  <div class="groups"><div class="grp"><h3>试题库（PDF 下载）</h3><ul><li data-k="shiti.html 试题库"><a href="shiti.html">试题库</a></li></ul></div><div class="grp"><h3>题库（按知识点）</h3><ul><li data-k="tiku.html 物理题库"><a href="tiku.html">物理题库</a></li></ul></div></div>
+</article>
+<article class="card reveal" data-sec>
+  <div class="card-hd"><span class="ic">🎬</span><h2>课堂视频</h2><span class="n">4</span></div>
+  <p class="desc">两分钟一个知识点</p>
+  <div class="groups"><div class="grp"><h3>视频集锦</h3><ul><li data-k="课堂视频集锦.html 课堂视频集锦 · 物理"><a href="课堂视频集锦.html">课堂视频集锦 · 物理</a></li><li data-k="运动学_课堂视频集锦.html 运动学 · 课堂视频集锦"><a href="运动学_课堂视频集锦.html">运动学 · 课堂视频集锦</a></li><li data-k="核裂变核聚变_课堂视频集锦.html 核裂变与核聚变 · 课堂视频集锦"><a href="核裂变核聚变_课堂视频集锦.html">核裂变与核聚变 · 课堂视频集锦</a></li><li data-k="bilibili-核聚变核裂变.html B站精选 · 核聚变与核裂变"><a href="bilibili-核聚变核裂变.html">B站精选 · 核聚变与核裂变</a></li></ul></div></div>
+</article>
+<article class="card reveal" data-sec>
+  <div class="card-hd"><span class="ic">🧰</span><h2>工具与资源</h2><span class="n">6</span></div>
+  <p class="desc">测量工具 · 外部仿真 · 友情链接</p>
+  <div class="groups"><div class="grp"><h3>测量与实验工具</h3><ul><li data-k="youbiao-kachi.html 游标卡尺读数 0.02 mm"><a href="youbiao-kachi.html">游标卡尺读数 0.02 mm</a></li><li data-k="youbiao-kachi-light.html 游标卡尺读数 0.02 mm"><a href="youbiao-kachi-light.html">游标卡尺读数 0.02 mm</a></li></ul></div><div class="grp"><h3>外部仿真资源</h3><ul><li data-k="external-sims.html 外部仿真资源库"><a href="external-sims.html">外部仿真资源库</a></li></ul></div><div class="grp"><h3>其他</h3><ul><li data-k="ditu.html 地图试验台 · 高德 JS API"><a href="ditu.html">地图试验台 · 高德 JS API</a></li><li data-k="english-cards.html 高一英语闪卡 · 人教版"><a href="english-cards.html">高一英语闪卡 · 人教版</a></li><li data-k="youqing.html 友情链接 · 物理可视化与仿真"><a href="youqing.html">友情链接 · 物理可视化与仿真</a></li></ul></div></div>
+</article>
+<article class="card reveal" data-sec>
+  <div class="card-hd"><span class="ic">🌿</span><h2>心理与规划</h2><span class="n">3</span></div>
+  <p class="desc">个案 · 读书 · 人生设计</p>
+  <div class="groups"><div class="grp"><h3>心理</h3><ul><li data-k="xinli.html 心理咨询"><a href="xinli.html">心理咨询</a></li></ul></div><div class="grp"><h3>规划与读书</h3><ul><li data-k="guihua.html 人生规划"><a href="guihua.html">人生规划</a></li><li data-k="人生设计课.html 《人生设计课》"><a href="人生设计课.html">《人生设计课》</a></li></ul></div></div>
+</article>
+  </div>
 </main>
-<footer>云室工作站 · ycpuuv@163.com</footer>
+
+<footer>
+  <b>云室工作站</b><br>
+  ycpuuv@163.com · 物理教学 · 试题库 · 教学研究
+</footer>
+
 <script>
+document.body.classList.add('js');
+setTimeout(function(){document.body.classList.add('ready');},80);
+setTimeout(function(){document.body.classList.remove('js');},4000);
+
 (function(){
-  var q=document.getElementById('q'), hint=document.getElementById('hint');
-  var secs=[].slice.call(document.querySelectorAll('.sec'));
-  var all=secs.reduce(function(a,s){return a+s.querySelectorAll('li').length},0);
+  var cv=document.getElementById('bg'),ctx=cv.getContext('2d');
+  var W,H,DPR=Math.min(1.6,window.devicePixelRatio||1);
+  var P=[],reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){
+    W=cv.clientWidth||window.innerWidth;H=cv.clientHeight||window.innerHeight;
+    cv.width=Math.floor(W*DPR);cv.height=Math.floor(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function spawn(x,y){
+    var a=Math.random()*Math.PI*2,s=.55+Math.random()*1.4;
+    return {x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,
+            life:150+Math.random()*180,q:Math.random()<.5?1:-1,
+            c:Math.random()<.62?'224,177,132':'111,215,232',
+            w:.7+Math.random()*1.0,tr:[]};
+  }
+  function init(){
+    resize();P=[];
+    var n=Math.round(Math.min(54,Math.max(16,W/24)));
+    for(var i=0;i<n;i++){
+      var p=spawn(Math.random()*W,Math.random()*H);
+      p.t=Math.random()*p.life;P.push(p);
+    }
+  }
+  function step(){
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='rgba(7,7,15,.040)';
+    ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='lighter';
+    for(var i=0;i<P.length;i++){
+      var p=P[i];
+      p.vx+=p.q*(-p.vy)*0.0016;
+      p.vy+=p.q*(p.vx)*0.0016;
+      p.x+=p.vx;p.y+=p.vy;p.t++;
+      p.tr.push(p.x,p.y);
+      if(p.tr.length>34)p.tr.splice(0,2);
+      if(p.t>p.life||p.x<-80||p.x>W+80||p.y<-80||p.y>H+80){
+        P[i]=spawn(Math.random()*W,H*(.15+Math.random()*.8));continue;
+      }
+      var a=Math.max(0,1-p.t/p.life);
+      ctx.lineWidth=p.w;
+      ctx.strokeStyle='rgba('+p.c+','+(a*.42)+')';
+      ctx.beginPath();
+      ctx.moveTo(p.tr[0],p.tr[1]);
+      for(var j=2;j<p.tr.length;j+=2)ctx.lineTo(p.tr[j],p.tr[j+1]);
+      ctx.stroke();
+      ctx.fillStyle='rgba('+p.c+','+(a*.65)+')';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.w*.9,0,7);ctx.fill();
+    }
+    requestAnimationFrame(step);
+  }
+  init();
+  window.addEventListener('resize',function(){init();});
+  if(!reduce)requestAnimationFrame(step);
+})();
+
+(function(){
+  var bar=document.getElementById('bar'),hdr=document.getElementById('hdr');
+  function onScroll(){
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.width=(h>0?(window.scrollY/h*100):0)+'%';
+    if(window.scrollY>30)hdr.classList.add('solid');else hdr.classList.remove('solid');
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  var cards=[].slice.call(document.querySelectorAll('.reveal'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+    },{rootMargin:'0px 0px -6% 0px',threshold:.06});
+    cards.forEach(function(c,i){c.style.transitionDelay=(i%3)*60+'ms';io.observe(c);});
+  }else cards.forEach(function(c){c.classList.add('in')});
+})();
+
+(function(){
+  var q=document.getElementById('q');
+  var cards=[].slice.call(document.querySelectorAll('.card'));
   function run(){
-    var k=q.value.trim().toLowerCase(), hit=0;
-    secs.forEach(function(s){
+    var k=q.value.trim().toLowerCase();
+    cards.forEach(function(c){
       var n=0;
-      s.querySelectorAll('.grp').forEach(function(g){
+      [].forEach.call(c.querySelectorAll('.grp'),function(g){
         var m=0;
-        g.querySelectorAll('li').forEach(function(li){
-          var ok=!k||li.dataset.k.toLowerCase().indexOf(k)>=0;
-          li.classList.toggle('none',!ok); if(ok)m++;
+        [].forEach.call(g.querySelectorAll('li'),function(li){
+          var ok=!k||(li.getAttribute('data-k')||'').toLowerCase().indexOf(k)>=0;
+          li.classList.toggle('none',!ok);
+          li.classList.toggle('hit',ok&&!!k);
+          if(ok)m++;
         });
-        g.classList.toggle('none',m===0); n+=m;
+        g.classList.toggle('none',m===0);n+=m;
       });
-      s.classList.toggle('none',n===0); if(k&&n>0)s.open=true; hit+=n;
+      c.classList.toggle('none',n===0);
+      if(k&&n>0)c.classList.add('in');
     });
-    hint.textContent=k?('找到 '+hit+' 个页面'):('两级目录：先看板块，再看子类。共 '+all+' 个页面。');
   }
   q.addEventListener('input',run);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}
+    if(e.key==='Escape'){q.value='';run();q.blur();}
+  });
 })();
 </script>
 </body>
