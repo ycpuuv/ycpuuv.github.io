@@ -43,6 +43,12 @@ button.on{border-color:rgba(243,198,90,.55);color:var(--gold);background:linear-
  .out{grid-template-columns:repeat(2,1fr)}
  .row label{min-width:70px;font-size:12.5px}
 }
+.orig{margin:6px 0 14px;padding:14px 16px 13px;border-radius:12px;
+  border:1px solid rgba(243,198,90,.22);background:linear-gradient(180deg,rgba(243,198,90,.055),rgba(243,198,90,.015));
+  font-size:14.5px;line-height:1.95;color:#dcdce8}
+.orig b{color:var(--gold);font-weight:600;letter-spacing:1.5px;display:block;margin-bottom:7px;font-size:11.5px}
+.orig em{font-style:normal;color:var(--gold)}
+.orig .cut{color:#7f7f9c;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -56,6 +62,11 @@ button.on{border-color:rgba(243,198,90,.55);color:var(--gold);background:linear-
 </div>
 
 <div class="panel on" id="p0">
+  <div class="orig">
+    <b>原 题 · 例2（25-预-8）</b>
+    在一条笔直的公路上依次设置三盏交通信号灯 L₁、L₂、L₃，L₂ 与 L₁ 相距 <em>80 m</em>，L₃ 与 L₁ 相距 <em>120 m</em>。每盏信号灯显示绿色的时间间隔都是 <em>20 s</em>，显示红色的时间间隔都是 <em>40 s</em>。L₁ 与 L₃ 同时显示绿色，L₂ 则在 L₁ 显示红色后 <em>10 s</em> 时开始显示绿色。规定车辆通过三盏信号灯经历的时间不得超过 <em>150 s</em>。若有一辆汽车在 L₁ 刚开始显示绿色的时刻通过 L₁，则此汽车能不能不停车地通过三盏信号灯？最小速率是 ______ m/s。若一辆匀速向前行驶的自行车通过 L₁ 的时刻是……
+    <span class="cut">（原卷此处之后被裁断，未补写）</span>
+  </div>
   <canvas id="c0"></canvas>
   <div class="ctrl">
     <div class="row">
@@ -67,7 +78,7 @@ button.on{border-color:rgba(243,198,90,.55);color:var(--gold);background:linear-
       <button id="play0">▶ 播放</button>
       <button id="tabxt" class="on">x–t 图</button>
       <button id="tabvt">v–t 图</button>
-      <button id="min0">最小速率 1.00</button>
+      <button id="min0">取 v = 1.00</button>
     </div>
     <div class="out">
       <div class="cell"><b>过 L1</b><span>10.0 s</span></div>
@@ -78,7 +89,7 @@ button.on{border-color:rgba(243,198,90,.55);color:var(--gold);background:linear-
       <div class="cell"><b>总用时</b><span id="dto">—</span></div>
     </div>
   </div>
-  <div class="note"><b>题：</b>L1、L2、L3 依次排列，L1–L2 相距 40 m，L2–L3 相距 80 m。绿灯 20 s、红灯 40 s。
+  <div class="note"><b>题：</b>L1、L2、L3 依次排列，L1–L2 相距 80 m，L2–L3 相距 40 m。绿灯 20 s、红灯 40 s。
    L1 与 L3 同相；L2 在 L1 转红 10 s 后才转绿。自行车过 L1 时绿灯已亮 10 s，要全程不停、总时间不超过 150 s。</div>
   <div class="note" style="border-left-color:var(--cyan)"><b>看图：</b>三条水平色带是三个位置的绿灯时段（横轴时间、纵轴位置）。
    车的轨迹是一条斜线，斜率就是车速。<b>斜线同时穿过三条色带，才叫不停车通过。</b>
@@ -86,6 +97,11 @@ button.on{border-color:rgba(243,198,90,.55);color:var(--gold);background:linear-
 </div>
 
 <div class="panel" id="p1">
+  <div class="orig">
+    <b>原 题 · 超声波测速</b>
+    测速仪 B 对准匀速行驶的小车 C，使它每隔固定时间 T₀ 发射一短促的超声波信号。图乙中 1、2、3 为 B 发射的超声波信号，1′、2′、3′ 为对应的反射信号，其中 <em>T₀</em> 和 <em>ΔT</em> 为已知量；又知该测定条件下超声波在空气中的速度为 <em>v₀</em>。则小车运动的方向和速度大小为（　　）
+    <br><span class="cut">四个选项均为 v₀ΔT 与 2T₀±ΔT 的组合；正确项：小车向右（远离），v = v₀ΔT/(2T₀+ΔT)。</span>
+  </div>
   <canvas id="c1"></canvas>
   <div class="ctrl">
     <div class="row">
@@ -175,7 +191,7 @@ function draw0(){
 
 function drawScene(ctx,W,sy,narrow){
   var xL=Math.max(38,W*0.08),xR=W-Math.max(38,W*0.08);
-  var roadY=sy*0.72, mPx=(xR-xL)/120, pos=[0,40,120];
+  var roadY=sy*0.72, mPx=(xR-xL)/120, pos=[0,80,120];
   var stemH=sy*0.30, lampR=Math.min(12,sy*0.085);
   ctx.fillStyle='#111c2b';ctx.fillRect(xL-20,roadY-13,xR-xL+40,28);
   ctx.strokeStyle='rgba(120,160,220,.22)';ctx.lineWidth=1;
@@ -236,7 +252,7 @@ function drawXT(ctx,W,H,sy,narrow){
   ctx.textAlign='right';
   for(var xm2=0;xm2<=120;xm2+=40) ctx.fillText(xm2+'',x0-5,xy(xm2)+3.5);
 
-  var lampX=[0,40,120];
+  var lampX=[0,80,120];
   for(var i=0;i<3;i++){
     var which=(i===1)?2:1, gy=xy(lampX[i]);
     for(var t=0;t<TEND;t+=1){
@@ -247,7 +263,7 @@ function drawXT(ctx,W,H,sy,narrow){
     txt(ctx,['L₁','L₂','L₃'][i],x0+7,gy-7,(i===1)?C.gold:C.green,'600 10.5px sans-serif','left');
   }
 
-  var t2=10+40/V0S, t3=10+120/V0S;
+  var t2=10+80/V0S, t3=10+120/V0S;
   ctx.strokeStyle=C.cyan;ctx.lineWidth=2.8;
   ctx.beginPath();ctx.moveTo(tx(10),xy(0));
   ctx.lineTo(tx(Math.min(t2,TEND)),xy(Math.min(40,130)));
@@ -282,7 +298,7 @@ function drawVT(ctx,W,H,sy,narrow){
   ctx.textAlign='right';
   for(var vv2=0;vv2<=3;vv2+=1) ctx.fillText(vv2+'',x0-5,vy(vv2)+3.5);
 
-  var t2=10+40/V0S, t3=Math.min(10+120/V0S,TEND);
+  var t2=10+80/V0S, t3=Math.min(10+120/V0S,TEND);
   ctx.fillStyle='rgba(56,217,240,.16)';
   ctx.fillRect(tx(10),vy(V0S),tx(Math.min(t2,TEND))-tx(10),y1-vy(V0S));
   if(t2<TEND){ctx.fillStyle='rgba(243,198,90,.20)';
@@ -292,8 +308,8 @@ function drawVT(ctx,W,H,sy,narrow){
   ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;
   [t2,t3].forEach(function(t){if(t<=TEND){ctx.beginPath();ctx.moveTo(tx(t),vy(V0S));ctx.lineTo(tx(t),y1);ctx.stroke();}});
   ctx.setLineDash([]);
-  txt(ctx,'面积 40 m',(tx(10)+tx(Math.min(t2,TEND)))/2,vy(V0S)-9,C.cyan,'600 11px sans-serif','center');
-  if(t2<TEND) txt(ctx,'面积 80 m',(tx(Math.min(t2,TEND))+tx(t3))/2,vy(V0S)-9,C.gold,'600 11px sans-serif','center');
+  txt(ctx,'面积 80 m',(tx(10)+tx(Math.min(t2,TEND)))/2,vy(V0S)-9,C.cyan,'600 11px sans-serif','center');
+  if(t2<TEND) txt(ctx,'面积 40 m',(tx(Math.min(t2,TEND))+tx(t3))/2,vy(V0S)-9,C.gold,'600 11px sans-serif','center');
   txt(ctx,'v = '+V0S.toFixed(2)+' m/s 恒定',x1,y0-8,C.cyan,'600 11px sans-serif','right');
   txt(ctx,'矩形面积 = 总位移 120 m',x0+6,y0-8,C.mu,'500 10.5px sans-serif','left');
 }
@@ -401,7 +417,7 @@ function loop1(ts){
 }
 
 function sync0(){
-  var t2=10+40/V0S,t3=10+120/V0S;
+  var t2=10+80/V0S,t3=10+120/V0S;
   var o2=(t2<=50.0001)||g2(t2), o3=g13(t3);
   document.getElementById('t2o').textContent=t2.toFixed(1)+' s';
   document.getElementById('t3o').textContent=t3.toFixed(1)+' s';
