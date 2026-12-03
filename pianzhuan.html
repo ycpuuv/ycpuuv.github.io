@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>带电粒子先加速后偏转 · 平面 / 立体演示</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:#070a10;color:#e6edf7;overflow-x:hidden;overflow-y:auto;
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 420px at 50% -6%,rgba(224,177,132,.05),transparent 60%);
+}
+#app{max-width:1180px;margin:0 auto;padding:0 18px 40px}
+
+header{
+  display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;
+  padding:12px 0 10px;
+}
+h1{font-size:clamp(16px,1.45vw,24px);font-weight:600;letter-spacing:.6px;white-space:nowrap}
+h1 span{color:#4b6076;font-weight:400;font-size:.72em;margin-left:10px;letter-spacing:0}
+.eq{
+  margin-left:auto;font-family:ui-monospace,Consolas,"Courier New",monospace;
+  font-size:clamp(11px,.95vw,15px);color:#7f93ad;line-height:1.7;text-align:right;white-space:nowrap;
+}
+.eq b{color:#38bdf8;font-weight:600}
+
+#stage{position:relative;height:clamp(320px,52vh,520px);overflow:hidden;cursor:grab;
+  border:1px solid #18212f;border-radius:14px;background:#080b12}
+#stage.drag{cursor:grabbing}
+canvas{display:block;position:absolute;inset:0}
+
+#panel{padding:12px 0 0;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.grp{display:flex;align-items:center;gap:10px;flex:1 1 290px;min-width:235px}
+.grp label{font-size:clamp(11px,.85vw,14px);color:#7f93ad;white-space:nowrap}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:3px;
+  background:#1a2536;outline:none;cursor:pointer;min-width:60px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:#38bdf8;border:3px solid #070a10;box-shadow:0 0 0 1.5px #38bdf8;cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;background:#38bdf8;border:3px solid #070a10;
+  box-shadow:0 0 0 1.5px #38bdf8;cursor:pointer;
+}
+.val{
+  font-variant-numeric:tabular-nums;font-weight:600;color:#38bdf8;
+  font-size:clamp(13px,1.05vw,17px);min-width:68px;text-align:right;
+}
+
+.pchip,.tbtn{
+  border:1.5px solid #22304a;background:#0e1522;color:#9db0c8;
+  padding:7px 17px;border-radius:999px;font-size:clamp(12px,.98vw,15px);
+  cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;
+}
+.tbtn{border-radius:8px}
+.pchip:hover,.tbtn:hover{border-color:#38bdf8}
+.pchip.on{color:#070a10;font-weight:600;border-color:transparent}
+.pchip[data-i="0"].on{background:#22d3ee}
+.pchip[data-i="1"].on{background:#fb923c}
+.pchip[data-i="2"].on{background:#c084fc}
+.tbtn.on{background:#16304a;color:#7dd3fc;border-color:#2f6088}
+.mode{
+  border:1.5px solid #22304a;background:#0e1522;color:#9db0c8;
+  padding:7px 20px;border-radius:8px;font-size:clamp(12px,.98vw,15px);
+  cursor:pointer;font-family:inherit;transition:.15s;
+}
+.mode.on{background:#38bdf8;color:#070a10;border-color:#38bdf8;font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.card{background:#0e1522;border:1px solid #18212f;border-radius:10px;padding:9px 14px;min-width:0}
+.card .lab{
+  font-size:clamp(10px,.78vw,12.5px);color:#6f839c;margin-bottom:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.card .num{
+  font-size:clamp(17px,1.65vw,29px);font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:-.4px;white-space:nowrap;
+}
+.foot{
+  display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;
+  font-size:clamp(10px,.78vw,12.5px);color:#5d7189;line-height:1.8;
+}
+.foot span{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+@media (max-width:700px){.foot span:last-child{display:none}}
+.foot .key{color:#8aa0b8}
+@media (max-width:1180px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.intro{padding:16px 0 2px}
+.intro .back{display:inline-block;font-size:12px;color:#a2917c;border:1px solid rgba(224,177,132,.25);
+  border-radius:99px;padding:5px 13px;text-decoration:none;margin-bottom:12px}
+.intro .back:hover{color:#1a1208;background:linear-gradient(120deg,#e0b184,#f4d2ab)}
+.eqtag{font-size:11.5px;color:#5f6a86;margin-left:auto;letter-spacing:.5px}
+.intro h2{font-size:clamp(20px,3.4vw,29px);letter-spacing:2.5px;font-weight:600;line-height:1.35;
+  background:linear-gradient(100deg,#c98f5f,#f4d2ab 46%,#e0b184);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text}
+.intro .lede{margin-top:9px;font-size:13.5px;color:#9aa3ba;line-height:1.9}
+.intro .lede b{color:#e8d6c0;font-weight:500}
+.intro .ctx{margin-top:10px;padding:11px 14px;border-radius:11px;font-size:12.8px;line-height:1.9;color:#b6bdd2;
+  border:1px solid rgba(243,198,90,.20);background:linear-gradient(180deg,rgba(243,198,90,.05),rgba(243,198,90,.012))}
+.intro .ctx b{color:#e0b184;font-weight:600;margin-right:8px}
+.vtnote{margin-top:10px;padding:10px 13px;border-radius:10px;font-size:12px;line-height:1.9;color:#8f97ad;
+  background:rgba(56,189,248,.045);border:1px solid rgba(56,189,248,.16)}
+.vtnote b{color:#bfe6f5;font-weight:500}
+.secs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.scard{background:#0d1018;border:1px solid #18212f;border-radius:13px;padding:14px 16px}
+.scard h3{font-size:13px;color:#e9d8c2;font-weight:600;letter-spacing:.8px;margin-bottom:8px}
+.scard p{font-size:12.6px;line-height:1.9;color:#a8b0c6;margin-bottom:6px}
+.scard p b{color:#d5dbe9;font-weight:500}
+.eq2{display:block;margin:7px 0;padding:8px 11px;border-radius:7px;background:rgba(224,177,132,.06);
+  border-left:2px solid rgba(224,177,132,.4);font-family:ui-monospace,Consolas,monospace;
+  font-size:12.5px;color:#f0d3ad;white-space:normal;overflow-wrap:anywhere;line-height:1.85}
+.cfoot{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1);text-align:center;
+  font-size:11px;color:#4b5168}
+@media (max-width:900px){.secs{grid-template-columns:1fr}}
+@media (max-width:640px){.eq2{font-size:11.8px}.scard p{font-size:12.2px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="intro">
+    <a class="back" href="sec-kejian.html">← 物理课件</a>
+    <h2>带电粒子先加速后偏转</h2>
+    <p class="lede">重力不计、匀强场、忽略边缘效应。电子、质子、α 粒子经同一电压 U₁ 加速，沿同一方向射入同一偏转电场——<b>三条轨迹完全重合</b>，可速度、时间、动能差了三个量级。</p>
+    <p class="ctx"><b>情境</b>　粒子经 U₁ = 200 V 加速后，以 v₀ 射入板长 L = 10 cm、板间距 d = 12.5 cm、偏转电压 U₂ 的平行板；出射后做匀速直线运动打到荧光屏。求侧移 y、偏转角 φ 与出射速率 v。</p>
+  </div>
+  <header>
+    <div class="eqtag">出射点坐标（以板长 L 为单位，θ、β 为入射角）</div>
+    <div class="eq">
+      y = L·tanθ·secβ + (<b>U₂L²</b>⁄4U₁d)·sec²θ·sec²β&nbsp;&nbsp;｜&nbsp;&nbsp;z = L·tanβ
+    </div>
+  </header>
+
+  <div id="stage"><canvas id="cv"></canvas></div>
+
+  <div id="panel">
+    <div class="row">
+      <div class="grp">
+        <label>仰角 θ</label>
+        <input id="slT" type="range" min="-12" max="12" step="0.5" value="0">
+        <span class="val" id="vT">0.0°</span>
+      </div>
+      <div class="grp">
+        <label>横向角 β</label>
+        <input id="slB" type="range" min="-25" max="25" step="0.5" value="0">
+        <span class="val" id="vB">0.0°</span>
+      </div>
+      <div class="grp">
+        <label>偏转电压 U₂</label>
+        <input id="slU" type="range" min="0" max="350" step="10" value="250">
+        <span class="val" id="vU">250 V</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="mode on" id="m2">平面 2D</button>
+      <button class="mode" id="m3">立体 3D</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:6px">
+        <button class="pchip on" data-i="0">e⁻ 电子</button>
+        <button class="pchip" data-i="1">p 质子</button>
+        <button class="pchip" data-i="2">α 粒子</button>
+        <button class="tbtn" id="btnRef">θ=0 对照</button>
+        <button class="tbtn" id="btnReset">复位视角</button>
+        <button class="tbtn" id="btnFS">全屏</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card"><div class="lab">竖直侧移 y　三粒子相同</div><div class="num" id="sY">—</div></div>
+      <div class="card"><div class="lab">横向位移 z　三粒子相同</div><div class="num" id="sZ">—</div></div>
+      <div class="card"><div class="lab" id="lV">加速后速度 v₀</div><div class="num" id="sV">—</div></div>
+      <div class="card"><div class="lab" id="lT">偏转区内飞行时间</div><div class="num" id="sT">—</div></div>
+      <div class="card"><div class="lab" id="lVo">出射速率 v</div><div class="num" id="sVo">—</div></div>
+      <div class="card"><div class="lab" id="lE">出射动能</div><div class="num" id="sE">—</div></div>
+    </div>
+
+    <div class="vtnote"><b>v_y–t 为什么三条线看着不同、面积却一样：</b>加速度 a = qU₂/(md) 与比荷成正比（e⁻ 最陡），飞越时间 t = L/v₀ 与 1/√(q/m) 成正比（e⁻ 最短）。一陡一短正好抵消，面积 ½·a·t² = U₂L²/(4U₁d) 与 q、m 全无关。</div>
+
+    <div class="foot">
+      <span id="sChk">—</span>
+      <span><span class="key">空格</span> 暂停 · <span class="key">← →</span> 扫 θ · <span class="key">1 2 3</span> 切粒子 · <span class="key">V</span> 切平面/立体 · <span class="key">F</span> 全屏　<span id="hint">立体模式下拖动旋转、滚轮缩放</span></span>
+    </div>
+  </div>
+
+  <div class="secs">
+    <div class="scard">
+      <h3>为什么三条重合</h3>
+      <p>侧移只由几何和电压决定：</p>
+      <span class="eq2">y = ½ a t² ，a = qU₂/(md) ，t = L/v₀ ，v₀ = √(2qU₁/m)</span>
+      <span class="eq2">⇒ y = U₂L² / (4U₁d)</span>
+      <p><b>q 和 m 全抵消。</b>所以电子、质子、α 走同一条抛物线——「比荷不同」在侧移上是看不出来的。</p>
+    </div>
+    <div class="scard">
+      <h3>不一样的是这三样</h3>
+      <p>同一个装置、同一条轨迹，但：</p>
+      <p>① <b>v₀</b> ∝ √(q/m)：电子最快、α 最慢，差约 60 倍<br>
+         ② <b>飞越时间 t</b> ∝ 1/√(q/m)：正好反过来，α 待得最久<br>
+         ③ <b>出射动能</b> ∝ q：电荷量越大，电场给的能量越多</p>
+      <p>所以判断「轨迹一样吗」看比荷消不消掉；判断「能量、时间一样吗」看比荷还在不在。</p>
+    </div>
+    <div class="scard">
+      <h3>这里的两个隐藏前提</h3>
+      <p>① 三者都从<b>同一位置、同一方向</b>进板——否则起点不同，轨迹当然不重合；<br>
+         ② 板长和内腔尺寸<b>足够大</b>，谁都没撞板。把 U₂ 拖到最大、或把 θ 拉到 ±12°，可以看看这个前提什么时候被破坏。</p>
+    </div>
+  </div>
+
+  <footer class="cfoot">云室工作站 · 高中物理 · 带电粒子在电场中的运动</footer>
+</div>
+
+<script>
+(function(){
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d');
+var stage = document.getElementById('stage');
+
+var U1 = 200, Lr = 0.10, Dr = 0.125, PH = 0.625, HW = 0.46;
+
+var P = [
+  {sym:'e⁻', color:'#22d3ee', eta:1.76e11, qe:1},
+  {sym:'p',  color:'#fb923c', eta:9.58e7,  qe:1},
+  {sym:'α',  color:'#c084fc', eta:4.82e7,  qe:2}
+];
+
+var theta = 0, beta = 0, U2 = 250, sel = 0;
+var mode = '2d', refOn = false, paused = false;
+var ax = -0.30, ay = -0.55, zoom = 1;
+var tau = 0, hold = 0, lastT = 0;
+var W = 900, H = 560, S = 330, OX = 200, OY = 280, cx = 450, cy = 280;
+var st = {k:0, tt:0, tb:0, cb:0, s2:1, sb:0, y1:0, z1:0, tp:0, phi:0};
+
+function clamp(v,a,b){ return v<a?a:(v>b?b:v) }
+
+function layout(){
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var r = stage.getBoundingClientRect();
+  W = Math.max(340, Math.round(r.width));
+  H = Math.max(240, Math.round(r.height));
+  cv.width = Math.round(W*dpr);
+  cv.height = Math.round(H*dpr);
+  cv.style.width = W+'px';
+  cv.style.height = H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  cx = W/2; cy = H/2 + 8;
+  if(mode === '2d'){
+    S = Math.min(W/2.18, H/1.80);
+    OX = (W - 2.18*S)/2 + 0.36*S;
+    OY = H/2;
+  } else {
+    S = Math.min(W/2.75, H/2.35)*zoom;
+  }
+}
+function X(x){ return OX + x*S }
+function Y(y){ return OY - y*S }
+function fs(){ return Math.max(12, Math.min(22, S*0.042)) }
+function lw(){ return Math.max(2.4, S*0.009) }
+
+function calc(){
+  var k = U2*Lr/(2*U1*Dr);
+  var t = theta*Math.PI/180, b = beta*Math.PI/180;
+  var tt = Math.tan(t), tb = Math.tan(b);
+  var cb = Math.cos(b), sb = Math.sin(b), ct = Math.cos(t);
+  var s2 = 1/(ct*ct), sb2 = 1/(cb*cb);
+
+  var y1 = tt/cb + (k/2)*s2*sb2;
+  var z1 = tb;
+  var tp = tt/cb + k*s2*sb2;
+  st = {k:k, tt:tt, tb:tb, cb:cb, sb:sb, ct:ct, s2:s2, sb2:sb2, y1:y1, z1:z1, tp:tp};
+
+  var v0s = [], vmin = Infinity, i;
+  for(i=0;i<3;i++){
+    var v0 = Math.sqrt(2*P[i].eta*U1);
+    v0s.push(v0);
+    if(v0 < vmin) vmin = v0;
+  }
+  for(i=0;i<3;i++){
+    var p = P[i];
+    p.v0 = v0s[i];
+    p.t  = Lr/(v0s[i]*ct*cb);
+    p.vx = v0s[i]*ct*cb;
+    p.vy = v0s[i]*tt + (p.eta*(U2/Dr))*(Lr/(v0s[i]*ct*cb));
+    p.vz = v0s[i]*ct*sb;
+    p.v  = Math.sqrt(p.vx*p.vx + p.vy*p.vy + p.vz*p.vz);
+    p.ek = p.qe*U1*(1 + 2*k*y1);
+    p.r  = vmin/v0s[i];
+    p.tc = Math.pow(p.r, 0.3);
+  }
+  return st;
+}
+
+function traj(x){
+  if(x <= 1) return {x:x, y:x*st.tt/st.cb + (st.k/2)*st.s2*st.sb2*x*x, z:x*st.tb};
+  return {x:x, y:st.y1 + (x-1)*st.tp, z:st.z1 + (x-1)*st.tb};
+}
+
+function rot(p){
+  var x = p.x-0.5, y = p.y, z = p.z;
+  var x1 = x*Math.cos(ay) + z*Math.sin(ay);
+  var z1 = -x*Math.sin(ay) + z*Math.cos(ay);
+  var y2 = y*Math.cos(ax) - z1*Math.sin(ax);
+  var z2 = y*Math.sin(ax) + z1*Math.cos(ax);
+  return {x:x1, y:y2, z:z2};
+}
+function proj(p){
+  var q = rot(p);
+  var F = 3.4, sc = F/(F+q.z);
+  return {x:cx + q.x*S*sc, y:cy - q.y*S*sc, z:q.z, sc:sc};
+}
+
+function poly(pts, fill, stroke){
+  ctx.beginPath();
+  for(var i=0;i<pts.length;i++){
+    if(i===0) ctx.moveTo(pts[i].x,pts[i].y); else ctx.lineTo(pts[i].x,pts[i].y);
+  }
+  ctx.closePath();
+  if(fill){ ctx.fillStyle=fill; ctx.fill() }
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke() }
+}
+
+function boxFaces(x0,x1,y0,y1,z0,z1,scheme){
+  var A={x:x0,y:y0,z:z0},B={x:x1,y:y0,z:z0},C={x:x1,y:y0,z:z1},D={x:x0,y:y0,z:z1};
+  var E={x:x0,y:y1,z:z0},F={x:x1,y:y1,z:z0},G={x:x1,y:y1,z:z1},H={x:x0,y:y1,z:z1};
+  return [
+    {p:[A,B,C,D], c:scheme[0]},
+    {p:[E,F,G,H], c:scheme[1]},
+    {p:[A,D,H,E], c:scheme[2]},
+    {p:[B,C,G,F], c:scheme[3]},
+    {p:[A,B,F,E], c:scheme[4]},
+    {p:[D,C,G,H], c:scheme[5]}
+  ];
+}
+
+function drawPlates2D(){
+  var yt=Y(PH), yb=Y(-PH), plate=Math.max(6,S*0.022);
+  ctx.lineCap='round'; ctx.strokeStyle='#3d4f66'; ctx.lineWidth=plate;
+  ctx.beginPath(); ctx.moveTo(X(0),yt); ctx.lineTo(X(1),yt); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(0),yb); ctx.lineTo(X(1),yb); ctx.stroke();
+  ctx.font=fs()+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle='#7d92ab';
+  ctx.fillText('–',X(-0.062),yt); ctx.fillText('+',X(-0.062),yb);
+}
+
+function drawPlates3D(){
+  var t=0.075;
+  var top=boxFaces(0,1,PH,PH+t,-HW,HW,['#2b3b51','#405471','#243349','#32445d','#1d2938','#29394f']);
+  var bot=boxFaces(0,1,-PH-t,-PH,-HW,HW,['#1d2938','#29394f','#243349','#32445d','#2b3b51','#405471']);
+  var faces=[];
+  [top,bot].forEach(function(fs2){
+    fs2.forEach(function(f){
+      var pp=f.p.map(proj);
+      var d=0; pp.forEach(function(q){ d+=q.z }); d/=pp.length;
+      faces.push({p:pp,c:f.c,d:d});
+    });
+  });
+  faces.sort(function(a,b){ return b.d-a.d });
+  faces.forEach(function(f){ poly(f.p,f.c,'#4b6382') });
+
+  ctx.font=fs()+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle='#60a5fa';
+  ctx.fillText('–',proj({x:0.06,y:PH+t+0.05,z:0}).x,proj({x:0.06,y:PH+t+0.05,z:0}).y);
+  ctx.fillStyle='#fb923c';
+  ctx.fillText('+',proj({x:0.06,y:-PH-t-0.05,z:0}).x,proj({x:0.06,y:-PH-t-0.05,z:0}).y);
+}
+
+function drawAxes3D(){
+  var o=proj({x:0,y:0,z:0});
+  var axes=[
+    {p:{x:0.42,y:0,z:0}, c:'#3f5975', l:'x'},
+    {p:{x:0,y:0.40,z:0}, c:'#3f5975', l:'y'},
+    {p:{x:0,y:0,z:0.72}, c:'#3f5975', l:'z'}
+  ];
+  ctx.lineWidth=1.4; ctx.setLineDash([]);
+  axes.forEach(function(a){
+    var q=proj(a.p);
+    ctx.strokeStyle=a.c; ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+    ctx.fillStyle=a.c; ctx.font=fs()+'px sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(a.l,q.x+7,q.y-7);
+  });
+}
+
+function drawTrack2D(){
+  if(refOn){
+    ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='#556a83'; ctx.lineWidth=Math.max(2,lw()*0.8);
+    ctx.beginPath();
+    for(var i=0;i<=90;i++){
+      var x=i/90, y=(st.k/2)*st.sb2*x*x;
+      if(i===0)ctx.moveTo(X(x),Y(y)); else ctx.lineTo(X(x),Y(y));
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  var d=Math.max(9,S*0.032);
+  [0,1,2].forEach(function(i){ drawCurve2D(P[i].color,d,i*d/3) });
+}
+function drawCurve2D(color,dash,off){
+  ctx.save(); ctx.setLineDash([dash,dash]); ctx.lineDashOffset=off;
+  ctx.strokeStyle=color; ctx.lineWidth=lw()*1.05; ctx.lineJoin='round';
+  ctx.beginPath(); var first=true;
+  for(var i=0;i<=110;i++){
+    var x=1.56*i/110, q=traj(x), px=X(x), py=Y(q.y);
+    if(py<-80||py>H+80){first=true;continue}
+    if(first){ctx.moveTo(px,py);first=false}else ctx.lineTo(px,py);
+  }
+  ctx.stroke(); ctx.restore();
+}
+
+function drawTrack3D(){
+  var d=Math.max(10,S*0.035);
+  [0,1,2].forEach(function(i){
+    ctx.save(); ctx.setLineDash([d,d]); ctx.lineDashOffset=i*d/3;
+    ctx.strokeStyle=P[i].color; ctx.lineWidth=lw()*1.1; ctx.lineJoin='round';
+    ctx.beginPath();
+    for(var k=0;k<=110;k++){
+      var q=proj(traj(1.56*k/110));
+      if(k===0)ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y);
+    }
+    ctx.stroke(); ctx.restore();
+  });
+}
+
+function drawMarks3D(){
+  var f=fs();
+  var ep=proj(traj(1));
+  var dir={x:1,y:st.tp,z:st.tb};
+  var n=Math.sqrt(dir.x*dir.x+dir.y*dir.y+dir.z*dir.z);
+  var tip=proj({x:1+0.36*dir.x/n,y:st.y1+0.36*dir.y/n,z:st.z1+0.36*dir.z/n});
+  ctx.strokeStyle='#fbbf24'; ctx.fillStyle='#fbbf24'; ctx.lineWidth=Math.max(2.2,lw()*0.9);
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(ep.x,ep.y); ctx.lineTo(tip.x,tip.y); ctx.stroke();
+  var a=Math.atan2(tip.y-ep.y,tip.x-ep.x), hl=Math.max(9,S*0.03);
+  ctx.beginPath(); ctx.moveTo(tip.x,tip.y);
+  ctx.lineTo(tip.x-hl*Math.cos(a-0.42),tip.y-hl*Math.sin(a-0.42));
+  ctx.lineTo(tip.x-hl*Math.cos(a+0.42),tip.y-hl*Math.sin(a+0.42));
+  ctx.closePath(); ctx.fill();
+  ctx.font=(f+1)+'px sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText('v',tip.x+8,tip.y+4);
+
+  if(Math.abs(beta)<0.6 && Math.abs(st.tp)>1e-6 && Math.abs(st.y1/st.tp)<1.15){
+    var x0=1-st.y1/st.tp;
+    if(x0>0 && x0<1){
+      var q=proj({x:x0,y:0,z:0});
+      ctx.fillStyle='#a78bfa'; ctx.beginPath(); ctx.arc(q.x,q.y,Math.max(4,S*0.014),0,6.284); ctx.fill();
+      ctx.fillStyle='#c4b5fd'; ctx.font=f+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText('x₀/L='+x0.toFixed(2),q.x,q.y+10);
+    }
+  }
+}
+
+function drawMarks2D(){
+  var f=fs();
+  if(Math.abs(beta)<0.6 && Math.abs(st.tp)>1e-6 && Math.abs(st.y1/st.tp)<1.15){
+    var sh=st.y1/st.tp, u=Math.min(sh+0.06,1.55), x0=1-sh;
+    ctx.save(); ctx.setLineDash([6,5]); ctx.strokeStyle='#a78bfa'; ctx.lineWidth=Math.max(1.8,lw()*0.75);
+    ctx.beginPath(); ctx.moveTo(X(1),Y(st.y1)); ctx.lineTo(X(1-u),Y(st.y1-u*st.tp)); ctx.stroke(); ctx.restore();
+    if(x0>-0.06&&x0<1.06){
+      ctx.fillStyle='#a78bfa'; ctx.beginPath(); ctx.arc(X(x0),Y(0),Math.max(4,S*0.015),0,6.284); ctx.fill();
+      ctx.strokeStyle='rgba(167,139,250,.75)'; ctx.lineWidth=1.5; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(X(x0),Y(0)); ctx.lineTo(X(x0),Y(0)+Math.max(20,S*0.07)); ctx.stroke();
+      ctx.fillStyle='#c4b5fd'; ctx.font=f+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText('x₀/L = '+x0.toFixed(2),Math.max(56,Math.min(W-56,X(x0))),Y(0)+Math.max(24,S*0.085));
+    }
+  }
+  var px=X(1),py=Y(st.y1),n=Math.sqrt(1+st.tp*st.tp),al=Math.max(70,S*0.36);
+  ctx.strokeStyle='#fbbf24'; ctx.fillStyle='#fbbf24'; ctx.lineWidth=Math.max(2.2,lw()*0.9); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+al/n,py-al*st.tp/n); ctx.stroke();
+  var a=Math.atan2(-al*st.tp/n,al/n),hl=Math.max(9,S*0.032);
+  ctx.beginPath(); ctx.moveTo(px+al/n,py-al*st.tp/n);
+  ctx.lineTo(px+al/n-hl*Math.cos(a-0.42),py-al*st.tp/n-hl*Math.sin(a-0.42));
+  ctx.lineTo(px+al/n-hl*Math.cos(a+0.42),py-al*st.tp/n-hl*Math.sin(a+0.42));
+  ctx.closePath(); ctx.fill();
+  ctx.font=f+'px sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText('v',px+al/n+8,py-al*st.tp/n+4);
+  ctx.save(); ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(34,211,238,.45)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(px,Y(0)); ctx.lineTo(px,py); ctx.stroke(); ctx.restore();
+  ctx.fillStyle='#67e8f9'; ctx.fillText('y',px+9,(Y(0)+py)/2);
+}
+
+function drawParticles(){
+  var f=fs();
+  for(var i=0;i<3;i++){
+    var p=P[i], sp=Math.min(tau/p.tc,3.2), q=traj(sp);
+    var s = mode==='2d' ? {x:X(sp),y:Y(q.y)} : proj(q);
+    if(s.x>W+60||s.y<-60||s.y>H+60) continue;
+    if(i===sel){
+      ctx.strokeStyle='#dbeafe'; ctx.lineWidth=2.2;
+      ctx.beginPath(); ctx.arc(s.x,s.y,Math.max(9,S*0.032),0,6.284); ctx.stroke();
+    }
+    ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(s.x,s.y,Math.max(5.5,S*0.019),0,6.284); ctx.fill();
+  }
+  if(mode==='2d'){
+    var o={x:X(-0.28),y:Y(-0.28*st.tt)};
+    ctx.strokeStyle='#5c7189'; ctx.fillStyle='#5c7189'; ctx.lineWidth=Math.max(2,lw()*0.85); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(X(0),Y(0)); ctx.stroke();
+    var a=Math.atan2(Y(0)-o.y,X(0)-o.x),hl=Math.max(9,S*0.03);
+    ctx.beginPath(); ctx.moveTo(X(0),Y(0));
+    ctx.lineTo(X(0)-hl*Math.cos(a-0.42),Y(0)-hl*Math.sin(a-0.42));
+    ctx.lineTo(X(0)-hl*Math.cos(a+0.42),Y(0)-hl*Math.sin(a+0.42));
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#8ba0b8'; ctx.font=f+'px sans-serif'; ctx.textAlign='right'; ctx.textBaseline='bottom';
+    ctx.fillText('θ',X(-0.17),Y(0)+f+2);
+  }
+}
+
+function draw(){
+  calc();
+  var f=fs();
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#070a10'; ctx.fillRect(0,0,W,H);
+
+  if(mode==='2d'){
+    ctx.save(); ctx.setLineDash([6,7]); ctx.strokeStyle='#1f2b3c'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(X(-0.32),Y(0)); ctx.lineTo(X(1.62),Y(0)); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.setLineDash([2,6]); ctx.strokeStyle='#33506e'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(X(0.5),OY-Math.min(H/2-18,S*0.78)); ctx.lineTo(X(0.5),OY+Math.min(H/2-18,S*0.78)); ctx.stroke(); ctx.restore();
+    drawPlates2D();
+    drawTrack2D();
+    drawMarks2D();
+  } else {
+    drawAxes3D();
+    drawPlates3D();
+    drawTrack3D();
+    drawMarks3D();
+  }
+  drawParticles();
+
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#5f7590'; ctx.font=(f-1)+'px sans-serif';
+  ctx.fillText(mode==='2d'
+    ? 'L = 10 cm　d = 12.5 cm　U₁ = 200 V　k = '+st.k.toFixed(2)
+    : '立体视角：拖动旋转 · 滚轮缩放　|　U₁ = 200 V　k = '+st.k.toFixed(2), 18, 26);
+  ctx.fillStyle='#46586f'; ctx.font=(f-2)+'px sans-serif';
+  ctx.fillText(mode==='2d' ? '灰点线 = 板长中点 L/2' : '灰轴：x 沿板长 / y 沿电场 / z 横向', 18, 26+f+4);
+
+  var lh=f+10, lbase=H-22;
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  for(var j=0;j<3;j++){
+    var ly=lbase-(2-j)*lh;
+    ctx.fillStyle=P[j].color; ctx.fillRect(18,ly-5,14,3.5);
+    ctx.fillStyle='#8ba0b8'; ctx.font=f+'px sans-serif'; ctx.fillText(P[j].sym,42,ly+1);
+  }
+  ctx.fillStyle='#4a5d75'; ctx.font=(f-2)+'px sans-serif';
+  ctx.fillText('三色块 = 三条重合路径',42,lbase-3*lh-2);
+
+  if(paused){
+    ctx.fillStyle='rgba(7,10,16,.6)'; ctx.fillRect(W/2-70,14,140,34);
+    ctx.fillStyle='#93a7bf'; ctx.font='15px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('已暂停',W/2,32);
+  }
+}
+
+var SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(x,d){
+  if(!isFinite(x)||x===0) return '0';
+  var e=Math.floor(Math.log10(Math.abs(x))),m=x/Math.pow(10,e);
+  return m.toFixed(d)+'×10'+String(e).split('').map(function(c){return SUP[c]||c}).join('');
+}
+function info(){
+  var p=P[sel];
+  document.getElementById('sY').textContent=(st.y1*Lr*1000).toFixed(1)+' mm';
+  document.getElementById('sZ').textContent=(st.z1*Lr*1000).toFixed(1)+' mm';
+  document.getElementById('sV').textContent=sci(p.v0,2)+' m/s';
+  document.getElementById('sT').textContent=(p.t*1e9).toFixed(p.t*1e9<100?1:0)+' ns';
+  document.getElementById('sVo').textContent=sci(p.v,2)+' m/s';
+  document.getElementById('sE').textContent=p.ek.toFixed(0)+' eV';
+  document.getElementById('lV').textContent='加速后速度 v₀（'+p.sym+'）';
+  document.getElementById('lT').textContent='偏转区内飞行时间（'+p.sym+'）';
+  document.getElementById('lVo').textContent='出射速率 v（'+p.sym+'）';
+  document.getElementById('lE').textContent='出射动能（'+p.sym+'）';
+  document.getElementById('sChk').textContent=
+    '恒等式 y = (L/2)(tanθ·secβ + tanφ_y)　y = '+(st.y1*Lr*1000).toFixed(2)+
+    ' mm　右边 = '+((st.tt/st.cb+st.tp)/2*Lr*1000).toFixed(2)+' mm　β=0 时退化为 y = (L/2)(tanθ + tanφ)';
+}
+function syncUI(){
+  document.getElementById('slT').value=theta;
+  document.getElementById('slB').value=beta;
+  document.getElementById('slU').value=U2;
+  document.getElementById('vT').textContent=theta.toFixed(1)+'°';
+  document.getElementById('vB').textContent=beta.toFixed(1)+'°';
+  document.getElementById('vU').textContent=U2.toFixed(0)+' V';
+  calc(); info();
+}
+function resetTime(){ tau=0; hold=0 }
+function setSel(i){
+  sel=i;
+  var bs=document.querySelectorAll('.pchip');
+  for(var j=0;j<bs.length;j++) bs[j].classList.toggle('on',j===i);
+  resetTime(); info();
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('m2').classList.toggle('on',m==='2d');
+  document.getElementById('m3').classList.toggle('on',m==='3d');
+  document.getElementById('hint').textContent = m==='3d'?'立体模式：拖动旋转、滚轮缩放':'平面模式：侧视投影';
+  layout(); calc(); info();
+}
+
+function loop(now){
+  if(!lastT) lastT=now;
+  var dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+  if(!paused){
+    if(tau>1.35){ hold+=dt; if(hold>0.65){ tau=0; hold=0 } }
+    else tau+=dt*0.5;
+  }
+  draw(); requestAnimationFrame(loop);
+}
+
+document.getElementById('slT').addEventListener('input',function(e){theta=parseFloat(e.target.value);document.getElementById('vT').textContent=theta.toFixed(1)+'°';resetTime();calc();info()});
+document.getElementById('slB').addEventListener('input',function(e){beta=parseFloat(e.target.value);document.getElementById('vB').textContent=beta.toFixed(1)+'°';resetTime();calc();info()});
+document.getElementById('slU').addEventListener('input',function(e){U2=parseFloat(e.target.value);document.getElementById('vU').textContent=U2.toFixed(0)+' V';resetTime();calc();info()});
+
+var chips=document.querySelectorAll('.pchip');
+for(var ci=0;ci<chips.length;ci++){
+  (function(b){ b.addEventListener('click',function(){ setSel(parseInt(b.getAttribute('data-i'),10)) }) })(chips[ci]);
+}
+document.getElementById('m2').addEventListener('click',function(){setMode('2d')});
+document.getElementById('m3').addEventListener('click',function(){setMode('3d')});
+document.getElementById('btnRef').addEventListener('click',function(){refOn=!refOn;this.classList.toggle('on',refOn)});
+document.getElementById('btnReset').addEventListener('click',function(){ax=-0.30;ay=-0.55;zoom=1;layout()});
+document.getElementById('btnFS').addEventListener('click',function(){
+  if(!document.fullscreenElement){ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen() }
+  else { if(document.exitFullscreen) document.exitFullscreen() }
+});
+
+var dragging=false,lx=0,ly=0;
+stage.addEventListener('mousedown',function(e){
+  if(mode!=='3d')return;
+  dragging=true;lx=e.clientX;ly=e.clientY;stage.classList.add('drag');
+});
+window.addEventListener('mousemove',function(e){
+  if(!dragging||mode!=='3d')return;
+  ay+=(e.clientX-lx)*0.008; ax=clamp(ax+(e.clientY-ly)*0.008,-1.15,1.15);
+  lx=e.clientX;ly=e.clientY;
+});
+window.addEventListener('mouseup',function(){dragging=false;stage.classList.remove('drag')});
+stage.addEventListener('wheel',function(e){
+  if(mode!=='3d')return;
+  e.preventDefault(); zoom=clamp(zoom*(e.deltaY>0?0.93:1.07),0.55,2.0); layout();
+},{passive:false});
+
+document.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(e.code==='Space'){e.preventDefault();paused=!paused;return}
+  if(k==='ArrowLeft'){e.preventDefault();theta=Math.max(-12,theta-0.5);syncUI();return}
+  if(k==='ArrowRight'){e.preventDefault();theta=Math.min(12,theta+0.5);syncUI();return}
+  if(k==='1'){setSel(0);return}
+  if(k==='2'){setSel(1);return}
+  if(k==='3'){setSel(2);return}
+  if(k==='v'||k==='V'){setMode(mode==='2d'?'3d':'2d');return}
+  if(k==='f'||k==='F'){document.getElementById('btnFS').click();return}
+  if(k==='r'||k==='R'){theta=0;beta=0;U2=250;setSel(0);syncUI();return}
+});
+
+window.addEventListener('resize',function(){layout();draw()});
+document.addEventListener('fullscreenchange',function(){setTimeout(function(){layout();draw()},90)});
+
+layout(); calc(); info(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
