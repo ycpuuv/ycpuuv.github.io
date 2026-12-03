@@ -43,6 +43,10 @@
     background:linear-gradient(180deg,#0d1420,#0a0f18)}
   canvas{display:block;width:100%}
   .hint{font-size:11.5px;color:#61617c;text-align:center;padding:7px 10px 9px;letter-spacing:.5px}
+  .legend5{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;
+    padding:8px 10px 0;font-size:11px;color:#8a90a8}
+  .legend5 i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  .legend5 em{font-style:normal;color:#5f6a86}
 
   /* 控制 */
   .ctrl{margin-top:12px;border-radius:14px;border:1px solid var(--line);background:var(--pane);padding:14px}
@@ -61,6 +65,14 @@
   .cell b{display:block;font-size:10.5px;color:#6a6a86;font-weight:400;letter-spacing:.5px}
   .cell span{font-size:14px;color:#e8e8f4;font-variant-numeric:tabular-nums;font-weight:600}
   .cell em{font-style:normal;font-size:11px;color:#8f8fae}
+
+  /* v–t 图 */
+  .vtbox{margin-top:14px;border-radius:14px;border:1px solid var(--line);overflow:hidden;
+    background:linear-gradient(180deg,#0c1018,#090c14)}
+  .vtbox .hd{display:flex;align-items:center;gap:10px;padding:10px 14px 0;font-size:11.5px;color:#8a90a8}
+  .vtbox .hd b{color:#e6d3bb;font-weight:500}
+  .vtbox .hd .lg{margin-left:auto;font-size:10.5px;color:#5f6a86}
+  .vtbox .hd .lg i{font-style:normal}
 
   /* 规律 */
   h2{margin:26px 0 10px;font-size:16px;letter-spacing:2px;color:#efdfcc;font-weight:600;
@@ -120,6 +132,14 @@
   <!-- 画布 -->
   <div class="stage">
     <canvas id="cv"></canvas>
+    <div class="legend5">
+      <span><i style="background:#f4d2ab"></i>y = 4.0L</span>
+      <span><i style="background:#5fd3e8"></i>3.0L</span>
+      <span><i style="background:#7ba7f0"></i>2.0L</span>
+      <span><i style="background:#9b8cff"></i>1.2L</span>
+      <span><i style="background:#6fd39a"></i>0.6L</span>
+      <em>颜色与下方 v–t 图一一对应</em>
+    </div>
     <div class="hint">拖动滑块改变入射高度 · 深蓝为区域 Ⅰ（场向下），深紫为区域 Ⅱ（场向上）</div>
   </div>
 
@@ -144,6 +164,16 @@
       <div class="cell"><b>出射速度方向</b><span id="o5">+x</span></div>
       <div class="cell"><b>总用时</b><span id="o6">—</span></div>
     </div>
+  </div>
+
+  <!-- v–t 图 -->
+  <div class="vtbox">
+    <div class="hd">
+      <span><b>v–t 图</b>（竖直分速度 v<sub>y</sub>）· 五条曲线 ↔ 五条轨迹，同一颗粒子</span>
+      <span class="lg"><i style="color:#f4d2ab">━ 当前入射高度</i>　<i style="color:#4d7f8c">━ 其余四颗粒子</i></span>
+    </div>
+    <canvas id="vt"></canvas>
+    <div class="hint">斜率 = 电场给的加速度 a（五条全一样）· 峰值 = 过 O 时的 v<sub>y</sub> · 落回 0 = 出射方向水平</div>
   </div>
 
   <h2>为什么边界一定是抛物线</h2>
@@ -209,9 +239,79 @@
   var L=1, A=0.125;            // a = v0²/(8L)，取 v0=1, L=1
   var XMAX=9.4, YMAX=5.0;
   var yEnter=4.0, playing=false, t=0, mode='beam', showF=true, showC=true;
+  var HS=[4,3,2,1.2,0.6];
+  var COL=['#f4d2ab','#5fd3e8','#7ba7f0','#9b8cff','#6fd39a'];
 
   function x0of(y){ return 4*Math.sqrt(y); }          // 入口在 x = -x0
   function t1of(y){ return x0of(y); }                 // v0=1 → t1 = x0
+
+  var vt=document.getElementById('vt'), vtx=vt.getContext('2d');
+  function fitVT(){
+    var w=vt.clientWidth||600, h=Math.round(w*(w<560?0.52:0.34));
+    vt.width=Math.round(w*DPR); vt.height=Math.round(h*DPR);
+    vt.style.height=h+'px';
+    VTW=w; VTH=h;
+  }
+  var VTW=0, VTH=0;
+  function drawVT(){
+    if(!VTW)return;
+    var w=VTW,h=VTH;
+    vtx.setTransform(DPR,0,0,DPR,0,0);
+    vtx.clearRect(0,0,w,h);
+    var padL=40,padR=16,padT=14,padB=24;
+    var tMax=2*t1of(4), vMax=A*t1of(4)*1.08;
+    var X=function(t){return padL+(w-padL-padR)*(t/tMax)};
+    var Y=function(v){return padT+(h-padT-padB)*(1-v/vMax)};
+    // 网格
+    vtx.strokeStyle='rgba(130,150,200,.08)';vtx.lineWidth=1;
+    for(var tk=0;tk<=tMax;tk+=2){vtx.beginPath();vtx.moveTo(X(tk),padT);vtx.lineTo(X(tk),h-padB);vtx.stroke();}
+    // 轴
+    vtx.strokeStyle='rgba(140,160,205,.35)';
+    vtx.beginPath();vtx.moveTo(padL,Y(0));vtx.lineTo(w-padR,Y(0));vtx.stroke();
+    vtx.beginPath();vtx.moveTo(padL,padT);vtx.lineTo(padL,h-padB);vtx.stroke();
+    // 五条曲线
+    HS.forEach(function(y,ci){
+      var t1=t1of(y), pk=A*t1, sel=(Math.abs(y-yEnter)<1e-6);
+      var col=sel?'#f4d2ab':COL[ci];
+      if(sel){
+        vtx.beginPath();vtx.moveTo(X(0),Y(0));
+        vtx.lineTo(X(t1),Y(pk));vtx.lineTo(X(2*t1),Y(0));vtx.closePath();
+        vtx.fillStyle='rgba(224,177,132,.10)';vtx.fill();
+      }
+      vtx.beginPath();vtx.moveTo(X(0),Y(0));
+      vtx.lineTo(X(t1),Y(pk));
+      vtx.lineTo(X(2*t1),Y(0));
+      vtx.strokeStyle=col;vtx.globalAlpha=sel?1:.55;
+      vtx.lineWidth=sel?2.4:1.5;vtx.lineJoin='round';vtx.stroke();vtx.globalAlpha=1;
+      // 峰值点
+      vtx.beginPath();vtx.arc(X(t1),Y(pk),sel?3.6:2.4,0,7);
+      vtx.fillStyle=col;vtx.fill();
+      vtx.fillStyle=sel?'rgba(244,210,171,.9)':'rgba(150,165,195,.5)';
+      vtx.font='500 9.5px sans-serif';
+      vtx.textAlign='center';
+      vtx.fillText(y.toFixed(1)+'L',X(t1),Y(pk)-((HS.indexOf(y)%2)?17:8));
+      vtx.textAlign='left';
+      // 终点
+      vtx.beginPath();vtx.arc(X(2*t1),Y(0),2,0,7);
+      vtx.fillStyle=col;vtx.globalAlpha=sel?.9:.45;vtx.fill();vtx.globalAlpha=1;
+    });
+    // 当前时刻游标
+    var t1s=t1of(yEnter), ts=Math.min(t,2*t1s);
+    var vs=(ts<=t1s)?A*ts:A*(2*t1s-ts);
+    vtx.beginPath();vtx.arc(X(ts),Y(vs),4,0,7);
+    vtx.fillStyle='#fff';vtx.fill();
+    // 标注
+    vtx.fillStyle='rgba(150,160,190,.5)';vtx.font='500 10px sans-serif';
+    vtx.fillText('t₁',X(t1of(4))-6,h-padB+13);
+    vtx.fillText('2t₁',X(tMax)-8,h-padB+13);
+    vtx.fillText('1.0',padL-26,Y(A*t1of(4))+3);
+    vtx.fillText('0',padL-11,Y(0)+3);
+    vtx.fillText('t',w-padR+2,Y(0)+3);
+    if(t1s!==t1of(4)){
+      vtx.fillStyle='rgba(244,210,171,.65)';
+      vtx.fillText('t₁ = '+t1s.toFixed(2),X(t1s)-18,Y(A*t1s)-9);
+    }
+  }
 
   function fit(){
     var w=cv.clientWidth||600;
@@ -220,6 +320,7 @@
     cv.style.height=h+'px';
     W=w; H=h;
     ctx.setTransform(DPR,0,0,DPR,0,0);
+    fitVT();
   }
   function sc(){ return Math.min(W/(2*XMAX), H/(2*YMAX)); }
   function SX(x){ return W/2 + x*sc(); }
@@ -307,17 +408,19 @@
   }
 
   function drawBeam(){
-    var heights=(mode==='beam')?[4,3,2,1.2,0.6]:[yEnter];
+    var heights=(mode==='beam')?HS:[yEnter];
     var totalT=0;
     heights.forEach(function(y,idx){
       var t0=t1of(y), tEnd=Math.min(t, 2*t0);
       var pts=traj(y,tEnd);
       if(pts.length<2)return;
       var isHi=(Math.abs(y-yEnter)<1e-6);
+      var ci=HS.indexOf(y); if(ci<0)ci=0;
+      var col=isHi?'#f4d2ab':COL[ci];
       ctx.beginPath();
       pts.forEach(function(p,i){ i?ctx.lineTo(SX(p[0]),SY(p[1])):ctx.moveTo(SX(p[0]),SY(p[1])); });
-      ctx.strokeStyle=isHi?'rgba(244,210,171,.95)':'rgba(111,215,232,.55)';
-      ctx.lineWidth=isHi?2.1:1.3;
+      ctx.strokeStyle=col;ctx.globalAlpha=isHi?1:.62;
+      ctx.lineWidth=isHi?2.2:1.4;
       ctx.stroke();
       // 出射后的水平尾迹：强调“全平行”
       var done=(tEnd>=2*t0-1e-6);
@@ -337,10 +440,10 @@
       // 头部
       var last=pts[pts.length-1];
       ctx.beginPath();ctx.arc(SX(last[0]),SY(last[1]),isHi?3.6:2.4,0,7);
-      ctx.fillStyle=isHi?'#f4d2ab':'#6fd7e8';ctx.fill();
+      ctx.fillStyle=col;ctx.fill();ctx.globalAlpha=1;
       // 入口点
       ctx.beginPath();ctx.arc(SX(-x0of(y)),SY(y),2.2,0,7);
-      ctx.fillStyle='rgba(200,230,255,.55)';ctx.fill();
+      ctx.fillStyle=col;ctx.globalAlpha=.55;ctx.fill();ctx.globalAlpha=1;
       totalT=Math.max(totalT,2*t0);
     });
     // O 点
@@ -356,6 +459,7 @@
   function draw(){
     ctx.clearRect(0,0,W,H);
     drawAxes(); drawRegions(); drawFields(); drawBeam();
+    drawVT();
   }
 
   /* ---- 数据面板 ---- */
