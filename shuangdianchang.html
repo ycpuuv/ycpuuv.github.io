@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双反向电场 · 抛物面聚焦与准直</title>
+<style>
+  :root{
+    --bg:#0a0b14;--pane:#0e0e1e;--line:#1b1b2e;--fg:#d6d6e2;--mu:#6f6f8a;
+    --gold:#e0b184;--gold2:#f4d2ab;--cyan:#6fd7e8;--violet:#9b8cff;--red:#e06050;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);
+    font-family:'Inter','Noto Serif SC','PingFang SC','Microsoft YaHei',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(900px 420px at 50% -8%,rgba(224,177,132,.06),transparent 62%);}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+  .back{display:inline-block;font-size:12px;color:#a2917c;border:1px solid rgba(224,177,132,.25);
+    border-radius:99px;padding:5px 13px;text-decoration:none;margin-bottom:16px}
+  .back:hover{color:#1a1208;background:linear-gradient(120deg,#e0b184,#f4d2ab)}
+  h1{font-size:clamp(21px,4.6vw,30px);letter-spacing:3px;font-weight:600;line-height:1.35;
+    background:linear-gradient(100deg,#c98f5f,#f4d2ab 45%,#e0b184);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .sub{margin-top:8px;font-size:13px;color:#8a8aa4;line-height:1.85}
+  .sub b{color:#e8d6c0;font-weight:500}
+
+  /* 原题 */
+  .orig{margin:18px 0;padding:15px 16px 14px;border-radius:12px;
+    border:1px solid rgba(243,198,90,.24);
+    background:linear-gradient(180deg,rgba(243,198,90,.055),rgba(243,198,90,.015))}
+  .orig>b{display:block;font-size:11.5px;letter-spacing:1.6px;color:var(--gold);margin-bottom:8px;font-weight:600}
+  .orig p{font-size:14px;line-height:1.95;color:#dcdce8}
+  .orig em{font-style:normal;color:#f0cfa6}
+  .opts{margin-top:10px;display:grid;gap:4px}
+  .opts div{font-size:13.5px;line-height:1.85;color:#c6c6d8}
+  .opts b{color:#9a9ab4;font-weight:500;margin-right:6px}
+  .opts .ok{color:#8fe0b0}
+  .opts .ok b{color:#8fe0b0}
+  .quirk{margin-top:9px;font-size:12.5px;color:#7f7f9c}
+
+  /* 画布 */
+  .stage{margin-top:6px;border-radius:14px;border:1px solid var(--line);overflow:hidden;
+    background:linear-gradient(180deg,#0d1420,#0a0f18)}
+  canvas{display:block;width:100%}
+  .hint{font-size:11.5px;color:#61617c;text-align:center;padding:7px 10px 9px;letter-spacing:.5px}
+
+  /* 控制 */
+  .ctrl{margin-top:12px;border-radius:14px;border:1px solid var(--line);background:var(--pane);padding:14px}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .row+.row{margin-top:11px}
+  .lbl{font-size:12.5px;color:#9d9db6;min-width:74px}
+  input[type=range]{flex:1;min-width:130px;accent-color:#e0b184;height:22px}
+  .val{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums;font-weight:600;min-width:80px;text-align:right}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:linear-gradient(180deg,#16263c,#101a28);color:#cfe0f5;border:1px solid #24384f;
+    border-radius:9px;padding:8px 14px;font-size:12.5px;cursor:pointer;transition:.2s;font-family:inherit}
+  button:hover{border-color:#3a5470}
+  button.on{border-color:rgba(224,177,132,.6);color:var(--gold);background:linear-gradient(180deg,#2a2a3e,#1a1a2c)}
+  .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .cell{background:#0a1018;border:1px solid #17202e;border-radius:9px;padding:8px 10px}
+  .cell b{display:block;font-size:10.5px;color:#6a6a86;font-weight:400;letter-spacing:.5px}
+  .cell span{font-size:14px;color:#e8e8f4;font-variant-numeric:tabular-nums;font-weight:600}
+  .cell em{font-style:normal;font-size:11px;color:#8f8fae}
+
+  /* 规律 */
+  h2{margin:26px 0 10px;font-size:16px;letter-spacing:2px;color:#efdfcc;font-weight:600;
+    display:flex;align-items:center;gap:9px}
+  h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(224,177,132,.22),transparent)}
+  .cards{display:grid;gap:10px}
+  .card{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .card h3{font-size:13.5px;color:#e9d8c2;font-weight:600;margin-bottom:6px;letter-spacing:1px}
+  .card p{font-size:13px;line-height:1.9;color:#b6b6cc}
+  .card em{font-style:normal;color:var(--gold2)}
+  .eq{display:block;margin:8px 0 2px;padding:9px 12px;border-radius:8px;background:rgba(224,177,132,.06);
+    border-left:2px solid rgba(224,177,132,.45);font-family:'Courier New',monospace;
+    font-size:14px;color:#f0d3ad;letter-spacing:.5px}
+  .warn{background:rgba(224,96,80,.06);border:1px solid rgba(224,96,80,.22)}
+  .warn h3{color:#e8a99e}
+  .tip{background:rgba(111,215,232,.045);border:1px solid rgba(111,215,232,.18)}
+  .tip h3{color:#a8e2ee}
+
+  /* 自测 */
+  details{margin-top:9px;background:var(--pane);border:1px solid var(--line);border-radius:11px;
+    padding:11px 14px}
+  details summary{font-size:13px;color:#cfcfdf;cursor:pointer;line-height:1.85;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:'▸ ';color:var(--gold)}
+  details[open] summary::before{content:'▾ '}
+  details p{margin-top:8px;font-size:13px;line-height:1.9;color:#b6b6cc;padding-left:2px}
+  details p b{color:#f0d3ad;font-weight:500}
+
+  footer{margin-top:28px;padding-top:16px;border-top:1px solid rgba(150,140,190,.1);
+    font-size:11.5px;color:#4e4e66;line-height:1.9;text-align:center}
+  @media(max-width:600px){
+    .cells{grid-template-columns:repeat(2,1fr)}
+    .lbl{min-width:64px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="sec-gaosan.html">← 高三专区</a>
+
+  <h1>双反向电场 · 抛物面聚焦与准直</h1>
+  <p class="sub">平行束进去，会聚到一点，再平行束出来。<br><b>边界为什么必须是抛物线？拖动入射高度看它怎么落到 O。</b></p>
+
+  <!-- 原题 -->
+  <div class="orig">
+    <b>原 题 · 2025 河北唐山二模</b>
+    <p>如图所示，平面直角坐标系的第二、第四象限中虚线与 <em>y</em> 轴之间的区域 Ⅰ、Ⅱ 内分别存在电场强度大小相等、方向相反的匀强电场，曲线关于 <em>O</em> 点对称。粒子从第二象限 <em>0 &lt; y ≤ 4L</em> 范围内沿 <em>x</em> 轴正方向以相同的速度 <em>v₀</em> 进入区域 Ⅰ，它们都经过 <em>O</em> 点进入区域 Ⅱ。已知带电粒子的质量为 <em>m</em>，电荷量为 <em>q</em>，带电粒子经过 <em>O</em> 点时的速度方向的最大偏转角为 <em>45°</em>，不计粒子的重力及粒子间的相互作用力。下列说法正确的是（　　）</p>
+    <div class="opts">
+      <div><b>A</b>所有粒子离开区域 Ⅱ 时的速度方向不同</div>
+      <div><b>B</b>粒子在两电场中运动的最长时间为 8L/v₀</div>
+      <div><b>C</b>两区域中电场的电场强度大小为 mv₀²/(12qL)</div>
+      <div class="ok"><b>D</b>第二象限中的曲线方程为 y = x²/(16L)（−8L ≤ x &lt; 0）</div>
+    </div>
+    <p class="quirk">（图为示意，比例按 L 画。答案 D；B 的 8L/v₀ 只是单程，C 的 12 应为 8。）</p>
+  </div>
+
+  <!-- 画布 -->
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="hint">拖动滑块改变入射高度 · 深蓝为区域 Ⅰ（场向下），深紫为区域 Ⅱ（场向上）</div>
+  </div>
+
+  <!-- 控制 -->
+  <div class="ctrl">
+    <div class="row">
+      <span class="lbl">入射高度 y</span>
+      <input id="ry" type="range" min="0.4" max="4" step="0.05" value="4">
+      <span class="val" id="vy">4.00 L</span>
+    </div>
+    <div class="row btns">
+      <button id="play">▶ 播放</button>
+      <button id="mode" class="on">平行束（5 粒）</button>
+      <button id="showf" class="on">显示场线</button>
+      <button id="showc" class="on">显示边界</button>
+    </div>
+    <div class="cells">
+      <div class="cell"><b>入口坐标</b><span id="o1">—</span></div>
+      <div class="cell"><b>到 O 用时 t₁</b><span id="o2">—</span></div>
+      <div class="cell"><b>过 O 时偏转角</b><span id="o3">—</span></div>
+      <div class="cell"><b>出射坐标</b><span id="o4">—</span></div>
+      <div class="cell"><b>出射速度方向</b><span id="o5">+x</span></div>
+      <div class="cell"><b>总用时</b><span id="o6">—</span></div>
+    </div>
+  </div>
+
+  <h2>为什么边界一定是抛物线</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>三步推完</h3>
+      <p>粒子只在竖直方向受力，是<b>类平抛</b>：水平 <em>x = v₀t</em>，竖直 <em>y = ½at²</em>。</p>
+      <span class="eq">t = x/v₀ → y = (a/2v₀²)·x²</span>
+      <p>想让“从高度 y 出发的粒子刚好落在 O”，这个 y 只能等于 x² 乘一个常数。<b>能过 O 的入射点连起来，就是一条抛物线，顶点正好是 O。</b></p>
+    </div>
+    <div class="card tip">
+      <h3>聚焦：平行 → 一点</h3>
+      <p>只要入射点在 y = x²/(4f) 上（特征长度 <em>f = v₀²/(2a)</em>），无论从多高进来，都精确过 O。<br>本题 a = v₀²/(8L)，所以 <em>f = 4L</em>，边界 y = x²/(16L)，最高接到 y = 4L、x = −8L。</p>
+    </div>
+    <div class="card tip">
+      <h3>准直：一点 → 平行</h3>
+      <p>第二区域场强相等、方向相反，轨迹关于 O <b>中心对称</b>。竖直速度在第二段被减回零，所以：</p>
+      <p>① 所有粒子出射方向都是 <em>+x</em>（A 错在这）<br>② 出射点落在对称抛物线上，整束只是平移<br>③ 速度大小回到 v₀：两段电场做功一正一负，<b>净功为零</b></p>
+    </div>
+    <div class="card warn">
+      <h3>三个坑</h3>
+      <p>① 最长时间是 <em>16L/v₀</em>，8L/v₀ 是单程——B 把一半当全部<br>
+         ② 场强 <em>E = mv₀²/(8qL)</em>，不是 12<br>
+         ③ 偏转角最大出在<b>最高</b>入射点：tanθ = at/v₀，越高飞得越久</p>
+    </div>
+  </div>
+
+  <h2>往深一层看</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>跟抛物面镜是同一条数学</h3>
+      <p>y ∝ x² 就是抛物面。抛物面镜把平行光聚到一点，靠的是“抛物线上任一点到焦点、到准线距离相等”；这里靠“匀强场里位移与时间平方成正比”。<b>机制不同，形式一模一样。</b></p>
+      <p>而且——<b>抛物面无球差</b>。球面透镜边缘光线会聚得偏前，抛物线不会：这里每一颗粒子都精确过 O，一个不差。望远镜、雷达天线、太阳灶用抛物面，就是这个原因。</p>
+    </div>
+    <div class="card">
+      <h3>这两段合起来是一台望远镜</h3>
+      <p>物镜把平行光聚到焦平面 → 目镜再把从焦点散开的光变回平行。本题两段电场做的是同一件事：<b>聚焦 + 准直</b>。开普勒望远镜的结构，只是换成了电场。</p>
+      <p>往大处说，这就是<b>电子光学</b>的起点：不等势面做成什么形状，粒子就被“折”成什么样——静电透镜、电子显微镜都建在这上面。</p>
+    </div>
+  </div>
+
+  <h2>两道自测</h2>
+  <details>
+    <summary>1. 若场强加倍（其他不变），仍要接住 y = 4L 的粒子，入射点要移到哪里？</summary>
+    <p>a 加倍 → x ∝ 1/√a，原来 8L，现在 <b>8L/√2 ≈ 5.66L</b>。抛物线变得更“陡”，开口变小，特征长度 f 从 4L 缩到 2L。</p>
+  </details>
+  <details>
+    <summary>2. 若粒子电荷量变成 2q、质量不变，第二象限的曲线方程变成什么？</summary>
+    <p>a 从 v₀²/(8L) 变成 v₀²/(4L)，代入 y = (a/2v₀²)x²：<b>y = x²/(8L)</b>。同样的高度，水平距离缩成 1/√2。</p>
+  </details>
+  <details>
+    <summary>3. 为什么“所有粒子都经过 O”这句一给，边界就被定死了？</summary>
+    <p>因为过 O 是<b>一个约束</b>：t 由水平距离定、竖直位移被 a 定，y 与 x² 的比值必须等于 a/(2v₀²)。一个常数，一条曲线，没有第二种可能。<b>换句话说，题目不是“给”了抛物线，是“逼”出了抛物线。</b></p>
+  </details>
+
+  <footer>云室工作站 · 高中物理 · 双反向电场专题</footer>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var W=0,H=0,DPR=Math.min(2,window.devicePixelRatio||1);
+  var L=1, A=0.125;            // a = v0²/(8L)，取 v0=1, L=1
+  var XMAX=9.4, YMAX=5.0;
+  var yEnter=4.0, playing=false, t=0, mode='beam', showF=true, showC=true;
+
+  function x0of(y){ return 4*Math.sqrt(y); }          // 入口在 x = -x0
+  function t1of(y){ return x0of(y); }                 // v0=1 → t1 = x0
+
+  function fit(){
+    var w=cv.clientWidth||600;
+    var h=Math.round(w*0.56);
+    cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR);
+    cv.style.height=h+'px';
+    W=w; H=h;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  function sc(){ return Math.min(W/(2*XMAX), H/(2*YMAX)); }
+  function SX(x){ return W/2 + x*sc(); }
+  function SY(y){ return H/2 - y*sc(); }
+
+  function drawAxes(){
+    var s=sc();
+    ctx.strokeStyle='rgba(120,140,180,.16)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(0,SY(0));ctx.lineTo(W,SY(0));ctx.stroke();
+    ctx.beginPath();ctx.moveTo(SX(0),0);ctx.lineTo(SX(0),H);ctx.stroke();
+    // 网格
+    ctx.strokeStyle='rgba(120,140,180,.06)';
+    for(var x=-8;x<=8;x+=2){ if(!x)continue; ctx.beginPath();ctx.moveTo(SX(x),0);ctx.lineTo(SX(x),H);ctx.stroke(); }
+    for(var y=-4;y<=4;y+=2){ if(!y)continue; ctx.beginPath();ctx.moveTo(0,SY(y));ctx.lineTo(W,SY(y));ctx.stroke(); }
+    // 标注
+    ctx.fillStyle='rgba(150,160,190,.55)';ctx.font='600 10.5px sans-serif';
+    ctx.fillText('O', SX(0)-16, SY(0)+17);
+    ctx.fillText('x', W-16, SY(0)-7);
+    ctx.fillText('y', SX(0)+8, 14);
+    // 4L 刻度
+    ctx.strokeStyle='rgba(224,177,132,.35)';ctx.setLineDash([3,4]);
+    ctx.beginPath();ctx.moveTo(SX(0)-4,SY(4));ctx.lineTo(SX(0)+4,SY(4));ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(224,177,132,.7)';ctx.fillText('4L', SX(0)-22, SY(4)+3);
+  }
+
+  function drawRegions(){
+    var yTop=4.3, pts=[], i, y;
+    // 区域Ⅰ：曲线到 y 轴之间
+    ctx.beginPath();
+    ctx.moveTo(SX(0),SY(0));
+    for(y=0;y<=yTop;y+=0.12){ ctx.lineTo(SX(-4*Math.sqrt(y)), SY(y)); }
+    ctx.lineTo(SX(0),SY(yTop));
+    ctx.closePath();
+    ctx.fillStyle='rgba(70,130,200,.10)';ctx.fill();
+    if(showC){ ctx.strokeStyle='rgba(120,190,240,.55)';ctx.lineWidth=1.6;ctx.stroke(); }
+    // 区域Ⅱ（镜像）
+    ctx.beginPath();
+    ctx.moveTo(SX(0),SY(0));
+    for(y=0;y<=yTop;y+=0.12){ ctx.lineTo(SX(4*Math.sqrt(y)), SY(-y)); }
+    ctx.lineTo(SX(0),SY(-yTop));
+    ctx.closePath();
+    ctx.fillStyle='rgba(150,120,255,.10)';ctx.fill();
+    if(showC){ ctx.strokeStyle='rgba(170,150,255,.55)';ctx.lineWidth=1.6;ctx.stroke(); }
+
+    // 区域文字
+    ctx.fillStyle='rgba(140,190,235,.75)';ctx.font='600 11.5px sans-serif';
+    ctx.fillText('区域 Ⅰ', SX(-6.4), SY(1.5));
+    ctx.fillStyle='rgba(175,160,255,.75)';
+    ctx.fillText('区域 Ⅱ', SX(5.2), SY(-1.5));
+  }
+
+  function arrow(x,y,dir){ // dir=+1 向上, -1 向下
+    var px=SX(x), py=SY(y), len=16*Math.min(1,sc()/38);
+    ctx.strokeStyle='rgba(120,180,230,.35)';ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py-dir*len);ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(px,py-dir*len);ctx.lineTo(px-3,py-dir*len+dir*5);ctx.lineTo(px+3,py-dir*len+dir*5);
+    ctx.closePath();ctx.fillStyle='rgba(120,180,230,.45)';ctx.fill();
+  }
+  function drawFields(){
+    if(!showF)return;
+    var spots=[[-6.6,0.8],[-5.2,1.9],[-3.6,3.1],[-2.0,3.9]];
+    spots.forEach(function(p){ arrow(p[0],p[1],-1); });
+    ctx.fillStyle='rgba(120,180,230,.6)';ctx.font='500 10px sans-serif';
+    ctx.fillText('E 向下', SX(-7.6), SY(4.6));
+    spots.forEach(function(p){ arrow(-p[0],-p[1],+1); });
+    ctx.fillStyle='rgba(175,160,255,.6)';
+    ctx.fillText('E 向上', SX(6.2), SY(-4.6));
+  }
+
+  function traj(y,tEnd){
+    // 返回路径点的世界坐标
+    var x0=x0of(y), t0=t1of(y), pts=[], tt, tt2;
+    for(tt=0;tt<=Math.min(tEnd,t0);tt+=t0/60){
+      pts.push([-x0+tt, y-0.5*A*tt*tt]);
+    }
+    if(tEnd>t0){
+      var vy0=A*t0;
+      for(tt2=0;tt2<=Math.min(tEnd-t0,t0);tt2+=t0/60){
+        pts.push([tt2, -vy0*tt2+0.5*A*tt2*tt2]);
+      }
+    }
+    return pts;
+  }
+
+  function drawBeam(){
+    var heights=(mode==='beam')?[4,3,2,1.2,0.6]:[yEnter];
+    var totalT=0;
+    heights.forEach(function(y,idx){
+      var t0=t1of(y), tEnd=Math.min(t, 2*t0);
+      var pts=traj(y,tEnd);
+      if(pts.length<2)return;
+      var isHi=(Math.abs(y-yEnter)<1e-6);
+      ctx.beginPath();
+      pts.forEach(function(p,i){ i?ctx.lineTo(SX(p[0]),SY(p[1])):ctx.moveTo(SX(p[0]),SY(p[1])); });
+      ctx.strokeStyle=isHi?'rgba(244,210,171,.95)':'rgba(111,215,232,.55)';
+      ctx.lineWidth=isHi?2.1:1.3;
+      ctx.stroke();
+      // 出射后的水平尾迹：强调“全平行”
+      var done=(tEnd>=2*t0-1e-6);
+      if(done){
+        var ex=pts[pts.length-1];
+        ctx.setLineDash([4,4]);
+        ctx.beginPath();ctx.moveTo(SX(ex[0]),SY(ex[1]));
+        ctx.lineTo(SX(ex[0]+1.15),SY(ex[1]));
+        ctx.strokeStyle=isHi?'rgba(244,210,171,.7)':'rgba(111,215,232,.45)';
+        ctx.lineWidth=1.2;ctx.stroke();
+        ctx.setLineDash([]);
+        // 箭头
+        var ax=SX(ex[0]+1.15), ay=SY(ex[1]);
+        ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax-5,ay-3);ctx.lineTo(ax-5,ay+3);
+        ctx.closePath();ctx.fillStyle=isHi?'rgba(244,210,171,.85)':'rgba(111,215,232,.55)';ctx.fill();
+      }
+      // 头部
+      var last=pts[pts.length-1];
+      ctx.beginPath();ctx.arc(SX(last[0]),SY(last[1]),isHi?3.6:2.4,0,7);
+      ctx.fillStyle=isHi?'#f4d2ab':'#6fd7e8';ctx.fill();
+      // 入口点
+      ctx.beginPath();ctx.arc(SX(-x0of(y)),SY(y),2.2,0,7);
+      ctx.fillStyle='rgba(200,230,255,.55)';ctx.fill();
+      totalT=Math.max(totalT,2*t0);
+    });
+    // O 点
+    ctx.beginPath();ctx.arc(SX(0),SY(0),4,0,7);ctx.fillStyle='#f4d2ab';ctx.fill();
+    ctx.beginPath();ctx.arc(SX(0),SY(0),8,0,7);ctx.strokeStyle='rgba(244,210,171,.35)';ctx.lineWidth=1;ctx.stroke();
+    // 时间条
+    if(totalT>0){
+      ctx.fillStyle='rgba(150,160,190,.6)';ctx.font='500 10.5px sans-serif';
+      ctx.fillText('t = '+t.toFixed(2)+' / '+totalT.toFixed(2)+'（单位 L/v₀）', 10, H-9);
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    drawAxes(); drawRegions(); drawFields(); drawBeam();
+  }
+
+  /* ---- 数据面板 ---- */
+  function paint(){
+    var y=yEnter, x0=x0of(y), t0=t1of(y), vy0=A*t0;
+    var ang=Math.atan2(vy0,1)*180/Math.PI;
+    document.getElementById('o1').textContent='(−'+x0.toFixed(2)+', '+y.toFixed(2)+') L';
+    document.getElementById('o2').textContent=t0.toFixed(2)+' L/v₀';
+    document.getElementById('o3').textContent=ang.toFixed(1)+'°';
+    document.getElementById('o4').textContent='('+x0.toFixed(2)+', −'+y.toFixed(2)+') L';
+    document.getElementById('o6').textContent=(2*t0).toFixed(2)+' L/v₀';
+    document.getElementById('vy').textContent=y.toFixed(2)+' L';
+  }
+
+  /* ---- 交互 ---- */
+  document.getElementById('ry').addEventListener('input',function(){
+    yEnter=parseFloat(this.value); t=0; playing=false;
+    document.getElementById('play').textContent='▶ 播放';
+    paint(); draw();
+  });
+  document.getElementById('play').addEventListener('click',function(){
+    playing=!playing;
+    this.textContent=playing?'❚❚ 暂停':'▶ 播放';
+    if(playing){ t=0; tick(); }
+  });
+  document.getElementById('mode').addEventListener('click',function(){
+    mode=(mode==='beam')?'single':'beam';
+    this.classList.toggle('on',mode==='beam');
+    this.textContent=(mode==='beam')?'平行束（5 粒）':'单粒子';
+    draw();
+  });
+  document.getElementById('showf').addEventListener('click',function(){
+    showF=!showF; this.classList.toggle('on',showF); draw();
+  });
+  document.getElementById('showc').addEventListener('click',function(){
+    showC=!showC; this.classList.toggle('on',showC); draw();
+  });
+
+  var last=0;
+  function tick(ts){
+    if(!playing)return;
+    if(!last)last=ts||0;
+    var dt=((ts||0)-last)/1000; last=ts||0;
+    if(dt>0.1)dt=0.016;
+    t+=dt*3.2;                       // 动画速度
+    var tmax=2*t1of(yEnter);
+    if(t>=tmax){ t=tmax; playing=false;
+      document.getElementById('play').textContent='▶ 播放'; }
+    draw();
+    if(playing) requestAnimationFrame(tick); else last=0;
+  }
+
+  window.addEventListener('resize',function(){ fit(); draw(); });
+  fit(); paint(); t=2*t1of(yEnter); draw();
+})();
+</script>
+</body>
+</html>
