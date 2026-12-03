@@ -92,6 +92,21 @@ canvas{display:block;width:100%}
 .legend i{font-style:normal}
 .lg-v{color:var(--cyan)}.lg-x{color:var(--gold)}.lg-a{color:var(--violet)}
 
+/* 典型预设 */
+.cases{margin-top:12px;background:var(--pane);border:1px solid var(--line);border-radius:14px;padding:12px}
+.cases .chd{display:flex;align-items:baseline;gap:8px;font-size:11.5px;color:#8b91a9;margin-bottom:9px}
+.cases .chd b{color:#e9d8c2;font-weight:600;font-size:12.5px;letter-spacing:.5px}
+.cases .chd span{margin-left:auto;font-size:10.5px;color:#5f6a86}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.citem{background:#0a0d16;border:1px solid var(--line);border-radius:10px;padding:7px 7px 6px;
+  cursor:pointer;transition:.18s}
+.citem:hover{border-color:rgba(224,177,132,.3);transform:translateY(-1px)}
+.citem.on{border-color:rgba(224,177,132,.55);background:rgba(224,177,132,.055)}
+.citem canvas{display:block;width:100%;border-radius:6px}
+.citem .cn2{font-size:10.5px;color:#98a0b8;margin-top:5px;text-align:center;letter-spacing:.3px}
+.citem.on .cn2{color:#e0b184}
+@media(max-width:900px){.cgrid{grid-template-columns:repeat(2,1fr)}}
+
 /* 判题 */
 .judge{margin-top:18px}
 .judge h2,.sect h2{margin:0 0 10px;font-size:15px;letter-spacing:2px;color:#efdfcc;font-weight:600;
@@ -136,7 +151,7 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1
     <a class="back" href="sec-gaosan.html">← 高三专区</a>
     <h1>交变电场中的电子</h1>
   </div>
-  <p class="sub">电压是方波，加速度就跟着方波走；<b>v 是折线（不能突变），x 是分段抛物线</b>。<br>波形、初速度、释放时刻都能改——下面四个选项谁对谁错，拖两下就看见了。</p>
+  <p class="sub">电压是方波，加速度就跟着方波走；<b>v 是折线（不能突变），x 是分段抛物线</b>。<br>波形、初速度、释放时刻都能改——下面四个选项谁对谁错，拖两下就看见了。<b>页面底部有六种典型预设和四道小训练。</b></p>
 
   <!-- 原题 -->
   <div class="orig">
@@ -222,6 +237,11 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1
         </div>
         <canvas id="ch"></canvas>
       </div>
+
+      <div class="cases">
+        <div class="chd"><b>典型运动预设</b>　点一下，上面的波形和图像一起换过去<span>每张小图 = 那种情形下的 v–t</span></div>
+        <div class="cgrid" id="cgrid"></div>
+      </div>
     </div>
   </div>
 
@@ -280,6 +300,18 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1
     </details>
   </div>
 
+  <div class="sect">
+    <h2>小训练 · 四道（先自己做，再展开）</h2>
+    <details><summary>1. 把周期 T 加倍、其他都不变，电子一个周期前进的距离变成原来的几倍？</summary>
+      <p>每半周期位移 ½a(T/2)²，一周期是 <b>aT²/4</b>，与 T² 成正比——所以是 <b>4 倍</b>。用模拟器把“三电平”换成“等宽方波”、只改速度看图像也能验证。</p></details>
+    <details><summary>2. 把 U₀ 加倍，电子最大速度、每周期位移各变几倍？</summary>
+      <p>a = qU₀/(md) 与 U₀ 成正比 → 最大速度 v = aT/2 变 <b>2 倍</b>；位移 aT²/4 也变 <b>2 倍</b>（T 没变，只有 a 变）。</p></details>
+    <details><summary>3. 电子在某一时刻速度为零，此刻加速度也为零吗？</summary>
+      <p><b>不为零。</b>v = 0 只是这一瞬间，加速度仍是 ±a₀。下一秒它就开始反向加速——图线穿过横轴之后继续变陡，正是这个意思。</p></details>
+    <details><summary>4. 若电子在 t = 0.25T 才释放，它什么时候回到出发点？</summary>
+      <p>释放后先加速 0.25T（v 到 0.25a₀T），再用 0.5T 减速并反向（v 到 −0.25a₀T），最后 0.25T 把速度减回 0，同时位移回零——<b>t = 1.25T</b> 回到出发点。点上面的“④ 中途释放”，把播放拖到底，数一下就知道。</p></details>
+  </div>
+
   <footer>云室工作站 · 高中物理 · 交变电场专题</footer>
 </div>
 
@@ -304,18 +336,18 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1
   var DPR=Math.min(2,window.devicePixelRatio||1);
 
   /* ============ 波形函数 ============ */
-  function aOf(tau){                 // tau 已归一到周期内 [0,1)
+  function aOfSegs(S,tau){           // tau 归一到 [0,1)，S 为段数组
     var acc=0, i, s=0;
-    for(i=0;i<segs.length;i++) s+=segs[i].dur;
+    for(i=0;i<S.length;i++) s+=S[i].dur;
     if(s<=0) return 0;
-    var u=tau;
-    for(i=0;i<segs.length;i++){
-      var d=segs[i].dur/s;
-      if(u<acc+d || i===segs.length-1) return segs[i].u;
+    for(i=0;i<S.length;i++){
+      var d=S[i].dur/s;
+      if(tau<acc+d || i===S.length-1) return S[i].u;
       acc+=d;
     }
     return 0;
   }
+  function aOf(tau){ return aOfSegs(segs,tau); }
 
   /* ============ 仿真（解析分段积分） ============ */
   function simulate(){
@@ -713,14 +745,102 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1
     if(playing)requestAnimationFrame(tick); else last=0;
   }
 
+  /* ============ 典型运动预设 ============ */
+  var CASES=[
+    {n:'① 静止释放',   k:'equal',   v0:0,    t0:0},
+    {n:'② 顺场进入',   k:'equal',   v0:0.8,  t0:0},
+    {n:'③ 逆场进入',   k:'equal',   v0:-0.2, t0:0},
+    {n:'④ 中途释放',   k:'equal',   v0:0,    t0:0.25},
+    {n:'⑤ 三电平',     k:'three',   v0:0,    t0:0},
+    {n:'⑥ 不对称方波', k:'unequal', v0:0,    t0:0}
+  ];
+  var miniData=[], miniCv=[], activeCase=0;
+
+  function simMini(c){
+    var S=JSON.parse(JSON.stringify(PRESETS[c.k])), N=240, span=2, dt=span/N;
+    var t=[],v=[],V=c.v0;
+    for(var i=0;i<=N;i++){
+      var tt=i*dt;
+      if(tt<c.t0){t.push(tt);v.push(0);continue;}
+      V+=aOfSegs(S,((tt-c.t0)%1+1)%1)*dt;
+      t.push(tt);v.push(V);
+    }
+    return {t:t,v:v};
+  }
+
+  function drawMini(i){
+    var cv2=miniCv[i], data=miniData[i], on=(i===activeCase);
+    var w=cv2.clientWidth||160, h=Math.round(w*0.46);
+    if(cv2.width!==Math.round(w*DPR)){cv2.width=Math.round(w*DPR);cv2.height=Math.round(h*DPR);cv2.style.height=h+'px';}
+    var c2=cv2.getContext('2d');
+    c2.setTransform(DPR,0,0,DPR,0,0);
+    c2.clearRect(0,0,w,h);
+    var padL=6,padR=6,padT=6,padB=6;
+    var lo=0,hi=0.1;
+    data.v.forEach(function(vv){lo=Math.min(lo,vv);hi=Math.max(hi,vv)});
+    if(hi-lo<0.05){hi=lo+0.5;}
+    var pad=(hi-lo)*0.12; lo-=pad; hi+=pad;
+    var X=function(t){return padL+(w-padL-padR)*(t/2)};
+    var Y=function(v){return padT+(h-padT-padB)*(1-(v-lo)/(hi-lo))};
+    // 零线
+    if(lo<0&&hi>0){
+      c2.strokeStyle='rgba(140,160,205,.22)';c2.lineWidth=1;
+      c2.beginPath();c2.moveTo(padL,Y(0));c2.lineTo(w-padR,Y(0));c2.stroke();
+    }
+    // 曲线
+    c2.beginPath();
+    data.t.forEach(function(tt,k){ k?c2.lineTo(X(tt),Y(data.v[k])):c2.moveTo(X(tt),Y(data.v[k])); });
+    c2.strokeStyle=on?'#e0b184':'#5fd3e8';
+    c2.lineWidth=on?2:1.6;c2.lineJoin='round';c2.stroke();
+    // 周期分隔
+    c2.strokeStyle='rgba(130,150,200,.10)';
+    c2.beginPath();c2.moveTo(X(1),padT);c2.lineTo(X(1),h-padB);c2.stroke();
+  }
+
+  function buildCases(){
+    var box=document.getElementById('cgrid');
+    box.innerHTML='';
+    miniCv=[]; miniData=[];
+    CASES.forEach(function(c,i){
+      var d=document.createElement('div');
+      d.className='citem'+(i===activeCase?' on':'');
+      d.innerHTML='<canvas></canvas><div class="cn2">'+c.n+'</div>';
+      d.addEventListener('click',function(){ applyCase(i) });
+      box.appendChild(d);
+      miniCv.push(d.querySelector('canvas'));
+      miniData.push(simMini(c));
+      drawMini(i);
+    });
+  }
+
+  function applyCase(i){
+    var c=CASES[i];
+    segs=JSON.parse(JSON.stringify(PRESETS[c.k]));
+    v0=c.v0; t0=c.t0;
+    document.getElementById('rv').value=v0;
+    document.getElementById('rvv').textContent=v0.toFixed(2);
+    document.getElementById('rt').value=t0;
+    document.getElementById('rtv').textContent=t0.toFixed(2)+'T';
+    preset=c.k;
+    Array.prototype.forEach.call(document.querySelectorAll('#presets button'),function(b){
+      b.classList.toggle('on',b.dataset.p===c.k);
+    });
+    activeCase=i;
+    Array.prototype.forEach.call(document.querySelectorAll('.citem'),function(el,j){
+      el.classList.toggle('on',j===i);
+    });
+    renderSegs(); rebuild(); prog=1;
+  }
+
   /* ============ 启动 ============ */
   function layout(){
     var narrow=(document.documentElement.clientWidth||900)<560;
     V1=fit(cv,narrow?0.60:0.52);
     V2=fit(ch,narrow?0.62:0.46);
   }
-  window.addEventListener('resize',function(){ layout(); render(); });
-  renderSegs(); layout(); rebuild(); prog=1; render();
+  window.addEventListener('resize',function(){ layout(); render();
+    for(var i=0;i<miniCv.length;i++) drawMini(i); });
+  renderSegs(); buildCases(); layout(); rebuild(); prog=1; render();
   if(location.hash==='#2d'){ document.getElementById('tab2').click(); }
   if(location.hash==='#A'){ document.querySelector('.go[data-do="A"]').click(); }
 })();
