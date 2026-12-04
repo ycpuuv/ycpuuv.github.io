@@ -194,7 +194,7 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1
   var W=0,H=0,S=300,cx=0,cy=0;
   var axr=-0.16, ayr=0.62, zoom=1;
   var k=0.4167, Dd=1.4, dh=0.15, L=1.60;
-  var P={x:0,y:0}, a1=50, a2=50, T=0.6;
+  var P={x:0,y:0}, a1=50, a2=50, T=0.6, warn=false;
   var flat=false;
 
   function seg(px,py,qx,qy){ var dx=qx-px,dy=qy-py; return Math.sqrt(dx*dx+dy*dy); }
@@ -233,7 +233,8 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1
       }
       prev=cur; prevX=x;
     }
-    if(!found) px=0;
+    if(!found){ px=Dd/2-0.03; }
+    warn=!found;
     var py=hookY(px,h1,h2);
     if(!isFinite(py)) py=0.4;
     P={x:px,y:py};
@@ -425,10 +426,20 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1
     var ux=T*(-hw-P.x)/l1 + T*(hw-P.x)/l2 + k;      // x 方向
     var uy=T*(h1-P.y)/l1  + T*(h2-P.y)/l2  - 1;      // y 方向
     var resi=Math.hypot(ux,uy);
-    document.getElementById('chk').innerHTML=
-      '三力合成自检：T·u₁ + T·u₂ + F + G 的残差 = <b>'+resi.toExponential(1)+' G</b>'+
-      '（≈0 才算平衡）　｜　T = √(1+k²)/(2cos((α+β)/2)) = '+
-      (Math.sqrt(1+k*k)/(2*Math.cos((a1+a2)/2*Math.PI/180))).toFixed(3)+' G';
+    var el=document.getElementById('chk');
+    if(warn){
+      el.style.background='rgba(232,105,92,.07)';
+      el.style.borderColor='rgba(232,105,92,.3)';
+      el.style.color='#ef9a90';
+      el.innerHTML='⚠ 风太大（或绳太松）：钩子已经被吹到杆边，绳贴住杆，两端张力不再相等——<b>这个位形超出本题模型</b>。把 k 调小或把绳缩短再看。';
+    } else {
+      el.style.background='rgba(111,211,154,.05)';
+      el.style.borderColor='rgba(111,211,154,.18)';
+      el.style.color='#9fd8b6';
+      el.innerHTML='三力合成自检：T·u₁ + T·u₂ + F + G 的残差 = <b>'+resi.toExponential(1)+' G</b>'+
+        '（≈0 才算平衡）　｜　T = √(1+k²)/(2cos((α+β)/2)) = '+
+        (Math.sqrt(1+k*k)/(2*Math.cos((a1+a2)/2*Math.PI/180))).toFixed(3)+' G';
+    }
   }
 
   function update(){
