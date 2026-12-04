@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风吹晾衣架 · 三力平衡（立体演示）</title>
+<style>
+:root{
+  --bg:#070a10;--pane:#0c0f18;--pane2:#10141f;--line:rgba(130,150,200,.14);
+  --fg:#dfe3ef;--mu:#7d8499;--gold:#e0b184;--gold2:#f4d2ab;
+  --cyan:#5fd3e8;--violet:#9b8cff;--red:#e8695c;--green:#6fd39a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);
+  font-family:'Inter','Noto Serif SC','PingFang SC','Microsoft YaHei',sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:radial-gradient(1000px 460px at 50% -8%,rgba(224,177,132,.06),transparent 62%);background-attachment:fixed}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 46px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.back{font-size:12px;color:#a2917c;border:1px solid rgba(224,177,132,.25);border-radius:99px;
+  padding:5px 13px;text-decoration:none;transition:.22s}
+.back:hover{color:#1a1208;background:linear-gradient(120deg,#e0b184,#f4d2ab)}
+h1{font-size:clamp(19px,3.2vw,26px);letter-spacing:2px;font-weight:600;
+  background:linear-gradient(100deg,#c98f5f,#f4d2ab 46%,#e0b184);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{margin:6px 0 14px;font-size:13px;color:#8b91a9;line-height:1.85}
+.sub b{color:#e6d3bb;font-weight:500}
+
+.orig{border-radius:14px;padding:14px 16px 12px;margin-bottom:14px;
+  border:1px solid rgba(243,198,90,.22);
+  background:linear-gradient(180deg,rgba(243,198,90,.055),rgba(243,198,90,.012))}
+.orig>b{display:block;font-size:11px;letter-spacing:1.8px;color:var(--gold);margin-bottom:8px}
+.orig p{font-size:13.4px;line-height:1.95;color:#daddeb}
+.orig em{font-style:normal;color:#f0cfa6}
+.opts{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:3px 16px}
+.opts div{font-size:12.8px;line-height:1.8;color:#c3c8da}
+.opts b{color:#9aa0b8;font-weight:500;margin-right:5px}
+.opts .ok{color:#8fe0b0}.opts .ok b{color:#8fe0b0}
+.note{margin-top:8px;font-size:11.8px;color:#7d839b;line-height:1.8}
+
+.stage{position:relative;border-radius:16px;border:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg,#0b1220,#070a11);cursor:grab;touch-action:none}
+.stage.drag{cursor:grabbing}
+canvas{display:block;width:100%}
+.hintbar{position:absolute;left:12px;top:10px;font-size:10.5px;color:#6c7488;
+  background:rgba(8,11,17,.6);border:1px solid var(--line);border-radius:7px;padding:3px 8px;backdrop-filter:blur(4px)}
+.viewbtns{position:absolute;right:10px;top:10px;display:flex;gap:5px}
+.viewbtns button{background:rgba(10,14,22,.75);border:1px solid var(--line);color:#8b91a9;border-radius:7px;
+  padding:4px 9px;font-size:10.5px;cursor:pointer;font-family:inherit;backdrop-filter:blur(4px)}
+.viewbtns button.on{color:var(--gold);border-color:rgba(224,177,132,.45)}
+
+.ctrl{margin-top:12px;background:var(--pane);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.lbl{display:flex;align-items:center;gap:10px;font-size:12px;color:#8b91a9;margin-bottom:9px}
+.lbl span:first-child{width:96px;flex-shrink:0}
+.lbl input[type=range]{flex:1;accent-color:#e0b184;height:20px}
+.lbl .v{width:62px;text-align:right;color:var(--gold);font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px}
+.cell{background:#0a0e17;border:1px solid #17202e;border-radius:9px;padding:8px 10px}
+.cell b{display:block;font-size:10px;color:#6a7186;font-weight:400;letter-spacing:.4px;margin-bottom:2px}
+.cell span{font-size:14.5px;color:#e8eaf4;font-variant-numeric:tabular-nums;font-weight:600}
+.chk{margin-top:9px;padding:8px 11px;border-radius:8px;font-size:11.8px;line-height:1.8;
+  background:rgba(111,211,154,.05);border:1px solid rgba(111,211,154,.18);color:#9fd8b6}
+.chk b{color:#c9efd8;font-weight:500}
+
+h2{margin:24px 0 10px;font-size:15px;letter-spacing:2px;color:#efdfcc;font-weight:600;display:flex;align-items:center;gap:9px}
+h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(224,177,132,.22),transparent)}
+.jgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.jcard{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.jcard.ok{border-color:rgba(111,211,154,.3);background:linear-gradient(180deg,rgba(111,211,154,.05),transparent)}
+.jcard.no{border-color:rgba(232,105,92,.24);background:linear-gradient(180deg,rgba(232,105,92,.04),transparent)}
+.jcard h4{font-size:12.4px;margin-bottom:4px;color:#d7dbe9;font-weight:600;display:flex;align-items:center;gap:7px}
+.jcard h4 .tag{font-size:9.5px;padding:1px 6px;border-radius:5px;font-weight:600}
+.jcard.ok .tag{background:rgba(111,211,154,.16);color:#8fe0b0}
+.jcard.no .tag{background:rgba(232,105,92,.16);color:#ef9a90}
+.jcard p{font-size:12.2px;line-height:1.85;color:#a7adc3}
+.jcard p b{color:#e6d3bb;font-weight:500}
+.eq{display:block;margin:8px 0;padding:9px 12px;border-radius:8px;background:rgba(224,177,132,.06);
+  border-left:2px solid rgba(224,177,132,.42);font-family:'Courier New',monospace;font-size:13px;color:#f0d3ad;line-height:1.85}
+.card{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin-bottom:9px}
+.card h3{font-size:13px;color:#e9d8c2;font-weight:600;margin-bottom:6px;letter-spacing:.6px}
+.card p{font-size:12.8px;line-height:1.9;color:#b3b9cd}
+.card p b{color:#e6d3bb;font-weight:500}
+details{background:var(--pane);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-bottom:8px}
+details summary{font-size:12.7px;color:#cfd4e6;cursor:pointer;line-height:1.8;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'▸ ';color:var(--gold)}
+details[open] summary::before{content:'▾ '}
+details p{margin-top:7px;font-size:12.6px;line-height:1.9;color:#a7adc3}
+details p b{color:#e6d3bb;font-weight:500}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1);text-align:center;
+  font-size:11px;color:#4b5168}
+@media(max-width:760px){
+  .opts{grid-template-columns:1fr}.jgrid{grid-template-columns:1fr}
+  .cells{grid-template-columns:repeat(2,1fr)}.lbl span:first-child{width:78px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="sec-kejian.html">← 物理课件</a><h1>风吹晾衣架</h1></div>
+  <p class="sub">光滑钩挂在绳上，风吹得衣服偏到一边。<b>钩子能在绳上滑，所以两段绳的张力一定相等</b>——这一句话就把整道题解开了。</p>
+
+  <div class="orig">
+    <b>原 题 · 三力平衡（例题）</b>
+    <p>轻绳两端分别固定在两根竖直杆上，重力为 <em>G</em> 的衣服用<em>光滑轻钩</em>挂于绳上，在水平向右的恒定风力作用下处于静止状态，如图所示。已知风力大小为衣服重力的 <em>k</em> 倍，则轻绳的拉力大小为（　　）</p>
+    <div class="opts">
+      <div><b>A</b>2G / cosα</div>
+      <div><b>B</b>2G / cosβ</div>
+      <div><b>C</b>5G / (12 cos((α+β)/2))</div>
+      <div class="ok"><b>D</b>13G / (24 cos((α+β)/2))</div>
+    </div>
+    <p class="note">原卷照片上 k 的数值被裁掉了（“重力的＿倍”后面断开）。从选项 C、D 与图中角度反推，<b>k = 5/12</b>——这是推定，不是原卷可见内容。页面里 k 可调，公式对任意 k 都成立。</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hintbar">拖动旋转 · 滚轮缩放</div>
+    <div class="viewbtns">
+      <button id="vFront" class="on">立体</button>
+      <button id="vSide">正面</button>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <div class="lbl"><span>风力 k = F/G</span><input id="rk" type="range" min="0" max="0.75" step="0.0083" value="0.4167"><span class="v" id="vk">0.417</span></div>
+    <div class="lbl"><span>两杆间距 D</span><input id="rd" type="range" min="0.8" max="1.8" step="0.02" value="1.4"><span class="v" id="vd">1.40 m</span></div>
+    <div class="lbl"><span>两杆高差 Δh</span><input id="rh" type="range" min="0" max="0.7" step="0.02" value="0.15"><span class="v" id="vh">0.15 m</span></div>
+    <div class="lbl"><span>绳长 L</span><input id="rl" type="range" min="1.45" max="2.8" step="0.02" value="1.60"><span class="v" id="vl">1.60 m</span></div>
+    <div class="cells">
+      <div class="cell"><b>左绳与竖直夹角 α</b><span id="oa">—</span></div>
+      <div class="cell"><b>右绳与竖直夹角 β</b><span id="ob">—</span></div>
+      <div class="cell"><b>(α+β)/2</b><span id="om">—</span></div>
+      <div class="cell"><b>绳张力 T / G</b><span id="ot">—</span></div>
+    </div>
+    <div class="chk" id="chk">—</div>
+  </div>
+
+  <h2>为什么是“夹角的一半”</h2>
+  <div class="card">
+    <p><b>第一步：张力相等。</b>钩子光滑，绳能从钩里滑过去；两边张力不等，绳就往紧的那侧滑，直到相等为止。所以两段绳对钩的拉力<b>大小都是 T</b>。</p>
+    <p><b>第二步：两个等大的力，合力必在角平分线上。</b>两绳夹角 α+β，合力 = 2T·cos((α+β)/2)，方向沿角平分线。</p>
+    <span class="eq">2T·cos((α+β)/2) = √(G² + F²)</span>
+    <p><b>第三步：代 k = 5/12。</b>√(1 + (5/12)²) = 13/12，所以 T = 13G/(24cos((α+β)/2))——就是 D。</p>
+  </div>
+
+  <h2>四个选项，逐个对</h2>
+  <div class="jgrid">
+    <div class="jcard no">
+      <h4>A　2G/cosα <span class="tag">错</span></h4>
+      <p>只用了左段绳的角，等于把两段绳当成同一方向。<b>两绳夹角是 α+β，不是 α。</b></p>
+    </div>
+    <div class="jcard no">
+      <h4>B　2G/cosβ <span class="tag">错</span></h4>
+      <p>和 A 同一个毛病，换了个角。只有 α = β（两杆等高、无风）时才碰巧对。</p>
+    </div>
+    <div class="jcard no">
+      <h4>C　5G/(12cos((α+β)/2)) <span class="tag">错</span></h4>
+      <p><b>只算了风力，忘了合成重力。</b>5/12 是风的，不是合力；合力是 √(1+(5/12)²)G = 13G/12。这个选项专门坑“算了一半”的人。</p>
+    </div>
+    <div class="jcard ok">
+      <h4>D　13G/(24cos((α+β)/2)) <span class="tag">对</span></h4>
+      <p>合力 13G/12 除以 2cos((α+β)/2)。<b>24 = 2×12</b>，那个 2 就是“两个等大张力”除以二留下的。</p>
+    </div>
+  </div>
+
+  <h2>易错点</h2>
+  <div class="card">
+    <p><b>① 把“光滑钩”当成“绳打结”。</b>打结 → 两段张力可以不等，题目立刻多出未知量；光滑钩 → 张力相等，一步定死。这两个字是整道题的开关。</p>
+    <p><b>② 夹角取错。</b>是两段绳夹角 α+β 的一半，不是某段绳与竖直的夹角。α、β 都从竖直量，所以两绳夹角正好是 α+β。</p>
+    <p><b>③ 忘了重力。</b>风力再大，合力也是 G 与 F 的矢量和，永远比 F 大。C 选项专门坑这一下。</p>
+  </div>
+
+  <h2>小训练 · 四道（先自己做，再展开）</h2>
+  <details><summary>1. 风力调到 0，α 和 β 变什么关系？张力多少？</summary>
+    <p>无风时钩子停在正中间最低处，两段绳对称 → <b>α = β</b>，夹角 2α；2T cosα = G → <b>T = G/(2cosα)</b>。</p>
+    <p>验证：把 k 拖到 0，看 α、β 两格读数是否相等。</p></details>
+  <details><summary>2. 风力从 0 加到 0.5G，张力变大还是变小？</summary>
+    <p><b>变大。</b>合力 √(G²+F²) 净增；虽然钩子被吹偏、夹角也会变，但合力这一项是往上走的。</p>
+    <p>验证：拖 k，看 T/G 那一格一路往上。</p></details>
+  <details><summary>3. 两杆等高（Δh = 0）又有风，钩子会停在两杆中点吗？</summary>
+    <p><b>不会。</b>风把钩子往右推，右段绳变陡、左段变缓，两边张力才平衡。中点只在无风时出现。</p>
+    <p>验证：Δh 拖到 0、k 拖到 0.4，看钩子明显偏右。</p></details>
+  <details><summary>4. 绳长 L 变长（其余不变），T 怎么变？极限是多少？</summary>
+    <p>钩子下坠，两段绳变“陡”，α、β 都变小 → (α+β)/2 变小 → cos 变大 → <b>T 变小</b>。</p>
+    <p>极限：L 越长越接近竖直悬挂，<b>T → G/2</b>。验证：慢慢拖 L，看 T/G 是否逼近 0.5。</p></details>
+
+  <footer>云室工作站 · 高中物理 · 三力平衡专题</footer>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d'), stage=document.getElementById('stage');
+  var DPR=Math.min(2,window.devicePixelRatio||1);
+  var W=0,H=0,S=300,cx=0,cy=0;
+  var axr=-0.16, ayr=0.62, zoom=1;
+  var k=0.4167, Dd=1.4, dh=0.15, L=1.60;
+  var P={x:0,y:0}, a1=50, a2=50, T=0.6;
+  var flat=false;
+
+  function seg(px,py,qx,qy){ var dx=qx-px,dy=qy-py; return Math.sqrt(dx*dx+dy*dy); }
+
+  function hookY(px,h1,h2){
+    var lo=-3, hi=Math.min(h1,h2);
+    for(var i=0;i<70;i++){
+      var mid=(lo+hi)/2;
+      var s=seg(px,mid,-Dd/2,h1)+seg(px,mid,Dd/2,h2);
+      if(s>L) lo=mid; else hi=mid;
+    }
+    return (lo+hi)/2;
+  }
+  function resid(px){
+    var h1=1.05+dh/2, h2=1.05-dh/2;
+    var py=hookY(px,h1,h2);
+    var l1=seg(px,py,-Dd/2,h1), l2=seg(px,py,Dd/2,h2);
+    if(l1<1e-6||l2<1e-6) return 1;
+    var u1x=(-Dd/2-px)/l1, u1y=(h1-py)/l1;
+    var u2x=(Dd/2-px)/l2,  u2y=(h2-py)/l2;
+    return (u1x+u2x)*1 - (u1y+u2y)*(-k);
+  }
+  function solve(){
+    var h1=1.05+dh/2, h2=1.05-dh/2;
+    var lo=-Dd/2+0.03, hi=Dd/2-0.03, step=(hi-lo)/80;
+    var px=0, prev=resid(lo), prevX=lo, found=false;
+    for(var x=lo+step;x<=hi;x+=step){
+      var cur=resid(x);
+      if(prev*cur<=0){
+        var a=prevX,b=x;
+        for(var i=0;i<70;i++){
+          var m=(a+b)/2;
+          if(resid(a)*resid(m)<=0) b=m; else a=m;
+        }
+        px=(a+b)/2; found=true; break;
+      }
+      prev=cur; prevX=x;
+    }
+    if(!found) px=0;
+    var py=hookY(px,h1,h2);
+    if(!isFinite(py)) py=0.4;
+    P={x:px,y:py};
+    a1=Math.atan2(px+Dd/2, Math.max(0.01,h1-py))*180/Math.PI;
+    a2=Math.atan2(Dd/2-px, Math.max(0.01,h2-py))*180/Math.PI;
+    var m=(a1+a2)/2*Math.PI/180;
+    T=Math.sqrt(1+k*k)/(2*Math.cos(m));
+  }
+
+  function fit(){
+    var w=cv.clientWidth||600;
+    var h=Math.round(w*(w<560?0.88:0.60));
+    cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR); cv.style.height=h+'px';
+    W=w;H=h;cx=w/2;cy=h*0.52;
+    S=Math.min(W/2.2,H/1.55)*zoom;
+  }
+  function rot(p){
+    var x=p[0], y=p[1]-0.5, z=p[2]||0;
+    var x1=x*Math.cos(ayr)+z*Math.sin(ayr);
+    var z1=-x*Math.sin(ayr)+z*Math.cos(ayr);
+    var y2=y*Math.cos(axr)-z1*Math.sin(axr);
+    var z2=y*Math.sin(axr)+z1*Math.cos(axr);
+    return [x1,y2,z2];
+  }
+  function pr(p){
+    var q=rot(p), F=3.6, sc=F/(F+q[2]);
+    return {x:cx+q[0]*S*sc, y:cy-q[1]*S*sc, sc:sc};
+  }
+  function line3(a,b,color,w,dash){
+    var A=pr(a),B=pr(b);
+    ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);
+    ctx.strokeStyle=color;ctx.lineWidth=w||2;
+    if(dash)ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+  }
+  function arrow3(a,b,color,w,head){
+    var A=pr(a),B=pr(b);
+    var dx=B.x-A.x, dy=B.y-A.y, m=Math.hypot(dx,dy)||1;
+    var hx=B.x-dx/m*(head||10), hy=B.y-dy/m*(head||10);
+    ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(hx,hy);
+    ctx.strokeStyle=color;ctx.lineWidth=w||2.4;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(B.x,B.y);
+    ctx.lineTo(hx-dy/m*4.2,hy+dx/m*4.2);
+    ctx.lineTo(hx+dy/m*4.2,hy-dx/m*4.2);
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  }
+  function label(p,txt,color,dx,dy,size){
+    var A=pr(p);
+    ctx.fillStyle=color;ctx.font='600 '+(size||11)+'px sans-serif';
+    ctx.fillText(txt,A.x+(dx||0),A.y+(dy||0));
+  }
+
+  function draw(){
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,H);
+    var h1=1.05+dh/2, h2=1.05-dh/2, hw=Dd/2;
+
+    // 地面网格
+    for(var gx=-1.6;gx<=1.61;gx+=0.4) line3([gx,0,-1.2],[gx,0,1.2],'rgba(120,140,190,.07)',1);
+    for(var gz=-1.2;gz<=1.21;gz+=0.4) line3([-1.6,0,gz],[1.6,0,gz],'rgba(120,140,190,.07)',1);
+
+    // 影子
+    var sh=pr([P.x,0.001,0]);
+    ctx.beginPath();ctx.ellipse(sh.x,sh.y,24*sh.sc,9*sh.sc,0,0,7);
+    ctx.fillStyle='rgba(0,0,0,.38)';ctx.fill();
+
+    // 杆
+    [[-hw,h1],[hw,h2]].forEach(function(r){
+      line3([r[0],0,0],[r[0],r[1],0],'rgba(150,170,205,.5)',5);
+      line3([r[0],0,0],[r[0],r[1],0],'rgba(215,228,245,.22)',1.5);
+      var b=pr([r[0],0,0]);
+      ctx.beginPath();ctx.ellipse(b.x,b.y,8*b.sc,3.2*b.sc,0,0,7);
+      ctx.fillStyle='rgba(150,170,205,.16)';ctx.fill();
+      var tp=pr([r[0],r[1],0]);
+      ctx.beginPath();ctx.arc(tp.x,tp.y,3*tp.sc,0,7);
+      ctx.fillStyle='rgba(205,220,240,.85)';ctx.fill();
+    });
+
+    // 绳
+    var A=[-hw,h1,0], B=[hw,h2,0], P3=[P.x,P.y,0];
+    line3(A,P3,'#e8d6b8',2.2);
+    line3(P3,B,'#e8d6b8',2.2);
+
+    // 两段张力箭头（等大）
+    (function(){
+      function along(fr){
+        return [P.x+(-hw-P.x)*fr, P.y+(h1-P.y)*fr, 0];
+      }
+      function along2(fr){
+        return [P.x+(hw-P.x)*fr, P.y+(h2-P.y)*fr, 0];
+      }
+      arrow3([P.x,P.y,0], along(0.26),'rgba(244,210,171,.95)',2.2,9);
+      arrow3([P.x,P.y,0], along2(0.26),'rgba(244,210,171,.95)',2.2,9);
+      label(along(0.30),'T','rgba(244,210,171,.95)',-14,4,11);
+      label(along2(0.28),'T','rgba(244,210,171,.95)',6,2,11);
+    })();
+
+    label([-hw,h1,0],'α='+a1.toFixed(1)+'°','rgba(224,177,132,.85)',-58,20,11);
+    label([hw,h2,0],'β='+a2.toFixed(1)+'°','rgba(224,177,132,.85)',14,6,11);
+
+    // 衣服
+    var wHalf=0.19, hDrop=0.42;
+    var p1=pr([P.x,P.y-0.08,-wHalf]), p2=pr([P.x,P.y-0.08,wHalf]);
+    var p3=pr([P.x,P.y-0.08-hDrop,wHalf*0.9]), p4=pr([P.x,P.y-0.08-hDrop,-wHalf*0.9]);
+    // 挂钩线
+    line3([P.x,P.y,0],[P.x,P.y-0.08,-wHalf],'rgba(200,215,235,.5)',1.1);
+    line3([P.x,P.y,0],[P.x,P.y-0.08,wHalf],'rgba(200,215,235,.5)',1.1);
+    var g=ctx.createLinearGradient(p1.x,p1.y,p3.x,p3.y);
+    g.addColorStop(0,'rgba(125,150,195,.55)');g.addColorStop(1,'rgba(68,88,128,.42)');
+    ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p4.x,p4.y);
+    ctx.closePath();ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle='rgba(160,185,225,.32)';ctx.lineWidth=1;ctx.stroke();
+
+    // 钩
+    var hp=pr(P3);
+    ctx.beginPath();ctx.arc(hp.x,hp.y,4.2*hp.sc,0,7);
+    ctx.fillStyle='#f4d2ab';ctx.fill();
+
+    // 风
+    [0.95,0.66,0.37].forEach(function(fr){
+      arrow3([P.x-0.66,h1*fr,0],[P.x-0.18,h1*fr,0],'rgba(95,211,232,.7)',2,8);
+    });
+    label([P.x-0.66,h1*0.95,0],'F = '+k.toFixed(2)+'G','rgba(95,211,232,.92)',-6,-10,11);
+
+    // 重力
+    arrow3([P.x,P.y-0.05,0],[P.x,P.y-0.42,0],'rgba(155,140,255,.9)',2.2,10);
+    label([P.x,P.y-0.42,0],'G','rgba(155,140,255,.95)',5,14,11.5);
+
+    // 角平分线
+    var l1=Math.hypot(-hw-P.x,h1-P.y), l2=Math.hypot(hw-P.x,h2-P.y);
+    var ux=(-hw-P.x)/l1+(hw-P.x)/l2, uy=(h1-P.y)/l1+(h2-P.y)/l2;
+    var un=Math.hypot(ux,uy)||1;
+    var tip=[P.x+ux/un*0.34,P.y+uy/un*0.34,0];
+    line3(P3,tip,'rgba(224,177,132,.5)',1.4,[5,4]);
+
+    drawTri();
+    if(W>=620){
+      ctx.fillStyle='rgba(150,160,190,.45)';ctx.font='500 10.5px sans-serif';
+      ctx.fillText('光滑钩 → 两段张力相等 → 合力沿角平分线',12,H-10);
+    }
+  }
+
+  function drawTri(){
+    var bw=(W<620?104:120), bh=(W<620?118:132);
+    var bx0=(W<620?10:W-bw-12), by0=H-bh-10;
+    ctx.fillStyle='rgba(9,13,20,.66)';
+    ctx.strokeStyle='rgba(130,150,200,.14)';ctx.lineWidth=1;
+    ctx.beginPath();
+    var rr=10;
+    ctx.moveTo(bx0+rr,by0);ctx.lineTo(bx0+bw-rr,by0);ctx.quadraticCurveTo(bx0+bw,by0,bx0+bw,by0+rr);
+    ctx.lineTo(bx0+bw,by0+bh-rr);ctx.quadraticCurveTo(bx0+bw,by0+bh,bx0+bw-rr,by0+bh);
+    ctx.lineTo(bx0+rr,by0+bh);ctx.quadraticCurveTo(bx0,by0+bh,bx0,by0+bh-rr);
+    ctx.lineTo(bx0,by0+rr);ctx.quadraticCurveTo(bx0,by0,bx0+rr,by0);
+    ctx.closePath();ctx.fill();ctx.stroke();
+
+    if(W>=620){
+      ctx.fillStyle='rgba(150,165,195,.55)';ctx.font='500 9.5px sans-serif';
+      ctx.fillText('力的三角形',bx0+11,by0+15);
+    }
+
+    var ox=bx0+(W<620?22:26), oy=by0+(W<620?84:94), u=(W<620?3.9:4.4);      // 原点（直角点）
+    var fx=ox+5*u, gy=oy-12*u;            // F=5, G=12
+    // G（竖直）
+    ctx.strokeStyle='#9b8cff';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,gy);ctx.stroke();
+    // F（水平）
+    ctx.strokeStyle='#5fd3e8';
+    ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(fx,oy);ctx.stroke();
+    // 合力（斜边）
+    ctx.strokeStyle='rgba(224,177,132,.9)';ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(fx,oy);ctx.lineTo(ox,gy);ctx.stroke();ctx.setLineDash([]);
+
+    ctx.font='600 9.5px sans-serif';
+    ctx.fillStyle='#9b8cff';ctx.fillText('G',ox-12,oy-24);
+    ctx.fillStyle='#5fd3e8';ctx.fillText('F',fx-8,oy+13);
+    ctx.fillStyle='rgba(224,177,132,.95)';ctx.fillText('合力',fx-16,gy-6);
+    ctx.fillStyle='rgba(150,165,195,.5)';ctx.font='500 9px sans-serif';
+    ctx.fillText('G : F : 合力 = 12 : 5 : 13',bx0+11,by0+bh-9);
+  }
+
+  function paint(){
+    document.getElementById('oa').textContent=a1.toFixed(1)+'°';
+    document.getElementById('ob').textContent=a2.toFixed(1)+'°';
+    document.getElementById('om').textContent=((a1+a2)/2).toFixed(1)+'°';
+    document.getElementById('ot').textContent=T.toFixed(3)+' G';
+
+    // 真检查：用求解出的位置和 T，直接合成三力，看残差
+    var h1=1.05+dh/2, h2=1.05-dh/2, hw=Dd/2;
+    var l1=Math.hypot(-hw-P.x,h1-P.y), l2=Math.hypot(hw-P.x,h2-P.y);
+    var ux=T*(-hw-P.x)/l1 + T*(hw-P.x)/l2 + k;      // x 方向
+    var uy=T*(h1-P.y)/l1  + T*(h2-P.y)/l2  - 1;      // y 方向
+    var resi=Math.hypot(ux,uy);
+    document.getElementById('chk').innerHTML=
+      '三力合成自检：T·u₁ + T·u₂ + F + G 的残差 = <b>'+resi.toExponential(1)+' G</b>'+
+      '（≈0 才算平衡）　｜　T = √(1+k²)/(2cos((α+β)/2)) = '+
+      (Math.sqrt(1+k*k)/(2*Math.cos((a1+a2)/2*Math.PI/180))).toFixed(3)+' G';
+  }
+
+  function update(){
+    var dmin=Math.hypot(Dd,dh)+0.02;
+    if(L<dmin){ L=dmin; var el=document.getElementById('rl'); el.value=L.toFixed(2);
+      document.getElementById('vl').textContent=L.toFixed(2)+' m'; }
+    solve(); draw(); paint();
+  }
+
+  function bind(id,setter,labelId,fmt){
+    var el=document.getElementById(id);
+    el.addEventListener('input',function(){
+      setter(parseFloat(this.value));
+      document.getElementById(labelId).textContent=fmt();
+      update();
+    });
+  }
+  bind('rk',function(v){k=v},'vk',function(){return k.toFixed(3)});
+  bind('rd',function(v){Dd=v},'vd',function(){return Dd.toFixed(2)+' m'});
+  bind('rh',function(v){dh=v},'vh',function(){return dh.toFixed(2)+' m'});
+  bind('rl',function(v){L=v},'vl',function(){return L.toFixed(2)+' m'});
+
+  document.getElementById('vFront').addEventListener('click',function(){
+    flat=false;axr=-0.16;ayr=0.62;
+    this.classList.add('on');document.getElementById('vSide').classList.remove('on');
+    fit();update();
+  });
+  document.getElementById('vSide').addEventListener('click',function(){
+    flat=true;axr=0;ayr=0;
+    this.classList.add('on');document.getElementById('vFront').classList.remove('on');
+    fit();update();
+  });
+
+  var dragging=false,lx=0,ly=0;
+  stage.addEventListener('pointerdown',function(e){
+    if(flat)return;
+    dragging=true;lx=e.clientX;ly=e.clientY;stage.classList.add('drag');
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!dragging)return;
+    ayr+=(e.clientX-lx)*0.006;
+    axr=Math.max(-1.1,Math.min(0.85,axr+(e.clientY-ly)*0.004));
+    lx=e.clientX;ly=e.clientY;draw();
+  });
+  window.addEventListener('pointerup',function(){dragging=false;stage.classList.remove('drag')});
+  stage.addEventListener('wheel',function(e){
+    e.preventDefault();zoom=Math.max(0.65,Math.min(1.9,zoom*(e.deltaY>0?0.94:1.06)));
+    fit();draw();
+  },{passive:false});
+
+  window.addEventListener('resize',function(){fit();update()});
+  fit();update();
+})();
+</script>
+</body>
+</html>
