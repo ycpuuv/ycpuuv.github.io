@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交变电场 · 纵向加速与横向偏转（含粒子群）</title>
+<style>
+:root{
+  --bg:#070a10;--pane:#0c0f18;--line:rgba(130,150,200,.14);
+  --fg:#dfe3ef;--mu:#7d8499;--gold:#e0b184;--gold2:#f4d2ab;
+  --cyan:#5fd3e8;--violet:#9b8cff;--red:#e8695c;--green:#6fd39a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);
+  font-family:'Inter','Noto Serif SC','PingFang SC','Microsoft YaHei',sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:radial-gradient(1000px 460px at 50% -8%,rgba(224,177,132,.06),transparent 62%);background-attachment:fixed}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 46px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.back{font-size:12px;color:#a2917c;border:1px solid rgba(224,177,132,.25);border-radius:99px;
+  padding:5px 13px;text-decoration:none;transition:.22s}
+.back:hover{color:#1a1208;background:linear-gradient(120deg,#e0b184,#f4d2ab)}
+h1{font-size:clamp(18px,3vw,25px);letter-spacing:1.5px;font-weight:600;
+  background:linear-gradient(100deg,#c98f5f,#f4d2ab 46%,#e0b184);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub{margin:6px 0 14px;font-size:13px;color:#8b91a9;line-height:1.85}
+.sub b{color:#e6d3bb;font-weight:500}
+
+.orig{border-radius:14px;padding:14px 16px 12px;margin-bottom:14px;
+  border:1px solid rgba(243,198,90,.22);
+  background:linear-gradient(180deg,rgba(243,198,90,.055),rgba(243,198,90,.012))}
+.orig>b{display:block;font-size:11px;letter-spacing:1.8px;color:var(--gold);margin-bottom:8px}
+.orig p{font-size:13.2px;line-height:1.95;color:#daddeb}
+.orig em{font-style:normal;color:#f0cfa6}
+.opts{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}
+.opts div{font-size:12.6px;line-height:1.85;color:#c3c8da}
+.opts b{color:#9aa0b8;font-weight:500;margin-right:5px}
+.ansbtn{margin-top:9px;background:rgba(224,177,132,.1);border:1px solid rgba(224,177,132,.3);
+  color:#e6c8a3;border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.ans{display:none;margin-top:8px;font-size:12.6px;line-height:1.9;color:#a7adc3}
+.ans.on{display:block}
+.ans b{color:#8fe0b0}
+
+h2{margin:26px 0 10px;font-size:15px;letter-spacing:2px;color:#efdfcc;font-weight:600;display:flex;align-items:center;gap:9px}
+h2 span.n{font-size:11px;color:#a0703a;border:1px solid rgba(224,177,132,.3);border-radius:5px;padding:1px 6px;letter-spacing:1px}
+h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(224,177,132,.22),transparent)}
+.stage{position:relative;border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg,#0b1220,#070a11)}
+canvas{display:block;width:100%}
+.ctrl{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.lbl{display:flex;align-items:center;gap:10px;font-size:12px;color:#8b91a9;margin-bottom:8px}
+.lbl span:first-child{width:104px;flex-shrink:0}
+.lbl input[type=range]{flex:1;accent-color:#e0b184;height:20px}
+.lbl .v{width:66px;text-align:right;color:var(--gold);font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px}
+.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.btns button{background:#111726;border:1px solid #1d2739;color:#a8b0c6;border-radius:8px;
+  padding:6px 11px;font-size:11.5px;cursor:pointer;font-family:inherit;transition:.18s}
+.btns button:hover{border-color:rgba(224,177,132,.45);color:#e6d3bb}
+.btns button.on{background:rgba(224,177,132,.13);border-color:rgba(224,177,132,.5);color:#f0d3ad}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.cell{background:#0a0e17;border:1px solid #17202e;border-radius:9px;padding:7px 9px}
+.cell b{display:block;font-size:10px;color:#6a7186;font-weight:400;margin-bottom:2px}
+.cell span{font-size:14px;color:#e8eaf4;font-variant-numeric:tabular-nums;font-weight:600}
+.note{margin-top:8px;padding:8px 11px;border-radius:8px;font-size:11.8px;line-height:1.8;
+  background:rgba(95,211,232,.05);border:1px solid rgba(95,211,232,.18);color:#9fd0dd}
+.card{background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin-bottom:9px}
+.card p{font-size:12.8px;line-height:1.92;color:#b3b9cd}
+.card p+p{margin-top:7px}
+.card b{color:#e6d3bb;font-weight:500}
+.eq{display:block;margin:9px 0;padding:9px 12px;border-radius:8px;background:rgba(224,177,132,.06);
+  border-left:2px solid rgba(224,177,132,.42);font-family:'Courier New',monospace;font-size:12.8px;color:#f0d3ad;line-height:1.9}
+details{background:var(--pane);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-bottom:8px}
+details summary{font-size:12.7px;color:#cfd4e6;cursor:pointer;line-height:1.8;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'▸ ';color:var(--gold)}
+details[open] summary::before{content:'▾ '}
+details p{margin-top:7px;font-size:12.6px;line-height:1.9;color:#a7adc3}
+details p b{color:#e6d3bb;font-weight:500}
+
+.soc{background:var(--pane);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
+.soc .prog{font-size:11px;color:#7d8499;letter-spacing:1px;margin-bottom:8px}
+.soc .q{font-size:15.5px;line-height:1.8;color:#f0e6d8;font-weight:600;margin-bottom:12px}
+.soc .opts2{display:flex;flex-direction:column;gap:8px}
+.soc .opts2 button{text-align:left;background:#111726;border:1px solid #1d2739;color:#c8cee0;
+  border-radius:10px;padding:11px 14px;font-size:13.2px;line-height:1.6;cursor:pointer;font-family:inherit;transition:.18s}
+.soc .opts2 button:hover{border-color:rgba(224,177,132,.45);color:#f0e6d8}
+.soc .opts2 button.ok{background:rgba(111,211,154,.1);border-color:rgba(111,211,154,.45);color:#a9e8c2}
+.soc .opts2 button.no{background:rgba(232,105,92,.07);border-color:rgba(232,105,92,.3);color:#e8a49b}
+.soc .fb{display:none;margin-top:12px;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.85;
+  background:rgba(95,211,232,.06);border:1px solid rgba(95,211,232,.22);color:#a9d6e2}
+.soc .fb.on{display:block}
+.soc .fb b{color:#e6d3bb}
+.soc .next{display:none;margin-top:10px;background:rgba(224,177,132,.14);border:1px solid rgba(224,177,132,.45);
+  color:#f0d3ad;border-radius:9px;padding:8px 16px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.soc .next.on{display:inline-block}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid rgba(130,150,200,.1);text-align:center;
+  font-size:11px;color:#4b5168}
+@media(max-width:760px){
+  .opts{grid-template-columns:1fr}.cells{grid-template-columns:repeat(2,1fr)}
+  .lbl span:first-child{width:84px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="sec-kejian.html">← 物理课件</a><h1>交变电场 · 加速与偏转</h1></div>
+  <p class="sub">同一个方波电压，喂给纵向静止的电子，是来回走还是往前走；喂给横向射入的粒子，是散开还是一条线。<b>关键只有一个：粒子在板间待了多久。</b></p>
+
+  <div class="orig">
+    <b>原 题 · 交变电场中的电子</b>
+    <p>两平行金属板竖直放置，左板接地，中间有小孔。右板电势随时间变化的规律如图乙所示。电子原来静止在左板小孔处，不计重力。下列说法正确的是（　　）</p>
+    <div class="opts">
+      <div><b>A</b>t=0 时刻释放，电子可能在两板间振动</div>
+      <div class="ok"><b>B</b>t=0 时刻释放，电子将始终向右运动，直到打到右极板上</div>
+      <div class="ok"><b>C</b>t=T/4 时刻释放，电子可能往复运动，也可能打到右极板上</div>
+      <div><b>D</b>t=3T/8 时刻释放，电子必将打到右极板上</div>
+    </div>
+    <button class="ansbtn" id="ansBtn">显示答案与判断</button>
+    <div class="ans" id="ansBox">
+      <b>答案 B、C。</b>A 错：t=0 释放时每半个周期方向反过来，但位置一直在往右挪，不是来回振动。D 错：3T/8 释放，往右只走了一小段就被推回来，最后从进来的小孔退出去，根本到不了右板。<br>
+      为什么？看下面第一张 v–t 图：<b>曲线和横轴围的面积就是位移</b>，正面积减负面积，剩下的往哪边，粒子就往哪边走。
+    </div>
+  </div>
+
+  <h2><span class="n">01</span>纵向：一个电子怎么走</h2>
+  <div class="stage"><canvas id="cv1"></canvas></div>
+  <div class="ctrl">
+    <div class="lbl"><span>释放时刻 t₀</span><input id="r1" type="range" min="0" max="0.99" step="0.01" value="0"><span class="v" id="v1">0.00 T</span></div>
+    <div class="btns">
+      <button id="p1" class="on">▶ 播放</button>
+      <button data-t="0" class="pre">0</button>
+      <button data-t="0.25" class="pre">T/4</button>
+      <button data-t="0.375" class="pre">3T/8</button>
+      <button data-t="0.5" class="pre">T/2</button>
+    </div>
+    <div class="cells">
+      <div class="cell"><b>当前位置 x / aT²</b><span id="c1x">0.000</span></div>
+      <div class="cell"><b>速度 v / aT</b><span id="c1v">0.000</span></div>
+      <div class="cell"><b>本周期净进</b><span id="c1d">—</span></div>
+      <div class="cell"><b>运动性质</b><span id="c1s">—</span></div>
+    </div>
+    <div class="note" id="n1">t=0 释放：每个周期净往右挪 aT²/4，速度在 0 和 aT/2 之间来回，位置一路向右。</div>
+  </div>
+
+  <h2><span class="n">02</span>横向：一颗粒子穿过偏转板</h2>
+  <div class="stage"><canvas id="cv2"></canvas></div>
+  <div class="ctrl">
+    <div class="lbl"><span>进入时刻 t₀</span><input id="r2" type="range" min="0" max="0.99" step="0.01" value="0"><span class="v" id="v2">0.00 T</span></div>
+    <div class="lbl"><span>飞行时间 t/T</span><input id="r3" type="range" min="0.3" max="2" step="0.02" value="1"><span class="v" id="v3">1.00 T</span></div>
+    <div class="cells">
+      <div class="cell"><b>出射偏移 y / aT²</b><span id="c2y">—</span></div>
+      <div class="cell"><b>出射竖速 v_y / aT</b><span id="c2v">—</span></div>
+      <div class="cell"><b>出射偏角 θ</b><span id="c2a">—</span></div>
+      <div class="cell"><b>是否水平射出</b><span id="c2h">—</span></div>
+    </div>
+    <div class="note" id="n2">—</div>
+  </div>
+
+  <h2><span class="n">03</span>一群粒子：进入时刻不同，出来排成什么样</h2>
+  <div class="stage"><canvas id="cv3"></canvas></div>
+  <div class="ctrl">
+    <div class="lbl"><span>飞行时间 t/T</span><input id="r4" type="range" min="0.3" max="2" step="0.02" value="1"><span class="v" id="v4">1.00 T</span></div>
+    <div class="cells">
+      <div class="cell"><b>出射位置范围</b><span id="c3y">—</span></div>
+      <div class="cell"><b>最大出射偏角</b><span id="c3a">—</span></div>
+      <div class="cell"><b>出射速度一致吗</b><span id="c3v">—</span></div>
+      <div class="cell"><b>屏幕上是什么</b><span id="c3s">—</span></div>
+    </div>
+    <div class="note" id="n3">—</div>
+  </div>
+
+
+  <h2><span class="n">04</span>跟我走一遍：四个判断</h2>
+  <div class="soc">
+    <div class="prog" id="qProg">第 1 / 4 问</div>
+    <div class="q" id="qText">—</div>
+    <div class="opts2" id="qOpts"></div>
+    <div class="fb" id="qFb"></div>
+    <button class="next" id="qNext">下一个问题 →</button>
+  </div>
+
+  <h2><span class="n">05</span>三条结论，记住就够</h2>
+  <div class="card">
+    <p><b>一、飞行时间正好一个周期，出射速度全部沿轴线。</b>一个周期里，前半个周期给的正冲量，后半个周期正好抵消，所以出来时竖着的那一份速度一定是零。不管它是哪个时刻进去的。</p>
+    <span class="eq">v_y出 = a·(T/2) − a·(T/2) = 0　（只要 t飞 = T）</span>
+    <p><b>二、但出射位置不一样，按进入时刻排成一条余弦。</b>t₀=0 进去的落在 y=+aT²/4，t₀=T/4 进去的落在轴线上，t₀=T/2 进去的落在 −aT²/4。屏幕上是<b>一条竖线</b>，不是一团光斑。</p>
+    <span class="eq">y出 = (aT²/4)·cos(2π t₀/T)</span>
+    <p><b>三、飞行时间不是整周期，就会散。</b>t飞=0.5T 时最大出射速度 aT/2，t飞=1.5T 时出射速度和位置都乱，屏幕由一条线变成一片。所以“板长对周期”这句话，是这类装置的设计要点。</p>
+  </div>
+
+  <h2><span class="n">06</span>小训练 · 五道</h2>
+  <details><summary>1. t=0 释放的电子，一个周期里速度怎么变？位移多少？</summary>
+    <p>前 T/2 从 0 匀加到大 <b>aT/2</b>，后 T/2 匀减回 0，这个周期位移 = 两段梯形面积 = <b>aT²/4</b>。下一周期重复，位置一路向右。</p>
+    <p>验证：把 t₀ 拖到 0，看 v–t 图上那两块蓝的面积，再看“本周期净进”这一格。</p></details>
+  <details><summary>2. t=3T/8 释放，为什么到不了右板？</summary>
+    <p>先被推 T/8，接着反向推的时间更长，速度在 5T/8 前后掉到零，然后反向加速，<b>从原来的小孔退出去</b>。往右最远只到 aT²/128。</p>
+    <p>验证：t₀ 设 0.375，看 x–t 曲线先抬一点再一路往下穿零。</p></details>
+  <details><summary>3. 横向进入，飞行时间刚好 T，出射速度为什么一定水平？</summary>
+    <p>速度的增量是加速度对时间的积分。一个完整周期里，正半周和负半周时长相同、大小相同，积分正好为零。<b>与进入时刻无关。</b></p>
+    <p>验证：把 03 里的 t/T 调到 1.00，看两条曲线的下面那条——出射竖速是不是一条贴零的直线。</p></details>
+  <details><summary>4. 为什么出射位置是余弦，不是一条斜线？</summary>
+    <p>y出 是把加速度对时间积分两次。方波积分一次是三角波（速度），再积一次就成了抛物线段的拼接，整体形状正好是 cos。零点在 t₀=T/4 和 3T/4，极值在 0 和 T/2。</p>
+    <p>验证：把 t₀ 从 0 慢慢拖到 T，看出射点沿屏幕上下滑一遍，最高最低正好是 ±aT²/4。</p></details>
+  <details><summary>5. 如果飞行时间是 0.5T，出射会怎样？</summary>
+    <p>粒子只经历半个周期，速度来不及被抵消：t₀=0 进入的，出射竖速 <b>aT/2</b>，偏角最大；出射位置范围只有 aT²/8，屏幕上是<b>一条斜线</b>一样的光带，不是竖线。</p>
+    <p>验证：把 t/T 拖到 0.50，看出射偏角那一格和屏幕上光带的倾斜。</p></details>
+
+  <h2><span class="n">07</span>易错点</h2>
+  <div class="card">
+    <p><b>① 把“速度为零”当成“回到原点”。</b>t=0 释放的电子每隔 T/2 速度为零一次，但位置一直在往前挪。速度为零只说明这一瞬间不动，不代表退回去。</p>
+    <p><b>② 用“受力方向”判断“运动方向”。</b>力反过来，速度不会立刻反过来，要先减到零。3T/8 那个选项就是坑这一步。</p>
+    <p><b>③ 忘了“板间距足够大”。</b>题目里这句话不是废话——C 选项说“也可能打到右极板”，就是板距小于最大位移 aT²/16 的情形。</p>
+    <p><b>④ 横向偏转时误以为“出射速度都不同”。</b>飞行时间等于整周期时，出射速度大小方向全一样，不一样的只有位置。</p>
+  </div>
+
+  <footer>云室工作站 · 高中物理 · 交变电场专题</footer>
+</div>
+
+<script>
+(function(){
+  /* ============ 物理内核（归一化：T=1，a=1，长度单位 aT²，速度单位 aT） ============ */
+  var T = 1.0;
+  function sgn(u){ var f = u - Math.floor(u); return f < 0.5 ? 1 : -1; }
+  function acc(t, a){ return a * sgn(t); }
+
+  // 通用积分：从 t0 开始，积分到 t0+span，返回采样
+  function integrate(t0, span, a, N){
+    N = N || 1200;
+    var dt = span / N, t = [], y = [], v = [], x = [];
+    var yy = 0, vv = 0;
+    for (var i = 0; i <= N; i++){
+      var tt = t0 + i*dt;
+      t.push(tt); y.push(yy); v.push(vv); x.push(i/N);
+      var a1 = acc(tt, a), a2 = acc(tt + dt, a);
+      vv += (a1 + a2) * 0.5 * dt;
+      yy += vv * dt;
+    }
+    return {t:t, y:y, v:v, x:x, dt:dt};
+  }
+
+  /* ============ 画布工具 ============ */
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  function setup(cv, ratio){
+    var w = cv.clientWidth || 600;
+    var h = Math.round(w * ratio);
+    cv.width = Math.round(w*DPR); cv.height = Math.round(h*DPR);
+    cv.style.height = h + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    return {w:w, h:h, ctx:ctx};
+  }
+  function clr(g){ g.ctx.clearRect(0,0,g.w,g.h); }
+  function line(g,x1,y1,x2,y2,color,w,dash){
+    var c=g.ctx; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2);
+    c.strokeStyle=color; c.lineWidth=w||1;
+    if(dash) c.setLineDash(dash); c.stroke(); c.setLineDash([]);
+  }
+  function txt(g,s,x,y,color,size,align,weight){
+    var c=g.ctx; c.fillStyle=color; c.font=(weight||'500')+' '+(size||11)+'px sans-serif';
+    c.textAlign=align||'left'; c.textBaseline='alphabetic'; c.fillText(s,x,y); c.textAlign='left';
+  }
+
+  /* ============ 01 纵向 ============ */
+  var cv1 = document.getElementById('cv1');
+  var sim1 = null, t1 = 0, playing1 = true, phi1 = 0, a0 = 1;
+
+  function buildSim1(){
+    sim1 = integrate(phi1, Math.max(0.5, 2.2), a0, 2400);
+    // 纵向用位移量 x = y 积分（这里同样是二次积分）
+  }
+  function draw1(){
+    var g = setup(cv1, 0.62), c = g.ctx, W = g.w, H = g.h;
+    clr(g);
+    // 区域划分：上 46% 极板，下 54% 图
+    var padX = 46, plateTop = 26, plateH = H*0.34;
+    var gap = W - padX*2;
+
+    // 极板
+    function plate(y, col){
+      c.beginPath(); c.roundRect ? c.roundRect(padX, y, gap, 5, 2) : c.rect(padX, y, gap, 5);
+      c.fillStyle = col; c.fill();
+    }
+    plate(plateTop, 'rgba(150,170,205,.55)');
+    plate(plateTop + plateH, 'rgba(150,170,205,.55)');
+    txt(g,'左板（接地，小孔）',padX, plateTop-8,'#7d8499',10.5);
+    txt(g,'右板 U(t)',W-padX, plateTop-8,'#e0b184',10.5,'right');
+
+    // 场强箭头（按当前时刻符号）
+    var ttNow = sim1.t[Math.min(sim1.t.length-1, Math.floor(t1/sim1.dt))];
+    var s = sgn(ttNow);
+    var dir = s > 0 ? 1 : -1;   // 右板为正时电子受力向右
+    for(var i=0;i<5;i++){
+      var px = padX + gap*(i+0.5)/5;
+      var yy = plateTop + plateH/2;
+      line(g, px-9*dir, yy, px+9*dir, yy, 'rgba(95,211,232,.55)', 1.2);
+      c.beginPath(); c.moveTo(px+9*dir, yy); c.lineTo(px+5*dir, yy-3); c.lineTo(px+5*dir, yy+3);
+      c.closePath(); c.fillStyle='rgba(95,211,232,.55)'; c.fill();
+    }
+
+    // 电子位置：x 归一化到板间，用 sim1.y（位移）折算
+    var idx = Math.min(sim1.y.length-1, Math.floor(t1/sim1.dt));
+    var disp = sim1.y[idx];          // 以 aT² 为单位（负值表示退出）
+    var xr = disp / 0.75;            // 0.75 aT² 视为板距
+    xr = Math.max(-0.15, Math.min(1.15, xr));
+    var ex = padX + gap*xr, ey = plateTop + plateH/2;
+    c.beginPath(); c.arc(ex,ey,5,0,7); c.fillStyle='#f4d2ab'; c.fill();
+    c.beginPath(); c.arc(ex,ey,10,0,7); c.strokeStyle='rgba(244,210,171,.25)'; c.lineWidth=1; c.stroke();
+
+    // v–t 图
+    var gy0 = plateTop + plateH + 34, gh = H - gy0 - 26;
+    var gx0 = padX, gw = gap;
+    var vmax = Math.max(0.55, Math.max.apply(null, sim1.v.map(Math.abs))*1.15);
+    var y0 = gy0 + gh/2;
+    // 轴
+    line(g,gx0,y0,gx0+gw,y0,'rgba(130,150,200,.28)',1);
+    line(g,gx0,gy0,gx0,gy0+gh,'rgba(130,150,200,.18)',1);
+    txt(g,'v',gx0-16,y0+4,'#7d8499',10.5,'right');
+    txt(g,'t',gx0+gw+6,y0+4,'#7d8499',10.5);
+    // 周期刻度
+    for(var k=0;k<=2;k++){
+      var tx = gx0 + gw*(k*T/2.2);
+      if(tx <= gx0+gw) line(g,tx,y0-4,tx,y0+4,'rgba(130,150,200,.3)',1);
+    }
+
+    // 面积着色 + 曲线（只画到当前时刻）
+    var tEnd = Math.min(sim1.t.length-1, Math.floor(t1/sim1.dt));
+    var px0 = null, py0 = null;
+    for(var i=0;i<=tEnd;i++){
+      var tx2 = gx0 + gw*(sim1.t[i]/2.2);
+      var vy = y0 - sim1.v[i]/vmax*(gh/2-6);
+      if(px0!==null){
+        // 面积
+        var col = sim1.v[i] >= 0 ? 'rgba(95,211,232,.16)' : 'rgba(232,105,92,.16)';
+        c.beginPath(); c.moveTo(px0, y0); c.lineTo(px0, py0); c.lineTo(tx2, vy); c.lineTo(tx2, y0);
+        c.closePath(); c.fillStyle=col; c.fill();
+        line(g,px0,py0,tx2,vy,'#f4d2ab',1.8);
+      }
+      px0=tx2; py0=vy;
+    }
+    txt(g,'v–t 图：面积 = 位移', gx0, gy0-4, '#7d8499', 10.5);
+    txt(g,'正面积',gx0+8,y0+16,'rgba(95,211,232,.75)',10);
+    txt(g,'负面积',gx0+62,y0+16,'rgba(232,105,92,.75)',10);
+    g.g = g;
+    return g;
+  }
+
+  function paint1(){
+    var idx = Math.min(sim1.y.length-1, Math.floor(t1/sim1.dt));
+    var disp = sim1.y[idx], v = sim1.v[idx];
+    document.getElementById('c1x').textContent = disp.toFixed(3);
+    document.getElementById('c1v').textContent = v.toFixed(3);
+    document.getElementById('c1d').textContent = (a0*T*T/4).toFixed(3);
+    var st, note;
+    if(Math.abs(phi1) < 0.02){ st='一路向右'; note='t=0 释放：每周期净进 aT²/4，速度在 0 与 aT/2 之间变，位置只增不减。'; }
+    else if(Math.abs(phi1-0.25) < 0.02){ st='原地往复'; note='t=T/4 释放：一个周期内正负面积相等，净位移为零。最远到 aT²/16，板距小于它就会撞右板。'; }
+    else if(Math.abs(phi1-0.375) < 0.02){ st='从孔退出'; note='t=3T/8 释放：往右只走了 aT²/128，被反向推回来的时间更长，最后从左孔退出去。'; }
+    else if(Math.abs(phi1-0.5) < 0.02){ st='一路向左'; note='t=T/2 释放：跟 t=0 正好相反，一路向左，立即离开电场。'; }
+    else { st='看面积'; note='看 v–t 图：一个周期里正面积减负面积，剩下来的就是它往哪边走。'; }
+    document.getElementById('c1s').textContent = st;
+    document.getElementById('n1').textContent = note;
+  }
+
+  /* ============ 02 横向单粒子 ============ */
+  var cv2 = document.getElementById('cv2');
+  var phi2 = 0, Tf2 = 1, sim2 = null, t2 = 0.72, playing2 = true;
+
+  function buildSim2(){ sim2 = integrate(phi2, Tf2, a0, 900); }
+
+  function draw2(){
+    var g = setup(cv2, 0.40), c = g.ctx, W = g.w, H = g.h;
+    clr(g);
+    var padX = 54, midY = H*0.48, plateGap = H*0.58;
+    var x0 = padX, x1 = W - 74;
+    var yTop = midY - plateGap/2, yBot = midY + plateGap/2;
+
+    // 极板
+    c.fillStyle='rgba(150,170,205,.45)';
+    c.fillRect(x0, yTop-5, x1-x0, 5);
+    c.fillRect(x0, yBot, x1-x0, 5);
+    txt(g,'上板',x0, yTop-10,'#7d8499',10.5);
+    txt(g,'下板',x0, yBot+16,'#7d8499',10.5);
+    txt(g,'U(t) 方波', x1, yTop-10,'#e0b184',10.5,'right');
+
+    // 轴线
+    line(g,x0-16,midY,x1+16,midY,'rgba(130,150,200,.16)',1,[4,4]);
+
+    // 场线（按当前 phase）
+    var tAbs = phi2 + t2;
+    var s = sgn(tAbs), dir = s>0 ? 1 : -1;   // 正半周：受力向上（这里约定 +y 向上）
+    for(var i=0;i<7;i++){
+      var px = x0 + (x1-x0)*(i+0.5)/7;
+      line(g, px, midY - 12*dir, px, midY + 12*dir, 'rgba(95,211,232,.4)', 1);
+    }
+
+    // 轨迹
+    var yScale = plateGap*0.86;   // y=0.25 时占 86% 的半板距
+    var idxEnd = Math.min(sim2.y.length-1, Math.floor(t2/sim2.dt));
+    c.beginPath();
+    for(var i=0;i<=idxEnd;i++){
+      var px2 = x0 + (x1-x0)*sim2.x[i];
+      var py2 = midY - sim2.y[i]*yScale*2;
+      if(i===0) c.moveTo(px2,py2); else c.lineTo(px2,py2);
+    }
+    c.strokeStyle='#f4d2ab'; c.lineWidth=2; c.stroke();
+
+    // 粒子
+    var px3 = x0 + (x1-x0)*sim2.x[idxEnd];
+    var py3 = midY - sim2.y[idxEnd]*yScale*2;
+    c.beginPath(); c.arc(px3,py3,4.5,0,7); c.fillStyle='#f4d2ab'; c.fill();
+
+    // 出射屏
+    line(g, x1+18, yTop-14, x1+18, yBot+14, 'rgba(150,170,205,.3)', 2);
+    var yExit = sim2.y[sim2.y.length-1];
+    var sy = midY - yExit*yScale*2;
+    c.beginPath(); c.arc(x1+18, sy, 4,0,7); c.fillStyle='#8fe0b0'; c.fill();
+    txt(g,'屏', x1+18, yBot+28, '#7d8499',10,'center');
+
+    // 标注 y
+    line(g, x1+22, midY, x1+22, sy, 'rgba(143,224,176,.5)',1,[3,3]);
+    txt(g, (yExit>=0?'+':'')+yExit.toFixed(3)+' aT²', x1+26, (sy+midY)/2, 'rgba(143,224,176,.9)',10);
+
+    return g;
+  }
+
+  function paint2(){
+    var yE = sim2.y[sim2.y.length-1], vE = sim2.v[sim2.v.length-1];
+    var theta = Math.atan2(Math.abs(vE), 1/Tf2) * 180/Math.PI;
+    document.getElementById('c2y').textContent = (yE>=0?'+':'') + yE.toFixed(3);
+    document.getElementById('c2v').textContent = (vE>=0?'+':'') + vE.toFixed(3);
+    document.getElementById('c2a').textContent = theta.toFixed(1) + '°';
+    var flat = Math.abs(vE) < 0.01;
+    document.getElementById('c2h').textContent = flat ? '是（v_y=0）' : '否';
+    var n;
+    if(Math.abs(Tf2-1) < 0.02){
+      n = '飞行时间正好一个周期：出射速度竖着的那份被抵消干净，粒子水平射出。但出射位置随进入时刻变，t₀=0 时最大 +aT²/4。';
+    } else if(Tf2 < 1){
+      n = '飞行时间不到一个周期（' + Tf2.toFixed(2) + 'T）：抵消不完整，出射还带着竖速，会斜着飞出去。';
+    } else {
+      n = '飞行时间超过一个周期（' + Tf2.toFixed(2) + 'T）：多出来的那半截又加了一层偏转，出射位置和速度都不再规整。';
+    }
+    document.getElementById('n2').textContent = n;
+  }
+
+  /* ============ 03 粒子群 ============ */
+  var cv3 = document.getElementById('cv3');
+  var Tf3 = 1, bundle = [];
+
+  function buildBundle(){
+    bundle = [];
+    var N = 24;
+    for(var i=0;i<N;i++){
+      var ph = i/N;
+      var r = integrate(ph, Tf3, a0, 260);
+      bundle.push({phi:ph, r:r, y:(r.y[r.y.length-1]), v:(r.v[r.v.length-1])});
+    }
+  }
+
+  function draw3(){
+    var g = setup(cv3, 0.60), c = g.ctx, W = g.w, H = g.h;
+    clr(g);
+    var padX = 40, x0 = padX, x1 = W - 118;
+    var topH = H*0.55;
+    var midY = 22 + topH/2, halfPad = topH/2 - 14;
+
+    // 板
+    c.fillStyle='rgba(150,170,205,.4)';
+    c.fillRect(x0, midY-halfPad, x1-x0, 4);
+    c.fillRect(x0, midY+halfPad, x1-x0, 4);
+    line(g,x0-14,midY,x1+8,midY,'rgba(130,150,200,.14)',1,[4,4]);
+
+    // 轨迹
+    var yScale = halfPad*0.9;
+    for(var b=0;b<bundle.length;b++){
+      var r = bundle[b].r;
+      c.beginPath();
+      for(var i=0;i<r.y.length;i++){
+        var px = x0 + (x1-x0)*r.x[i];
+        var py = midY - r.y[i]*yScale*4;
+        if(i===0) c.moveTo(px,py); else c.lineTo(px,py);
+      }
+      var hue = 190 + 90*(b/bundle.length);   // 青 → 紫
+      c.strokeStyle = 'hsla(' + hue + ',70%,65%,.55)';
+      c.lineWidth = 1.3; c.stroke();
+    }
+
+    // 出射屏 + 落点
+    line(g, x1+14, midY-halfPad-6, x1+14, midY+halfPad+6, 'rgba(150,170,205,.35)', 2);
+    txt(g,'屏', x1+30, midY-halfPad-10, '#7d8499', 10,'center');
+    for(var b2=0;b2<bundle.length;b2++){
+      var sy = midY - bundle[b2].y*yScale*4;
+      var h2 = 190 + 90*(b2/bundle.length);
+      c.beginPath(); c.arc(x1+14, sy, 2.6, 0, 7);
+      c.fillStyle='hsla('+h2+',75%,68%,.95)'; c.fill();
+    }
+
+    // 下方两张小图：y出–φ 与 vy出–φ
+    var chartY = 22 + topH + 16, chartH = H - chartY - 18;
+    var cgx = x0 + 10, cgw = x1 - cgx - 20;
+    var rowH = chartH/2 - 6;
+
+    function smallChart(top, vals, label, color, range){
+      var y0c = top + rowH/2;
+      line(g,cgx,y0c,cgx+cgw,y0c,'rgba(130,150,200,.18)',1);
+      line(g,cgx,top+2,cgx,top+rowH-2,'rgba(130,150,200,.14)',1);
+      txt(g,label,cgx-6,top+10,'#7d8499',9.5,'right');
+      c.beginPath();
+      for(var i=0;i<vals.length;i++){
+        var px = cgx + cgw*(i/(vals.length-1));
+        var py = y0c - vals[i]/range*(rowH/2-4);
+        if(i===0) c.moveTo(px,py); else c.lineTo(px,py);
+      }
+      c.strokeStyle=color; c.lineWidth=1.8; c.stroke();
+    }
+    var ys = bundle.map(function(b){return b.y;});
+    var vs = bundle.map(function(b){return b.v;});
+    smallChart(chartY, ys, 'y出', '#8fe0b0', 0.30);
+    smallChart(chartY+rowH+8, vs, 'v_y出', '#95c6ff', 0.55);
+    txt(g,'进入时刻 φ（0 → T）', cgw+cgx-90, H-4, '#5c6478', 9.5);
+
+    return g;
+  }
+
+  function paint3(){
+    var ys = bundle.map(function(b){return b.y;});
+    var vs = bundle.map(function(b){return b.v;});
+    var ymax = Math.max.apply(null, ys.map(Math.abs));
+    var vmax = Math.max.apply(null, vs.map(Math.abs));
+    document.getElementById('c3y').textContent = '±' + ymax.toFixed(3);
+    document.getElementById('c3a').textContent = (Math.atan2(vmax, 1/Tf3)*180/Math.PI).toFixed(1) + '°';
+    var same = vmax < 0.01;
+    document.getElementById('c3v').textContent = same ? '一模一样' : '不一样';
+    document.getElementById('c3s').textContent = same ? '一条竖线' : '一片斜光带';
+    var n;
+    if(Math.abs(Tf3-1) < 0.02){
+      n = 't飞 = T：所有粒子出射速度完全相同（都沿轴线），差别只在出射高度，屏幕上排成一条竖线，亮度按余弦分布。';
+    } else {
+      n = 't飞 = ' + Tf3.toFixed(2) + 'T：整周期条件被破坏，出射速度各不相同，屏幕由一条线散成一片。';
+    }
+    document.getElementById('n3').textContent = n;
+  }
+
+
+  /* ============ 07 苏格拉底四问 ============ */
+  var QS = [
+    { q: "t = 0 时刻释放电子。它会在两板之间来回振荡吗？",
+      opts: [
+        { t: "会。半个周期后电场反向，它就被推回来了。", ok:false,
+          fb: "先别看力，看速度。第一张 v–t 图里，速度曲线有没有掉到横轴下面？",
+          run: function(){ setPhi1(0); } },
+        { t: "不会。它一直往右走。", ok:true,
+          fb: "速度每隔半个周期减到零，但从来没变成负的，所以位置只增不减。",
+          run: function(){ setPhi1(0); } }
+      ]},
+    { q: "那 t = 3T/8 释放呢？它最后会到哪里去？",
+      opts: [
+        { t: "打到右边极板上。", ok:false,
+          fb: "看 x–t：它往右最远只到哪儿？再往后曲线是往上还是往下走？",
+          run: function(){ setPhi1(0.375); } },
+        { t: "从原来的小孔退出去。", ok:true,
+          fb: "往右只走了 aT²/128，接着被推回来的时间更长，穿过小孔离开了电场。",
+          run: function(){ setPhi1(0.375); } },
+        { t: "停在两板中间不动了。", ok:false,
+          fb: "速度为零的时候，力还在不在？看 E–t 图，那个时刻电场是否为零。",
+          run: function(){ setPhi1(0.375); } }
+      ]},
+    { q: "横向进入，飞行时间刚好一个周期 T。出射时竖直方向的速度是多少？",
+      opts: [
+        { t: "看进入时刻，有的向上、有的向下。", ok:false,
+          fb: "到 03 段把 t/T 调到 1.00，看下面那条 v_y 曲线——它是不是贴着零？",
+          run: function(){ setTf2(1); } },
+        { t: "都是零。", ok:true,
+          fb: "一个整周期里，正半周给的正冲量，正好被负半周抵消干净。",
+          run: function(){ setTf2(1); } }
+      ]},
+    { q: "既然如此，屏幕上留下的光点排成什么样子？",
+      opts: [
+        { t: "一大片光斑。", ok:false,
+          fb: "看 03 段右边那块屏：点是一个个排在一列上，还是散成一片？",
+          run: function(){ setTf2(1); } },
+        { t: "一条竖线，高低按余弦分布。", ok:true,
+          fb: "位置各不相同，速度完全一样——这就是这类装置的设计要点：让板长对上周期。",
+          run: function(){ setTf2(1); } }
+      ]}
+  ];
+  var qi = 0, locked = false;
+
+  function setPhi1(v){
+    phi1 = v; t1 = 0;
+    document.getElementById('r1').value = v;
+    document.getElementById('v1').textContent = v.toFixed(2)+' T';
+    buildSim1(); draw1(); paint1();
+  }
+  function setTf2(v){
+    Tf2 = v; t2 = 0;
+    document.getElementById('r3').value = v;
+    document.getElementById('v3').textContent = v.toFixed(2)+' T';
+    buildSim2(); draw2(); paint2();
+  }
+
+  function renderQ(){
+    var q = QS[qi];
+    document.getElementById('qProg').textContent = '第 ' + (qi+1) + ' / ' + QS.length + ' 问';
+    document.getElementById('qText').textContent = q.q;
+    var box = document.getElementById('qOpts'); box.innerHTML = '';
+    var fb = document.getElementById('qFb'); fb.className = 'fb'; fb.innerHTML = '';
+    document.getElementById('qNext').className = 'next';
+    locked = false;
+    q.opts.forEach(function(o, i){
+      var b = document.createElement('button');
+      b.textContent = o.t;
+      b.onclick = function(){
+        if(locked) return;
+        if(o.run) o.run();
+        if(o.ok){
+          locked = true;
+          b.classList.add('ok');
+          fb.innerHTML = '<b>你答对了。</b>' + o.fb;
+          fb.className = 'fb on';
+          var nx = document.getElementById('qNext');
+          if(qi < QS.length-1){ nx.textContent = '下一个问题 →'; nx.className = 'next on'; }
+          else { nx.textContent = '看结论 ↓'; nx.className = 'next on'; }
+        } else {
+          b.classList.add('no');
+          fb.innerHTML = '<b>先别急着改答案。</b>' + o.fb;
+          fb.className = 'fb on';
+        }
+      };
+      box.appendChild(b);
+    });
+  }
+  document.getElementById('qNext').onclick = function(){
+    if(qi < QS.length-1){ qi++; renderQ(); }
+    else {
+      this.className='next';
+      document.getElementById('qText').textContent = '你刚才自己走过一遍了：力变向不等于速度变向；v–t 的面积就是位移；飞行时间凑满一个周期，冲量自己抵消。';
+      document.getElementById('qOpts').innerHTML='';
+      var fb=document.getElementById('qFb');
+      fb.innerHTML='下面三条结论，就是刚才四问的书面说法，对照着看一遍。';
+      fb.className='fb on';
+    }
+  };
+  renderQ();
+
+  /* ============ 动画主循环 ============ */
+  var last = 0, acc2 = 0, speed = 1;
+  function loop(ts){
+    if(!last) last = ts;
+    var dt = Math.min(0.05, (ts-last)/1000); last = ts;
+    acc2 += dt*speed;
+
+    if(playing1){
+      t1 += dt*0.6;                       // 0.6 秒一个周期，慢一点
+      if(t1 > 2.2) { t1 = 0; }
+      draw1(); paint1();
+    }
+    if(playing2){
+      t2 += dt*0.6;
+      if(t2 > Tf2){ t2 = 0; }
+      draw2(); paint2();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ============ 交互 ============ */
+  function bindRange(id, outId, cb, fmt){
+    var el = document.getElementById(id);
+    el.addEventListener('input', function(){
+      document.getElementById(outId).textContent = fmt(parseFloat(this.value));
+      cb(parseFloat(this.value));
+    });
+  }
+  bindRange('r1','v1', function(v){ phi1 = v; t1 = 0; buildSim1(); draw1(); paint1(); },
+            function(v){ return v.toFixed(2)+' T'; });
+  bindRange('r2','v2', function(v){ phi2 = v; t2 = 0; buildSim2(); draw2(); paint2(); },
+            function(v){ return v.toFixed(2)+' T'; });
+  bindRange('r3','v3', function(v){ Tf2 = v; t2 = 0; buildSim2(); draw2(); paint2(); },
+            function(v){ return v.toFixed(2)+' T'; });
+  bindRange('r4','v4', function(v){ Tf3 = v; buildBundle(); draw3(); paint3(); },
+            function(v){ return v.toFixed(2)+' T'; });
+
+  document.getElementById('p1').addEventListener('click', function(){
+    playing1 = !playing1;
+    this.classList.toggle('on', playing1);
+    this.textContent = playing1 ? '▶ 播放' : '❚❚ 暂停';
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.pre'), function(btn){
+    btn.addEventListener('click', function(){
+      var v = parseFloat(this.dataset.t);
+      document.getElementById('r1').value = v;
+      document.getElementById('v1').textContent = v.toFixed(2)+' T';
+      phi1 = v; t1 = 0; buildSim1(); draw1(); paint1();
+      Array.prototype.forEach.call(document.querySelectorAll('.pre'), function(b){ b.classList.remove('on'); });
+      this.classList.add('on');
+    });
+  });
+  document.getElementById('ansBtn').addEventListener('click', function(){
+    var box = document.getElementById('ansBox');
+    box.classList.toggle('on');
+    this.textContent = box.classList.contains('on') ? '收起' : '显示答案与判断';
+  });
+
+  window.addEventListener('resize', function(){
+    draw1(); paint1(); draw2(); paint2(); draw3(); paint3();
+  });
+
+  buildSim1(); buildSim2(); buildBundle();
+  draw1(); paint1(); draw2(); paint2(); draw3(); paint3();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
