@@ -3,217 +3,280 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>把专业扎根，把课上好 · 教研分享</title>
+<title>蓝方代表发言 · 吕建设</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#06060c;--fg:#efe9de;--mu:#8b8497;--gold:#e0b184;--gold2:#f6d9b3;--line:rgba(180,165,200,.16);--green:#6fd39a}
+:root{--bg:#05050b;--fg:#efe9de;--gold:#e0b184;--gold2:#f7dcb8;--line:rgba(180,165,200,.16);--green:#6fd39a}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);
  font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;
- background:radial-gradient(58% 48% at 14% 0%,rgba(224,177,132,.10),transparent 62%),
-            radial-gradient(46% 42% at 90% 100%,rgba(111,211,154,.06),transparent 60%)}
+
+.blob{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;will-change:transform}
+.b1{width:52vw;height:52vw;left:-12vw;top:-18vw;background:radial-gradient(circle,rgba(224,177,132,.30),transparent 62%);
+ animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:46vw;height:46vw;right:-14vw;bottom:-16vw;background:radial-gradient(circle,rgba(90,180,150,.20),transparent 62%);
+ animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(6vw,4vh,0) scale(1.12)}}
+@keyframes drift2{0%{transform:translate3d(0,0,0) scale(1.05)}100%{transform:translate3d(-5vw,-5vh,0) scale(.94)}}
+.grid{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
+ background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                  linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+ background-size:64px 64px;
+ -webkit-mask-image:radial-gradient(circle at 50% 45%,#000 20%,transparent 78%);
+         mask-image:radial-gradient(circle at 50% 45%,#000 20%,transparent 78%)}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:1;
+ background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
+
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
- padding:6.5vh 8vw;opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .4s ease;
- pointer-events:none;z-index:2}
+ padding:7vh 8vw 13vh;opacity:0;transform:scale(1.015);pointer-events:none;
+ transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1);z-index:3}
 .slide.on{opacity:1;transform:none;pointer-events:auto}
-.kicker{font-size:clamp(10px,1.05vw,14px);letter-spacing:.38em;color:var(--gold);margin-bottom:clamp(12px,1.9vh,22px)}
-.kicker i{font-style:normal;color:#6f687e;margin-left:14px;letter-spacing:.16em}
-h1{font-size:clamp(30px,5.6vw,82px);line-height:1.22;font-weight:800;color:#f7efe1}
-h1 .g{background:linear-gradient(100deg,#e0b184,#f6d9b3 55%,#c9a06f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-h2{font-size:clamp(22px,3.25vw,50px);line-height:1.4;font-weight:700;color:#f4ecdd;margin-bottom:clamp(14px,2.4vh,28px)}
-.rule{width:clamp(44px,5.5vw,84px);height:2px;background:linear-gradient(90deg,var(--gold),transparent);margin:clamp(14px,2.4vh,28px) 0}
-.sub{font-size:clamp(13px,1.6vw,24px);color:#a49b8a;line-height:1.9}
-.pts{display:grid;gap:clamp(10px,1.6vh,20px);margin-top:clamp(6px,1.2vh,12px)}
-.pt{display:flex;gap:clamp(12px,1.6vw,26px);align-items:flex-start;background:rgba(255,255,255,.028);
- border:1px solid var(--line);border-radius:12px;padding:clamp(12px,1.6vw,24px)}
-.pt .n{flex:none;width:clamp(30px,3.2vw,50px);height:clamp(30px,3.2vw,50px);border-radius:50%;
- background:rgba(224,177,132,.12);border:1px solid rgba(224,177,132,.4);color:var(--gold);
- display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(12px,1.25vw,18px)}
-.pt .b{flex:1}
-.pt h3{font-size:clamp(16px,2.05vw,32px);color:#f6eee0;margin-bottom:4px;font-weight:700}
-.pt p{font-size:clamp(13px,1.75vw,27px);color:#bdb5a6;line-height:1.7}
+
+.b{opacity:0;transform:translateY(22px);filter:blur(7px);
+ transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),filter .7s}
+.b.in{opacity:1;transform:none;filter:none}
+
+.kicker{font-size:clamp(10px,1.05vw,14px);letter-spacing:.42em;color:var(--gold);margin-bottom:clamp(12px,2vh,24px)}
+.kicker i{font-style:normal;color:#6f687e;letter-spacing:.16em;margin-left:14px}
+h1{font-size:clamp(32px,5.4vw,82px);line-height:1.22;font-weight:800;color:#f8f0e2}
+h1 .g{background:linear-gradient(100deg,#e0b184,#f7dcb8 55%,#c9a06f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2{font-size:clamp(22px,3.2vw,50px);line-height:1.4;font-weight:700;color:#f4ecdd}
+.rule{width:clamp(46px,6vw,92px);height:2px;margin:clamp(14px,2.4vh,28px) 0;
+ background:linear-gradient(90deg,var(--gold),transparent)}
+.sub{font-size:clamp(14px,1.7vw,26px);line-height:1.95;color:#b3ab9c}
+.sub em{font-style:normal;color:var(--gold2)}
+
+.big{font-size:clamp(28px,4.5vw,68px);line-height:1.45;font-weight:800;color:#f9f2e6}
+.big em{font-style:normal;background:linear-gradient(100deg,#e0b184,#f7dcb8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px);margin-top:clamp(10px,2vh,20px)}
+.fs{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:15px;
+ padding:clamp(16px,2vw,30px) clamp(10px,1.2vw,18px);text-align:center;
+ transition:transform .5s,box-shadow .5s,border-color .5s}
+.fs:hover{transform:translateY(-5px);border-color:rgba(224,177,132,.45);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.fs .n{font-size:clamp(9px,.95vw,13px);letter-spacing:.3em;color:var(--green)}
+.fs .t{font-size:clamp(28px,3.6vw,60px);font-weight:800;color:#f7efe1;margin:4px 0 6px}
+.fs .d{font-size:clamp(11px,1.3vw,19px);line-height:1.7;color:#a9a196}
+
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,38px)}
-.card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,28px)}
-.card h3{font-size:clamp(15px,2.0vw,31px);color:#cfc7b8;margin-bottom:10px;letter-spacing:.04em}
-.card.good{border-color:rgba(111,211,154,.3);background:rgba(111,211,154,.05)}
-.card.good h3{color:#8fe0b4}
-.card.bad{border-color:rgba(232,105,92,.26);background:rgba(232,105,92,.04)}
-.card.bad h3{color:#e8a49b}
+.card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,28px)}
+.card h3{font-size:clamp(14px,1.85vw,30px);color:#d3cbbb;margin-bottom:8px}
+.card p,.card li{font-size:clamp(12.5px,1.62vw,25px);line-height:1.85;color:#c6beaf}
 .card ul{list-style:none}
-.card li{font-size:clamp(13px,1.72vw,26px);color:#c6beaf;line-height:1.85;padding-left:16px;position:relative}
+.card li{padding-left:16px;position:relative}
 .card li::before{content:"·";position:absolute;left:2px;color:var(--gold)}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.2vw,16px);margin-top:clamp(10px,1.6vh,18px)}
-.fs{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,1.5vw,22px);text-align:center}
-.fs .n{font-size:clamp(9px,.95vw,13px);letter-spacing:.28em;color:var(--green)}
-.fs .t{font-size:clamp(15px,1.95vw,30px);color:#f3ebdd;font-weight:700;margin:6px 0 4px}
-.fs .d{font-size:clamp(11.5px,1.42vw,21px);color:#a49c90;line-height:1.65}
-.big{font-size:clamp(26px,4.4vw,66px);line-height:1.45;font-weight:800;color:#f8f1e5}
-.big em{font-style:normal;color:var(--gold2)}
-.quote{font-size:clamp(22px,3.4vw,54px);line-height:1.55;font-weight:700}
-.note{margin-top:clamp(12px,2vh,24px);font-size:clamp(12.5px,1.5vw,23px);color:#9d9686;border-left:2px solid rgba(224,177,132,.45);padding-left:clamp(10px,1.2vw,18px);line-height:1.8}
-.src{position:fixed;right:clamp(14px,2vw,32px);bottom:clamp(12px,2vh,24px);font-size:clamp(9px,.95vw,12px);color:#5f596e;letter-spacing:.16em;z-index:20}
-.bar{position:fixed;left:0;bottom:0;height:2px;background:linear-gradient(90deg,#c98f5f,#f6d9b3);width:0;transition:width .35s;z-index:20}
-.num{position:fixed;left:clamp(14px,2vw,32px);bottom:clamp(12px,2vh,24px);font-size:clamp(9px,.95vw,12px);color:#6f687e;letter-spacing:.2em;z-index:20}
-.hint{position:fixed;left:50%;bottom:clamp(14px,2.2vh,26px);transform:translateX(-50%);font-size:clamp(10px,.95vw,13px);
- color:#7a7387;letter-spacing:.14em;z-index:20;transition:opacity .6s}
+.card.good{border-color:rgba(111,211,154,.32);background:rgba(111,211,154,.055)}
+.card.good h3{color:#93e3b8}
+.card.bad{border-color:rgba(232,105,92,.28);background:rgba(232,105,92,.045)}
+.card.bad h3{color:#eaa79e}
+
+.quote{font-size:clamp(24px,3.9vw,60px);line-height:1.55;font-weight:800;color:#f9f2e6}
+.quote span{background:linear-gradient(100deg,#e0b184,#f7dcb8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+.pts{display:grid;gap:clamp(10px,1.6vh,18px);max-width:min(1080px,92vw)}
+.pt{display:flex;gap:clamp(12px,1.6vw,24px);align-items:flex-start;background:rgba(255,255,255,.028);
+ border:1px solid var(--line);border-radius:13px;padding:clamp(12px,1.6vw,24px)}
+.pt .n{flex:none;width:clamp(30px,3.2vw,50px);height:clamp(30px,3.2vw,50px);border-radius:50%;
+ background:rgba(224,177,132,.12);border:1px solid rgba(224,177,132,.42);color:var(--gold);
+ display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(12px,1.25vw,18px)}
+.pt .tx{flex:1}
+.pt h3{font-size:clamp(15px,1.95vw,31px);color:#f6eee0;margin-bottom:3px}
+.pt p{font-size:clamp(12px,1.5vw,23px);color:#b8b0a2;line-height:1.7}
+
+.bar{position:fixed;left:0;bottom:0;height:2px;background:linear-gradient(90deg,#c98f5f,#f8dcb8);width:0;transition:width .45s;z-index:40}
+.num{position:fixed;left:clamp(16px,2.2vw,34px);bottom:clamp(18px,2.6vh,30px);font-size:clamp(10px,1vw,13px);
+ letter-spacing:.24em;color:#7d7688;z-index:40}
+.play{position:fixed;right:clamp(18px,2.4vw,40px);bottom:clamp(16px,2.4vh,26px);z-index:50;
+ width:clamp(58px,5.6vw,80px);height:clamp(58px,5.6vw,80px);border-radius:50%;cursor:pointer;border:none;
+ background:linear-gradient(135deg,#f7dcb8,#d9a874);color:#1a1208;display:flex;align-items:center;justify-content:center;
+ box-shadow:0 12px 34px rgba(224,177,132,.36);transition:transform .2s;animation:pulse 2.8s ease-out infinite}
+.play:hover{transform:scale(1.07)}
+.play:active{transform:scale(.95)}
+.play svg{width:44%;height:44%;margin-left:8%}
+@keyframes pulse{0%{box-shadow:0 12px 34px rgba(224,177,132,.36),0 0 0 0 rgba(224,177,132,.45)}
+ 70%{box-shadow:0 12px 34px rgba(224,177,132,.36),0 0 0 20px rgba(224,177,132,0)}
+ 100%{box-shadow:0 12px 34px rgba(224,177,132,.36),0 0 0 0 rgba(224,177,132,0)}}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:clamp(20px,3vh,34px);
+ font-size:clamp(10px,1vw,13px);color:#7a7387;letter-spacing:.14em;z-index:40;transition:opacity .6s}
 .hint.off{opacity:0}
 @media(max-width:820px){
   .cols{grid-template-columns:1fr}
   .flow{grid-template-columns:1fr 1fr}
-  .slide{padding:8vh 7vw}
+  .slide{padding:8vh 7vw 15vh}
 }
 </style>
 </head>
 <body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="grid"></div><div class="vig"></div>
 
-<!-- 1 封面 -->
+<!-- 1 开场 -->
 <section class="slide">
-  <div class="kicker">青蓝工程 · 2026.12.05</div>
-  <h1>教学是<span class="g">技术</span>，<br>也是<span class="g">艺术</span></h1>
-  <div class="rule"></div>
-  <div class="sub">蓝方代表发言 · 吕建设 · 约四分钟<br><span style="color:#7d7688;font-size:.85em">技术教得了，艺术只能带</span></div>
+  <div class="kicker b">青蓝工程 · 2026.12.05<i>蓝方代表 吕建设</i></div>
+  <h1 class="b">各位领导、各位老师，<br>晚上好。</h1>
+  <div class="rule b"></div>
+  <p class="sub b">这个点把大家留下来，我尽量说短一点。</p>
+  <p class="sub b">我带过五届高三，这些年听过不少年轻老师的课。</p>
+  <p class="sub b">今天代表全体蓝方，我不说客气话，<em>就说看课看出来的东西。</em></p>
 </section>
 
-<!-- 2 开场 -->
+<!-- 2 命题 -->
 <section class="slide">
-  <div class="kicker">开场</div>
-  <h2>各位领导、各位老师，晚上好。</h2>
-  <div class="sub">这个点把大家留下来，我尽量说短一点。<br><br>
-  我带过五届高三，这些年听过不少年轻老师的课。<br>
-  今天代表全体蓝方，我不说客气话，就说看课看出来的东西。</div>
+  <div class="kicker b">先说一句总的</div>
+  <div class="big b">技术<span style="color:#8f8a9c">教得了</span>，</div>
+  <div class="big b" style="margin-top:.12em">艺术<em>只能带</em>。</div>
+  <div class="rule b"></div>
+  <p class="sub b">青蓝工程给得了前者。<br>后者，是徒弟站在你身后，看你怎么办事。</p>
 </section>
 
-<!-- 3 命题 -->
+<!-- 3 四步 -->
 <section class="slide">
-  <div class="kicker">命题</div>
-  <div class="big">技术<span style="color:#8f8a9c">教得了</span>，<br>艺术<em>只能带</em>。</div>
-  <div class="rule"></div>
-  <div class="sub">青蓝工程给得了前者；后者，是徒弟站在你身后，看你怎么办事。</div>
-</section>
-
-<!-- 4 闭环 -->
-<section class="slide">
-  <div class="kicker">技术 · 四步<i>一个闭环，不是流程表</i></div>
-  <h2>备、教、批、辅</h2>
+  <div class="kicker b">技术 · 先看这四步</div>
+  <h2 class="b">备、教、批、辅</h2>
   <div class="flow">
-    <div class="fs"><div class="n">01</div><div class="t">备</div><div class="d">基于学情与反馈<br>想清楚讲什么</div></div>
-    <div class="fs"><div class="n">02</div><div class="t">教</div><div class="d">问题链驱动<br>关键处提问</div></div>
-    <div class="fs"><div class="n">03</div><div class="t">批</div><div class="d">批改作业<br>摸清真实学情</div></div>
-    <div class="fs"><div class="n">04</div><div class="t">辅</div><div class="d">个别问题<br>单独辅导</div></div>
+    <div class="fs b"><div class="n">01</div><div class="t">备</div><div class="d">基于学情与反馈<br>想清楚讲什么</div></div>
+    <div class="fs b"><div class="n">02</div><div class="t">教</div><div class="d">问题链驱动<br>关键处提问</div></div>
+    <div class="fs b"><div class="n">03</div><div class="t">批</div><div class="d">批改作业<br>摸清真实学情</div></div>
+    <div class="fs b"><div class="n">04</div><div class="t">辅</div><div class="d">个别问题<br>单独辅导</div></div>
   </div>
-  <div class="note">↻ 共性问题回流到下一轮备课</div>
+  <p class="sub b" style="margin-top:clamp(14px,2.4vh,26px)">↻ 共性问题回流到下一轮备课——四步首尾相接，才是一个闭环。</p>
 </section>
 
-<!-- 5 四步展开 -->
+<!-- 4 四步展开 -->
 <section class="slide">
-  <div class="kicker">技术 · 展开</div>
-  <div class="cols">
-    <div class="card"><h3>备</h3><ul><li>不是抄教案，是弄清三件事</li><li>学生已经会什么、还差什么</li><li>今天只解决哪一个</li></ul></div>
-    <div class="card"><h3>教</h3><ul><li>一节课设计两三个问题</li><li>从已有认识一步一步推下去</li><li>关键处停下来提问</li></ul></div>
-    <div class="card"><h3>批</h3><ul><li>不是打勾，是看他在哪一步掉的</li><li>概念错、方法错、还是算错</li><li>三种改法完全不同</li></ul></div>
-    <div class="card good"><h3>辅</h3><ul><li>全班的问题回课堂上讲</li><li>个别问题课后解决</li><li>别把时间都耗在补课上</li></ul></div>
+  <div class="kicker b">技术 · 每一步到底做什么</div>
+  <div class="cols" style="margin-top:clamp(8px,1.6vh,16px)">
+    <div class="card b"><h3>备</h3><ul><li>不是抄教案，是弄清三件事</li><li>学生已经会什么、还差什么</li><li>今天只解决哪一个</li></ul></div>
+    <div class="card b"><h3>教</h3><ul><li>一节课设计两三个问题</li><li>从已有认识一步一步推下去</li><li>关键处停下来提问</li></ul></div>
+    <div class="card b"><h3>批</h3><ul><li>不是打勾，是看他在哪一步掉的</li><li>概念错、方法错、还是算错</li><li>三种改法完全不同</li></ul></div>
+    <div class="card b good"><h3>辅</h3><ul><li>全班的问题回课堂上讲</li><li>个别问题课后解决</li><li>别把时间都耗在补课上</li></ul></div>
   </div>
 </section>
 
-<!-- 6 首尾相接 -->
+<!-- 5 闭环 -->
 <section class="slide">
-  <div class="kicker">闭环</div>
-  <div class="big">四步首尾相接，<br>才不是一年一年地重复，<br>而是<em>一轮一轮地改进</em>。</div>
+  <div class="kicker b">闭环</div>
+  <div class="big b">四步首尾相接，</div>
+  <div class="big b">才不是一年一年地重复，</div>
+  <div class="big b">而是<em>一轮一轮地改进</em>。</div>
 </section>
 
-<!-- 7 两种处理 -->
+<!-- 6 两种处理 -->
 <section class="slide">
-  <div class="kicker">艺术 · 同一个学生答错了</div>
-  <h2>你怎么接？</h2>
-  <div class="cols">
-    <div class="card bad"><h3>第一种</h3><ul><li>告诉他错了</li><li>把正确解法从头讲一遍</li><li>讲得又快又清楚</li></ul></div>
-    <div class="card good"><h3>第二种</h3><ul><li>先问一句“你是怎么想的”</li><li>听他把话说完</li><li>常常发现，他把某个条件看反了</li></ul></div>
+  <div class="kicker b">艺术 · 就在这里</div>
+  <h2 class="b">同一个学生答错了，你怎么接？</h2>
+  <div class="cols" style="margin-top:clamp(10px,2vh,20px)">
+    <div class="card b bad"><h3>第一种</h3><ul><li>告诉他错了</li><li>把正确解法从头讲一遍</li><li>讲得又快又清楚</li></ul></div>
+    <div class="card b good"><h3>第二种</h3><ul><li>先问一句“你是怎么想的”</li><li>听他把话说完</li><li>常常发现，他把某个条件看反了</li></ul></div>
   </div>
-  <div class="note">你只把那一步指出来，他自己就通了。</div>
+  <p class="sub b" style="margin-top:clamp(12px,2vh,22px)">你只把那一步指出来，他自己就通了。</p>
 </section>
 
-<!-- 8 金句 -->
+<!-- 7 金句 -->
 <section class="slide">
-  <div class="kicker"> </div>
-  <div class="quote">差的不是知识，<br>是你肯不肯花三分钟，<br><span style="color:#e0b184">去听一个错答案。</span></div>
+  <div class="quote b">差的不是知识，</div>
+  <div class="quote b">是你肯不肯花三分钟，</div>
+  <div class="quote b"><span>去听一个错答案。</span></div>
 </section>
 
-<!-- 9 第斯多惠 -->
+<!-- 8 第斯多惠 -->
 <section class="slide">
-  <div class="kicker">一句老话</div>
-  <div class="quote" style="font-size:clamp(20px,2.9vw,46px)">教学的艺术不在于传授本领，<br>而在于激励、唤醒、鼓舞。
-    <div class="sub" style="margin-top:16px;font-size:clamp(11px,1.15vw,16px);color:#8f8672">第斯多惠《德国教师培养指南》</div>
-  </div>
-  <div class="rule"></div>
-  <div class="sub">我年轻的时候觉得这是漂亮话。<br>后来才明白，它说的是——<em style="font-style:normal;color:#e0b184">你别急着给答案。</em></div>
+  <div class="kicker b">一句老话</div>
+  <div class="quote b" style="font-size:clamp(20px,2.9vw,46px)">教学的艺术不在于传授本领，</div>
+  <div class="quote b" style="font-size:clamp(20px,2.9vw,46px)">而在于激励、唤醒、鼓舞。</div>
+  <p class="sub b" style="margin-top:clamp(10px,1.8vh,18px);font-size:clamp(11px,1.15vw,17px);color:#8f8672">第斯多惠《德国教师培养指南》</p>
+  <div class="rule b"></div>
+  <p class="sub b">我年轻的时候觉得这是漂亮话。后来才明白，它说的是——<em>你别急着给答案。</em></p>
 </section>
 
-<!-- 10 四句话 -->
+<!-- 9 四句话 -->
 <section class="slide">
-  <div class="kicker">借花献佛<i>一所学校的教研分享</i></div>
+  <div class="kicker b">最后四句话</div>
   <div class="pts">
-    <div class="pt"><div class="n">1</div><div class="b"><h3>把专业做成根基</h3><p>根基在解题和实验里，不在 PPT 上。每周两道压轴题，为了不忘手感。</p></div></div>
-    <div class="pt"><div class="n">2</div><div class="b"><h3>把常规做成习惯</h3><p>备教批辅那个闭环，重复到不用想，才算成了习惯。</p></div></div>
-    <div class="pt"><div class="n">3</div><div class="b"><h3>把资源做成积累</h3><p>改过的教案、自己编的题、讲砸过的示范，都存进一个文件夹。</p></div></div>
-    <div class="pt"><div class="n">4</div><div class="b"><h3>把快乐留给自己</h3><p>教书是长跑，别在头三年把自己烧干。课上好，日子也要过好。</p></div></div>
+    <div class="pt b"><div class="n">1</div><div class="tx"><h3>把专业做成根基</h3><p>根基在解题和实验里。每周两道压轴题，为了不忘手感。</p></div></div>
+    <div class="pt b"><div class="n">2</div><div class="tx"><h3>把常规做成习惯</h3><p>备教批辅那个闭环，重复到不用想，才算成了习惯。</p></div></div>
+    <div class="pt b"><div class="n">3</div><div class="tx"><h3>把资源做成积累</h3><p>改过的教案、自己编的题，都存进一个文件夹。</p></div></div>
+    <div class="pt b"><div class="n">4</div><div class="tx"><h3>把快乐留给自己</h3><p>教书是长跑，别在头三年把自己烧干。</p></div></div>
   </div>
 </section>
 
-<!-- 11 承诺 -->
+<!-- 10 承诺 -->
 <section class="slide">
-  <div class="kicker">承诺 · 只说两条</div>
-  <div class="pts">
-    <div class="pt"><div class="n">1</div><div class="b"><h3>每月听你一节课</h3><p>当天只说一条最要紧的；下次先看上次那条改没改。</p></div></div>
-    <div class="pt"><div class="n">2</div><div class="b"><h3>我的课你随时来听</h3><p>听完可以挑毛病，挑出来我改。</p></div></div>
+  <div class="kicker b">承诺 · 只说两条</div>
+  <div class="pts" style="margin-top:clamp(8px,1.6vh,16px)">
+    <div class="pt b"><div class="n">1</div><div class="tx"><h3>每月听你一节课</h3><p>当天只说一条最要紧的；下次先看上次那条改没改。</p></div></div>
+    <div class="pt b"><div class="n">2</div><div class="tx"><h3>我的课你随时来听</h3><p>听完可以挑毛病，挑出来我改。</p></div></div>
   </div>
-  <div class="note">说多了做不到，就这两条。</div>
+  <p class="sub b" style="margin-top:clamp(12px,2vh,22px)">说多了做不到，就这两条。</p>
 </section>
 
-<!-- 12 结尾 -->
+<!-- 11 结尾 -->
 <section class="slide">
-  <div class="kicker">三年以后</div>
-  <div class="sub" style="margin-bottom:clamp(12px,2vh,22px)">判断这件事成没成，不用看交了多少表格，就看一件事：</div>
-  <div class="big">年轻老师能不能<br>自己站住一个班，<br>学生愿不愿意上他的课。</div>
-  <div class="rule"></div>
-  <div class="big" style="color:#e0b184">能，这件事就成了。</div>
-</section>
-
-<!-- 13 谢谢 -->
-<section class="slide">
-  <div class="kicker">谢谢</div>
-  <h1 style="font-size:clamp(28px,4.8vw,70px)">谢谢大家。</h1>
-  <div class="rule"></div>
-  <div class="sub">青蓝工程启动仪式 · 蓝方代表 吕建设</div>
+  <div class="kicker b">三年以后</div>
+  <p class="sub b">判断这件事成没成，不用看交了多少表格。就看一件事：</p>
+  <div class="big b" style="margin-top:.25em">年轻老师能不能自己站住一个班，</div>
+  <div class="big b">学生愿不愿意上他的课。</div>
+  <div class="rule b"></div>
+  <div class="big b" style="color:#e0b184">能，这件事就成了。</div>
 </section>
 
 <div class="bar" id="bar"></div>
-<div class="num" id="num">01 / 13</div>
-<div class="hint" id="hint">→ 空格 翻页 · ← 返回 · F 全屏</div>
+<div class="num" id="num">01 / 11</div>
+<button class="play" id="play" aria-label="翻页">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+</button>
+<div class="hint" id="hint">按右下角的键，或者空格 / → ，一句一句往下走</div>
 
 <script>
-var S=[].slice.call(document.querySelectorAll('.slide')), i=0, total=S.length;
-function pad(n){return (n<10?'0':'')+n}
-function show(k,push){
-  k=Math.max(0,Math.min(total-1,k));
-  S.forEach(function(s,idx){s.classList.toggle('on',idx===k)});
-  i=k;
-  document.getElementById('bar').style.width=((i+1)/total*100).toFixed(2)+'%';
-  document.getElementById('num').textContent=pad(i+1)+' / '+pad(total);
-  if(push) history.replaceState(null,'','#'+(i+1));
+var S=[].slice.call(document.querySelectorAll('.slide'));
+var total=S.length, si=0, bi=0;
+function builds(s){return [].slice.call(s.querySelectorAll('.b'));}
+function pad(n){return (n<10?'0':'')+n;}
+function render(){
+  S.forEach(function(s,idx){s.classList.toggle('on',idx===si);});
+  var bs=builds(S[si]);
+  bs.forEach(function(el,k){ el.classList.toggle('in', k<bi); });
+  var pct=((si+(bi/Math.max(1,bs.length)))/total*100).toFixed(2);
+  document.getElementById('bar').style.width=pct+'%';
+  document.getElementById('num').textContent=pad(si+1)+' / '+pad(total);
+  try{history.replaceState(null,'','#'+(si+1)+'-'+bi);}catch(e){}
 }
-function next(){show(i+1,true)} function prev(){show(i-1,true)}
+function next(){
+  var bs=builds(S[si]);
+  if(bi<bs.length){ bi++; render(); }
+  else if(si<total-1){ si++; bi=1; render(); }
+}
+function prev(){
+  if(bi>0){ bi--; render(); }
+  else if(si>0){ si--; bi=builds(S[si]).length; render(); }
+}
+document.getElementById('play').addEventListener('click',function(e){e.stopPropagation();next();});
 document.addEventListener('keydown',function(e){
-  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next()}
-  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev()}
-  else if(e.key==='Home'){show(0,true)} else if(e.key==='End'){show(total-1,true)}
-  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev();}
+  else if(e.key==='Home'){si=0;bi=1;render();}
+  else if(e.key==='End'){si=total-1;bi=builds(S[si]).length;render();}
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
 });
-document.addEventListener('click',function(e){ e.clientX>innerWidth*0.28?next():prev() });
+document.addEventListener('click',function(e){
+  if(e.target.closest('.play')) return;
+  e.clientX>innerWidth*0.25?next():prev();
+});
 var tx=null;
-document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
-document.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40){d<0?next():prev()}tx=null},{passive:true});
-var h=parseInt((location.hash||'').replace('#',''),10); show(isNaN(h)?0:h-1,false);
-setTimeout(function(){document.getElementById('hint').classList.add('off')},6000);
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;
+  if(Math.abs(d)>40){d<0?next():prev();} tx=null;},{passive:true});
+function jump(){
+  var m=(location.hash||'').match(/#(\d+)(?:-(\d+))?/);
+  if(!m) return;
+  si=Math.min(total-1,Math.max(0,parseInt(m[1],10)-1));
+  var nb=m[2]!==undefined?parseInt(m[2],10):1;
+  bi=Math.max(0,Math.min(builds(S[si]).length,nb));
+  render();
+}
+window.addEventListener('hashchange',jump);
+jump();
+render();
+setTimeout(function(){document.getElementById('hint').classList.add('off');},7000);
 </script>
 </body>
 </html>
