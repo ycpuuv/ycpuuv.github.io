@@ -100,36 +100,112 @@ h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ec
   .flow{grid-template-columns:1fr 1fr}
   .slide{padding:8vh 7vw 15vh}
 }
+
+#fx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.75}
+h1.w{clip-path:inset(0 100% 0 0);transition:clip-path 1.25s cubic-bezier(.2,.7,.2,1)}
+h1.w.in{clip-path:inset(0 -8% 0 0)}
+.fs{will-change:transform}
+.pt{transition:transform .5s cubic-bezier(.2,.7,.2,1),border-color .5s,box-shadow .5s}
+.pt:hover{transform:translateX(6px);border-color:rgba(224,177,132,.40);box-shadow:0 14px 34px rgba(0,0,0,.42)}
 </style>
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
-<div class="grid"></div><div class="vig"></div>
+<div class="grid"></div><canvas id="fx"></canvas>
+<div class="vig"></div>
 
 <!-- 1 封面 -->
 <section class="slide">
-  <div class="kicker b">青年教师教研分享<i>吕建设</i></div>
-  <h1 class="b">青蓝<span class="g">工程</span><br>把课上<span class="g">好</span></h1>
+  <div class="kicker b">青蓝工程 · 2026.12.05<i>蓝方代表 吕建设</i></div>
+  <h1 class="b w">青蓝<span class="g">工程</span><br>把课上<span class="g">好</span></h1>
   <div class="rule b"></div>
-  <p class="sub b">把专业扎根 · 教学常规 · 资源积累 · 职业快乐</p>
+  <p class="sub b">技术教得了，艺术只能带</p>
 </section>
 
-<!-- 2 目录 -->
+<!-- 2 开场 -->
 <section class="slide">
-  <div class="kicker b">CONTENTS</div>
-  <h2 class="b">四件事，一年一年往上垒</h2>
-  <div class="pts" style="margin-top:clamp(8px,1.6vh,16px)">
-    <div class="pt b"><div class="n">01</div><div class="tx"><h3>专业水平 · 职业根基</h3><p>同一节课，有人讲得平，有人讲得活</p></div></div>
-    <div class="pt b"><div class="n">02</div><div class="tx"><h3>教学常规 · 备教批辅</h3><p>四步转起来，教学才开始“复利”</p></div></div>
-    <div class="pt b"><div class="n">03</div><div class="tx"><h3>教学资源 · 日积月累</h3><p>今天随手记，明年少熬三个夜</p></div></div>
-    <div class="pt b"><div class="n">04</div><div class="tx"><h3>善教好教 · 寻找快乐</h3><p>教得久的人，都有一点自得其乐</p></div></div>
+  <div class="kicker b">开场</div>
+  <h2 class="b" style="font-size:clamp(24px,3.6vw,56px)">各位领导、各位老师，<br>晚上好。</h2>
+  <div class="rule b"></div>
+  <p class="sub b">这个点把大家留下来，我尽量说短一点。</p>
+  <p class="sub b">我带过五届高三，这些年听过不少年轻老师的课。</p>
+  <p class="sub b">今天代表全体蓝方，我不说客气话，<em>就说看课看出来的东西。</em></p>
+</section>
+
+<!-- 3 命题 -->
+<section class="slide">
+  <div class="kicker b">先说一句总的</div>
+  <div class="big b">技术<span style="color:#8f8a9c">教得了</span>，</div>
+  <div class="big b">艺术<em>只能带</em>。</div>
+  <div class="rule b"></div>
+  <p class="sub b">青蓝工程给得了前者。后者，是徒弟站在你身后，看你怎么办事。</p>
+</section>
+
+<!-- 4 四步 -->
+<section class="slide">
+  <div class="kicker b">技术 · 先看这四步</div>
+  <h2 class="b">备、教、批、辅，是一个闭环</h2>
+  <div class="flow">
+    <div class="fs b"><div class="n">01</div><div class="t">备</div><div class="d">带着问题进课堂</div></div>
+    <div class="fs b"><div class="n">02</div><div class="t">教</div><div class="d">把结论“问”出来</div></div>
+    <div class="fs b"><div class="n">03</div><div class="t">批</div><div class="d">看清他卡在哪一步</div></div>
+    <div class="fs b"><div class="n">04</div><div class="t">辅</div><div class="d">一个人的错，别全班陪跑</div></div>
+  </div>
+  <p class="note b">共性问题回流到下一轮备课。</p>
+</section>
+
+<!-- 5 四步展开 -->
+<section class="slide">
+  <div class="kicker b">技术 · 每一步到底做什么</div>
+  <div class="cols" style="margin-top:clamp(8px,1.6vh,16px)">
+    <div class="card b"><h3>备</h3><ul><li>学生已经会什么</li><li>还差什么</li><li>今天只解决哪一个</li></ul></div>
+    <div class="card b"><h3>教</h3><ul><li>一节课两三个问题</li><li>从已有认识往前推</li><li>关键处停下来提问</li></ul></div>
+    <div class="card b"><h3>批</h3><ul><li>概念错、方法错、还是算错</li><li>三种错，三种改法</li><li>批改是看学情，不是打勾</li></ul></div>
+    <div class="card b good"><h3>辅</h3><ul><li>全班的问题回课堂讲</li><li>个别的课后解决</li><li>别把时间都耗在补课上</li></ul></div>
   </div>
 </section>
 
-<!-- 3 同样内容不同人 -->
+<!-- 6 闭环句 -->
 <section class="slide">
-  <div class="kicker b">01 · 专业水平<i>同一节课，不同的人讲出来不一样</i></div>
-  <div class="cols" style="margin-top:clamp(8px,1.6vh,16px)">
+  <div class="kicker b">闭环</div>
+  <div class="big b">四步首尾相接，</div>
+  <div class="big b">才不是一年一年地重复，</div>
+  <div class="big b">而是<em>一轮一轮地变好</em>。</div>
+</section>
+
+<!-- 7 两种处理 -->
+<section class="slide">
+  <div class="kicker b">艺术 · 就在这里</div>
+  <h2 class="b">同一个学生答错了，你怎么接？</h2>
+  <div class="cols" style="margin-top:clamp(10px,2vh,20px)">
+    <div class="card b bad"><h3>第一种</h3><ul><li>告诉他错了</li><li>把正确解法从头讲一遍</li><li>讲得又快又清楚</li></ul></div>
+    <div class="card b good"><h3>第二种</h3><ul><li>先问一句“你是怎么想的”</li><li>听他把话说完</li><li>常常发现，他把条件看反了</li></ul></div>
+  </div>
+  <p class="note b">你只把那一步指出来，他自己就通了。</p>
+</section>
+
+<!-- 8 金句 -->
+<section class="slide">
+  <div class="quote b">差的不是知识，</div>
+  <div class="quote b">是你肯不肯花三分钟，</div>
+  <div class="quote b"><span>去听一个错答案。</span></div>
+</section>
+
+<!-- 9 第斯多惠 -->
+<section class="slide">
+  <div class="kicker b">一句老话</div>
+  <div class="quote b" style="font-size:clamp(20px,2.8vw,44px)">教学的艺术不在于传授本领，</div>
+  <div class="quote b" style="font-size:clamp(20px,2.8vw,44px)">而在于激励、唤醒、鼓舞。</div>
+  <p class="sub b" style="margin-top:clamp(8px,1.6vh,16px);font-size:clamp(11px,1.1vw,16px);color:#8f8672">第斯多惠《德国教师培养指南》</p>
+  <div class="rule b"></div>
+  <p class="sub b">我年轻的时候觉得这是漂亮话。后来才明白，它说的是——<em>你别急着给答案。</em></p>
+</section>
+
+<!-- 10 专业水平：同样内容不同人 -->
+<section class="slide">
+  <div class="kicker b">再说技术 · 专业水平</div>
+  <h2 class="b">同一节课，不同的人讲出来不一样</h2>
+  <div class="cols" style="margin-top:clamp(6px,1.4vh,14px)">
     <div class="card b"><h3>拿别人的教案上课</h3><ul>
       <li>教案是别人的，卡点是自己的</li>
       <li>学生一问“为什么这一步”，就露底了</li>
@@ -139,41 +215,26 @@ h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ec
       <li>清楚学生会在哪儿翻车</li>
       <li>教案只是结果，理解才是过程</li></ul></div>
   </div>
-  <p class="note b">先有底盘，再谈技巧——顺序反了，越努力越别扭。</p>
 </section>
 
-<!-- 4 专业水平从哪来 -->
+<!-- 11 专业水平三件事 -->
 <section class="slide">
-  <div class="kicker b">01 · 专业水平<i>三件事，长期做</i></div>
+  <div class="kicker b">专业水平<i>三件事，长期做</i></div>
   <h2 class="b">专业水平，是长出来的</h2>
   <div class="pts">
     <div class="pt b"><div class="n">01</div><div class="tx"><h3>把课标和教材吃透</h3><p>知道“讲到什么程度”：不多讲一页，也不少讲一句。</p></div></div>
     <div class="pt b"><div class="n">02</div><div class="tx"><h3>把往年真题做一遍</h3><p>做过才知道，题会从哪个角度拐弯。</p></div></div>
     <div class="pt b"><div class="n">03</div><div class="tx"><h3>读一点“超出教材”的东西</h3><p>自己理解得深，才敢让学生随便问。</p></div></div>
   </div>
-  <p class="note b">不是拿到证那天就到顶，是从教第一天开始长。</p>
 </section>
 
-<!-- 5 闭环 -->
+<!-- 12 备课 -->
 <section class="slide">
-  <div class="kicker b">02 · 教学常规<i>备教批辅</i></div>
-  <h2 class="b">四步转起来，才叫闭环</h2>
-  <div class="flow">
-    <div class="fs b"><div class="n">01</div><div class="t">备</div><div class="d">带着问题进课堂</div></div>
-    <div class="fs b"><div class="n">02</div><div class="t">教</div><div class="d">把结论“问”出来</div></div>
-    <div class="fs b"><div class="n">03</div><div class="t">批</div><div class="d">看清他卡在哪一步</div></div>
-    <div class="fs b"><div class="n">04</div><div class="t">辅</div><div class="d">一个人的错，别全班陪跑</div></div>
-  </div>
-  <p class="note b">共性问题回流到下一轮备课：教学才不是“一年一年地重复”，而是“一轮一轮地变好”。</p>
-</section>
-
-<!-- 6 备课四个基于 -->
-<section class="slide">
-  <div class="kicker b">02 · 教学常规<i>备</i></div>
+  <div class="kicker b">教学常规<i>备</i></div>
   <h2 class="b">备课：先想明白，再想漂亮</h2>
   <div class="cols">
     <div class="card b"><h3>四个“基于”</h3><ul>
-      <li><b>基于学生</b>：他们已经会什么，会错在哪</li>
+      <li><b>基于学生</b>：会什么，会错在哪</li>
       <li><b>基于作业</b>：用事实说话，别凭感觉</li>
       <li><b>基于目标</b>：一节课只打一个靶</li>
       <li><b>基于自己</b>：讲你真正想通的那部分</li></ul></div>
@@ -184,9 +245,9 @@ h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ec
   </div>
 </section>
 
-<!-- 7 讲评前先做一遍 -->
+<!-- 13 讲评 -->
 <section class="slide">
-  <div class="kicker b">02 · 教学常规<i>教</i></div>
+  <div class="kicker b">教学常规<i>教</i></div>
   <h2 class="b">要讲的题，先自己做一遍</h2>
   <div class="cols">
     <div class="card b bad"><h3>照着答案讲</h3><ul>
@@ -198,12 +259,12 @@ h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ec
       <li>知道哪一步最容易错</li>
       <li>顺手就能拎出同类题</li></ul></div>
   </div>
-  <p class="note b">一个是“听懂了”，一个是“会做了”——差的就是那几遍。</p>
+  <p class="note b">一个是“听懂了”，一个是“会做了”。</p>
 </section>
 
-<!-- 8 课堂 -->
+<!-- 14 课堂 -->
 <section class="slide">
-  <div class="kicker b">02 · 教学常规<i>课堂</i></div>
+  <div class="kicker b">教学常规<i>课堂</i></div>
   <h2 class="b">老师少说一点，学生多想一点</h2>
   <div class="flow" style="grid-template-columns:repeat(3,1fr)">
     <div class="fs b"><div class="t">别满堂灌</div><div class="d">老师说得越多，学生想得越少</div></div>
@@ -213,30 +274,26 @@ h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ec
   <p class="note b">讲原理、讲细节、讲通法——原理通了，题才有得做。</p>
 </section>
 
-<!-- 9 练习 -->
+<!-- 15 练习 -->
 <section class="slide">
-  <div class="kicker b">02 · 教学常规<i>练习</i></div>
+  <div class="kicker b">教学常规<i>练习</i></div>
   <h2 class="b">练得多，不等于练得对</h2>
   <div class="cols">
-    <div class="card b good"><h3>逻辑清楚</h3><ul>
-      <li>每做一题，都在加固理解</li>
-      <li>越做越稳，越做越快</li></ul></div>
-    <div class="card b bad"><h3>逻辑不清</h3><ul>
-      <li>套公式、背套路，做完就忘</li>
-      <li>做一百道，错一百次</li></ul></div>
+    <div class="card b good"><h3>逻辑清楚</h3><ul><li>每做一题，都在加固理解</li><li>越做越稳，越做越快</li></ul></div>
+    <div class="card b bad"><h3>逻辑不清</h3><ul><li>套公式、背套路，做完就忘</li><li>做一百道，错一百次</li></ul></div>
   </div>
   <p class="note b">概念课舍得花时间，练习课才敢短平快。</p>
 </section>
 
-<!-- 10 面批 -->
+<!-- 16 面批 -->
 <section class="slide">
-  <div class="kicker b">02 · 教学常规<i>批与辅</i></div>
+  <div class="kicker b">教学常规<i>批与辅</i></div>
   <h2 class="b">别把办公室变成流水线</h2>
   <div class="cols">
     <div class="card b bad"><h3>一个一个面批</h3><ul><li>讲到天黑也讲不完</li><li>讲完就忘，下次还错</li></ul></div>
     <div class="card b good"><h3>把问题攒起来</h3><ul><li>一次讲透，全班受益</li><li>省下的时间，拿去备课</li></ul></div>
   </div>
-  <div class="flow" style="margin-top:clamp(12px,2vh,22px)">
+  <div class="flow" style="margin-top:clamp(10px,1.8vh,20px)">
     <div class="fs b"><div class="n">01</div><div class="t">巡查</div><div class="d">晚自习走两圈</div></div>
     <div class="fs b"><div class="n">02</div><div class="t">拍照</div><div class="d">问题拍下来，别靠记</div></div>
     <div class="fs b"><div class="n">03</div><div class="t">归类</div><div class="d">回办公室分一分</div></div>
@@ -244,9 +301,9 @@ h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ec
   </div>
 </section>
 
-<!-- 11 资源 -->
+<!-- 17 资源 -->
 <section class="slide">
-  <div class="kicker b">03 · 教学资源<i>日积月累</i></div>
+  <div class="kicker b">教学资源<i>日积月累</i></div>
   <h2 class="b">记下来的，才是资源</h2>
   <div class="pts">
     <div class="pt b"><div class="n">01</div><div class="tx"><h3>及时记</h3><p>好问题不记，第二天就想不起来。</p></div></div>
@@ -255,9 +312,9 @@ h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ec
   </div>
 </section>
 
-<!-- 12 快乐 -->
+<!-- 18 快乐 -->
 <section class="slide">
-  <div class="kicker b">04 · 善教好教<i>寻找快乐</i></div>
+  <div class="kicker b">善教好教<i>寻找快乐</i></div>
   <h2 class="b">教得久，不如教得有意思</h2>
   <div class="pts">
     <div class="pt b"><div class="n">01</div><div class="tx"><h3>自己先觉得有意思</h3><p>你不觉得好玩，学生也不会。</p></div></div>
@@ -266,22 +323,41 @@ h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ec
   </div>
 </section>
 
-<!-- 13 四句话 -->
+<!-- 19 四句话 -->
 <section class="slide">
-  <div class="kicker b">收尾</div>
+  <div class="kicker b">最后四句话</div>
   <div class="big b">把专业做成根基，</div>
   <div class="big b">把常规做成习惯，</div>
   <div class="big b">把资源做成积累，</div>
   <div class="big b"><em>把快乐留给自己。</em></div>
+</section>
+
+<!-- 20 承诺 -->
+<section class="slide">
+  <div class="kicker b">承诺 · 只说两条</div>
+  <div class="pts" style="margin-top:clamp(8px,1.6vh,16px)">
+    <div class="pt b"><div class="n">1</div><div class="tx"><h3>每月听你一节课</h3><p>当天只说一条最要紧的；下次先看上次那条改没改。</p></div></div>
+    <div class="pt b"><div class="n">2</div><div class="tx"><h3>我的课你随时来听</h3><p>听完可以挑毛病，挑出来我改。</p></div></div>
+  </div>
+  <p class="note b">说多了做不到，就这两条。</p>
+</section>
+
+<!-- 21 结尾 -->
+<section class="slide">
+  <div class="kicker b">三年以后</div>
+  <p class="sub b">判断这件事成没成，不用看交了多少表格。就看一件事：</p>
+  <div class="big b" style="margin-top:.2em">年轻老师能不能自己站住一个班，</div>
+  <div class="big b">学生愿不愿意上他的课。</div>
   <div class="rule b"></div>
+  <div class="big b" style="color:#e0b184">能，这件事就成了。</div>
 </section>
 
 <div class="bar" id="bar"></div>
-<div class="num" id="num">01 / 13</div>
+<div class="num" id="num">01 / 21</div>
 <button class="play" id="play" aria-label="翻页">
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
 </button>
-<div class="hint" id="hint">按右下角的键，或者空格 / → ，一条一条往下走</div>
+<div class="hint" id="hint">按右下角的键，或者空格 / → ，一句一句往下走</div>
 
 <script>
 var S=[].slice.call(document.querySelectorAll('.slide'));
@@ -332,6 +408,34 @@ function jump(){
 }
 window.addEventListener('hashchange',jump);
 jump(); render();
+
+/* 粒子背景 */
+(function(){
+  var c=document.getElementById('fx'); if(!c) return;
+  var x=c.getContext('2d'), W=0,H=0, ps=[], N=52;
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  addEventListener('resize',rs); rs();
+  for(var i=0;i<N;i++)ps.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.6+.7});
+  function loop(){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<N;i++){
+      var p=ps[i]; p.x+=p.vx; p.y+=p.vy;
+      if(p.x<-10)p.x=W+10; if(p.x>W+10)p.x=-10; if(p.y<-10)p.y=H+10; if(p.y>H+10)p.y=-10;
+      x.beginPath(); x.arc(p.x,p.y,p.r,0,6.2832);
+      x.fillStyle='rgba(224,177,132,.5)'; x.fill();
+      for(var j=i+1;j<N;j++){
+        var q=ps[j], dx=p.x-q.x, dy=p.y-q.y, d2=dx*dx+dy*dy;
+        if(d2<15000){
+          x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(q.x,q.y);
+          x.strokeStyle='rgba(224,177,132,'+(0.10*(1-d2/15000)).toFixed(3)+')';
+          x.lineWidth=1; x.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
 setTimeout(function(){document.getElementById('hint').classList.add('off');},7000);
 </script>
 </body>
