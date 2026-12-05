@@ -243,7 +243,7 @@ function render(){
 function next(){
   var bs=builds(S[si]);
   if(bi<bs.length){ bi++; render(); }
-  else if(si<total-1){ si++; bi=1; render(); }
+  else if(si<total-1){ si++; bi=2; render(); }
 }
 function prev(){
   if(bi>0){ bi--; render(); }
@@ -267,10 +267,10 @@ document.addEventListener('touchend',function(e){if(tx===null)return;var d=e.cha
   if(Math.abs(d)>40){d<0?next():prev();} tx=null;},{passive:true});
 function jump(){
   var m=(location.hash||'').match(/#(\d+)(?:-(\d+))?/);
-  if(!m) return;
+  if(!m){ si=0; bi=2; render(); return; }
   si=Math.min(total-1,Math.max(0,parseInt(m[1],10)-1));
-  var nb=m[2]!==undefined?parseInt(m[2],10):1;
-  bi=Math.max(0,Math.min(builds(S[si]).length,nb));
+  var nb=m[2]!==undefined?parseInt(m[2],10):2;
+  bi=Math.max(1,Math.min(builds(S[si]).length,nb));
   render();
 }
 window.addEventListener('hashchange',jump);
