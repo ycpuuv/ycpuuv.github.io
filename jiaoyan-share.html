@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把专业扎根，把课上好 · 教研分享</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#05050b;--fg:#efe9de;--gold:#e0b184;--gold2:#f7dcb8;--line:rgba(180,165,200,.16);--green:#6fd39a}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);
+ font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+
+.blob{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;will-change:transform}
+.b1{width:52vw;height:52vw;left:-12vw;top:-18vw;background:radial-gradient(circle,rgba(224,177,132,.30),transparent 62%);
+ animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:46vw;height:46vw;right:-14vw;bottom:-16vw;background:radial-gradient(circle,rgba(90,180,150,.20),transparent 62%);
+ animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(6vw,4vh,0) scale(1.12)}}
+@keyframes drift2{0%{transform:translate3d(0,0,0) scale(1.05)}100%{transform:translate3d(-5vw,-5vh,0) scale(.94)}}
+.grid{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
+ background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                  linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+ background-size:64px 64px;
+ -webkit-mask-image:radial-gradient(circle at 50% 45%,#000 20%,transparent 78%);
+         mask-image:radial-gradient(circle at 50% 45%,#000 20%,transparent 78%)}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:1;
+ background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
+
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+ padding:7vh 8vw 13vh;opacity:0;transform:scale(1.015);pointer-events:none;
+ transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1);z-index:3}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+
+.b{opacity:0;transform:translateY(22px);filter:blur(7px);
+ transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),filter .7s}
+.b.in{opacity:1;transform:none;filter:none}
+
+.kicker{font-size:clamp(10px,1.05vw,14px);letter-spacing:.42em;color:var(--gold);margin-bottom:clamp(12px,2vh,24px)}
+.kicker i{font-style:normal;color:#6f687e;letter-spacing:.16em;margin-left:14px}
+h1{font-size:clamp(32px,5.4vw,82px);line-height:1.22;font-weight:800;color:#f8f0e2}
+h1 .g{background:linear-gradient(100deg,#e0b184,#f7dcb8 55%,#c9a06f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2{font-size:clamp(22px,3.15vw,48px);line-height:1.4;font-weight:700;color:#f4ecdd}
+.rule{width:clamp(46px,6vw,92px);height:2px;margin:clamp(14px,2.4vh,28px) 0;
+ background:linear-gradient(90deg,var(--gold),transparent)}
+.sub{font-size:clamp(14px,1.65vw,25px);line-height:1.95;color:#b3ab9c}
+.sub em{font-style:normal;color:var(--gold2)}
+.note{margin-top:clamp(12px,2vh,24px);font-size:clamp(12.5px,1.45vw,22px);color:#a29a8a;
+ border-left:2px solid rgba(224,177,132,.45);padding-left:clamp(10px,1.2vw,18px);line-height:1.75}
+
+.big{font-size:clamp(26px,4.2vw,64px);line-height:1.5;font-weight:800;color:#f9f2e6}
+.big em{font-style:normal;background:linear-gradient(100deg,#e0b184,#f7dcb8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px);margin-top:clamp(10px,2vh,20px)}
+.fs{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:15px;
+ padding:clamp(16px,2vw,30px) clamp(10px,1.2vw,18px);text-align:center;
+ transition:transform .5s,box-shadow .5s,border-color .5s}
+.fs:hover{transform:translateY(-5px);border-color:rgba(224,177,132,.45);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.fs .n{font-size:clamp(9px,.95vw,13px);letter-spacing:.3em;color:var(--green)}
+.fs .t{font-size:clamp(26px,3.2vw,54px);font-weight:800;color:#f7efe1;margin:4px 0 6px}
+.fs .d{font-size:clamp(11px,1.3vw,19px);line-height:1.7;color:#a9a196}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,38px)}
+.card{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,28px)}
+.card h3{font-size:clamp(14px,1.8vw,29px);color:#d3cbbb;margin-bottom:8px}
+.card li{font-size:clamp(12.5px,1.55vw,24px);line-height:1.85;color:#c6beaf;list-style:none;padding-left:16px;position:relative}
+.card li::before{content:"·";position:absolute;left:2px;color:var(--gold)}
+.card.good{border-color:rgba(111,211,154,.32);background:rgba(111,211,154,.055)}
+.card.good h3{color:#93e3b8}
+.card.bad{border-color:rgba(232,105,92,.28);background:rgba(232,105,92,.045)}
+.card.bad h3{color:#eaa79e}
+
+.pts{display:grid;gap:clamp(10px,1.6vh,18px);max-width:min(1120px,92vw)}
+.pt{display:flex;gap:clamp(12px,1.6vw,24px);align-items:flex-start;background:rgba(255,255,255,.028);
+ border:1px solid var(--line);border-radius:13px;padding:clamp(12px,1.6vw,24px)}
+.pt .n{flex:none;width:clamp(30px,3.2vw,50px);height:clamp(30px,3.2vw,50px);border-radius:50%;
+ background:rgba(224,177,132,.12);border:1px solid rgba(224,177,132,.42);color:var(--gold);
+ display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(12px,1.25vw,18px)}
+.pt .tx{flex:1}
+.pt h3{font-size:clamp(15px,1.9vw,30px);color:#f6eee0;margin-bottom:3px}
+.pt p{font-size:clamp(12px,1.45vw,22px);color:#b8b0a2;line-height:1.7}
+
+.bar{position:fixed;left:0;bottom:0;height:2px;background:linear-gradient(90deg,#c98f5f,#f8dcb8);width:0;transition:width .45s;z-index:40}
+.num{position:fixed;left:clamp(16px,2.2vw,34px);bottom:clamp(18px,2.6vh,30px);font-size:clamp(10px,1vw,13px);
+ letter-spacing:.24em;color:#7d7688;z-index:40}
+.play{position:fixed;right:clamp(18px,2.4vw,40px);bottom:clamp(16px,2.4vh,26px);z-index:50;
+ width:clamp(58px,5.6vw,80px);height:clamp(58px,5.6vw,80px);border-radius:50%;cursor:pointer;border:none;
+ background:linear-gradient(135deg,#f7dcb8,#d9a874);color:#1a1208;display:flex;align-items:center;justify-content:center;
+ box-shadow:0 12px 34px rgba(224,177,132,.36);transition:transform .2s;animation:pulse 2.8s ease-out infinite}
+.play:hover{transform:scale(1.07)}
+.play:active{transform:scale(.95)}
+.play svg{width:44%;height:44%;margin-left:8%}
+@keyframes pulse{0%{box-shadow:0 12px 34px rgba(224,177,132,.36),0 0 0 0 rgba(224,177,132,.45)}
+ 70%{box-shadow:0 12px 34px rgba(224,177,132,.36),0 0 0 20px rgba(224,177,132,0)}
+ 100%{box-shadow:0 12px 34px rgba(224,177,132,.36),0 0 0 0 rgba(224,177,132,0)}}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:clamp(20px,3vh,34px);
+ font-size:clamp(10px,1vw,13px);color:#7a7387;letter-spacing:.14em;z-index:40;transition:opacity .6s}
+.hint.off{opacity:0}
+@media(max-width:820px){
+  .cols{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .slide{padding:8vh 7vw 15vh}
+}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="grid"></div><div class="vig"></div>
+
+<!-- 1 封面 -->
+<section class="slide">
+  <div class="kicker b">给青年物理教师的实用教学建议<i>吕建设</i></div>
+  <h1 class="b">把专业<span class="g">扎根</span>，<br>把课上<span class="g">好</span></h1>
+  <div class="rule b"></div>
+  <p class="sub b">专业根基 · 教学常规 · 资源积累 · 职业快乐</p>
+</section>
+
+<!-- 2 目录 -->
+<section class="slide">
+  <div class="kicker b">CONTENTS</div>
+  <h2 class="b">四件事，可以逐年精进</h2>
+  <div class="pts" style="margin-top:clamp(8px,1.6vh,16px)">
+    <div class="pt b"><div class="n">01</div><div class="tx"><h3>专业水平 · 职业根基</h3><p>同样一节课，不同的人讲出来不一样</p></div></div>
+    <div class="pt b"><div class="n">02</div><div class="tx"><h3>教学常规 · 备教批辅</h3><p>四步是一个闭环，不是一个流程表</p></div></div>
+    <div class="pt b"><div class="n">03</div><div class="tx"><h3>教学资源 · 日积月累</h3><p>好问题、好想法，及时记下来</p></div></div>
+    <div class="pt b"><div class="n">04</div><div class="tx"><h3>善教好教 · 寻找快乐</h3><p>把兴趣和状态，留给自己</p></div></div>
+  </div>
+</section>
+
+<!-- 3 同样内容不同人 -->
+<section class="slide">
+  <div class="kicker b">01 · 专业水平<i>同样一节课，不同的人讲出来不一样</i></div>
+  <div class="cols" style="margin-top:clamp(8px,1.6vh,16px)">
+    <div class="card b"><h3>拿别人的教案上课</h3><ul>
+      <li>优秀教师的教案、课件，拿来也不一定上出那个感觉</li>
+      <li>学生追问、课堂生成，靠临场判断，不靠逐字稿</li>
+      <li>哪些该细讲、哪些可略过，取决于对学科整体的把握</li></ul></div>
+    <div class="card b good"><h3>自己的理解到位</h3><ul>
+      <li>讲得出深度：概念的建立过程、结构、底层逻辑</li>
+      <li>判断得准确：知道哪里是学生真正的坎</li>
+      <li>教案是结果，专业理解才是过程</li></ul></div>
+  </div>
+  <p class="note b">先把专业根基打牢，再去谈教学技巧。</p>
+</section>
+
+<!-- 4 专业水平从哪来 -->
+<section class="slide">
+  <div class="kicker b">01 · 专业水平<i>三件事，长期做</i></div>
+  <h2 class="b">专业水平从哪里来</h2>
+  <div class="pts">
+    <div class="pt b"><div class="n">01</div><div class="tx"><h3>熟悉课程标准与教材</h3><p>明确每一章的目标、深广度与前后联系，知道“讲到什么程度”。</p></div></div>
+    <div class="pt b"><div class="n">02</div><div class="tx"><h3>做往年各地高考题</h3><p>对考查内容与方式烂熟于心，讲课时自然知道哪里要重点落实。</p></div></div>
+    <div class="pt b"><div class="n">03</div><div class="tx"><h3>研读大学物理</h3><p>提升对学科的理解与高阶思维，也是保持兴趣、终生学习的路。</p></div></div>
+  </div>
+  <p class="note b">专业水平不是一次性达标，而是伴随职业生涯的持续修炼。</p>
+</section>
+
+<!-- 5 闭环 -->
+<section class="slide">
+  <div class="kicker b">02 · 教学常规<i>备教批辅</i></div>
+  <h2 class="b">备课、上课、批改、辅导，是一个闭环</h2>
+  <div class="flow">
+    <div class="fs b"><div class="n">01</div><div class="t">备</div><div class="d">基于学情与反馈<br>想清楚讲什么</div></div>
+    <div class="fs b"><div class="n">02</div><div class="t">教</div><div class="d">问题链驱动<br>关键处提问</div></div>
+    <div class="fs b"><div class="n">03</div><div class="t">批</div><div class="d">批改作业<br>摸清真实学情</div></div>
+    <div class="fs b"><div class="n">04</div><div class="t">辅</div><div class="d">个别问题<br>单独辅导</div></div>
+  </div>
+  <p class="note b">批改与辅导中发现的共性问题，回流到下一轮备课；个别问题单独处理。四步首尾相接，教学才能持续改进。</p>
+</section>
+
+<!-- 6 备课四个基于 -->
+<section class="slide">
+  <div class="kicker b">02 · 教学常规<i>备</i></div>
+  <h2 class="b">备课：先想清楚讲什么，再想怎么讲</h2>
+  <div class="cols">
+    <div class="card b"><h3>四个“基于”</h3><ul>
+      <li><b>基于对学生的了解</b>：起点、易错点、认知难点</li>
+      <li><b>基于作业的反馈</b>：用真实数据定位问题</li>
+      <li><b>基于教学目标</b>：围绕目标取舍，不平均用力</li>
+      <li><b>基于自己的理解</b>：讲自己真正想透的部分</li></ul></div>
+    <div class="card b good"><h3>三句话</h3><ul>
+      <li>讲什么比怎么讲更重要</li>
+      <li>先证内容，再证方法</li>
+      <li>用教材教，不是教教材、教教辅</li></ul></div>
+  </div>
+</section>
+
+<!-- 7 讲评前先做一遍 -->
+<section class="slide">
+  <div class="kicker b">02 · 教学常规<i>教</i></div>
+  <h2 class="b">要讲评的题目，先自己做一遍</h2>
+  <div class="cols">
+    <div class="card b bad"><h3>照着答案讲</h3><ul>
+      <li>只是在复述结论</li>
+      <li>不知道学生卡在哪一步</li>
+      <li>被追问细节时容易被动</li>
+      <li>讲不出方法背后的取舍</li></ul></div>
+    <div class="card b good"><h3>自己做过再讲</h3><ul>
+      <li>讲得出思路与细节</li>
+      <li>清楚每一步的依据与易错点</li>
+      <li>能说清哪种通法更简洁</li>
+      <li>能顺带迁移到同类问题</li></ul></div>
+  </div>
+  <p class="note b">一个是“听过”，一个是“真会”。</p>
+</section>
+
+<!-- 8 课堂 -->
+<section class="slide">
+  <div class="kicker b">02 · 教学常规<i>课堂</i></div>
+  <h2 class="b">把课堂还给学生</h2>
+  <div class="flow" style="grid-template-columns:repeat(3,1fr)">
+    <div class="fs b"><div class="t">不要满堂灌</div><div class="d">把时间留给学生思考与表达</div></div>
+    <div class="fs b"><div class="t">设计问题链</div><div class="d">关键处多提问，一环扣一环</div></div>
+    <div class="fs b"><div class="t">现场反馈</div><div class="d">及时判断听懂没有，据此调节奏</div></div>
+  </div>
+  <p class="note b">底层做法：深挖概念的建立过程、结构与底层逻辑——讲原理、讲细节、讲通性的方法。</p>
+</section>
+
+<!-- 9 练习 -->
+<section class="slide">
+  <div class="kicker b">02 · 教学常规<i>练习</i></div>
+  <h2 class="b">底层逻辑清晰，练习才会越做越强</h2>
+  <div class="cols">
+    <div class="card b good"><h3>逻辑清晰</h3><ul>
+      <li>练习是不断应用与强化</li>
+      <li>每做一题，都在巩固正确理解</li>
+      <li>结果：越做越强</li></ul></div>
+    <div class="card b bad"><h3>逻辑不清</h3><ul>
+      <li>练习变成机械套用</li>
+      <li>做多了，反而强化错误</li>
+      <li>结果：越做越乱</li></ul></div>
+  </div>
+  <p class="note b">所以：课堂舍得花时间细讲概念原理，讲练习则短平快。</p>
+</section>
+
+<!-- 10 面批 -->
+<section class="slide">
+  <div class="kicker b">02 · 教学常规<i>批与辅</i></div>
+  <h2 class="b">辅导与面批：把时间用在精心备课上</h2>
+  <div class="cols">
+    <div class="card b bad"><h3>大规模面批</h3><ul><li>必要，但不宜占用大量时间</li><li>逐个讲，效率低、覆盖窄</li></ul></div>
+    <div class="card b good"><h3>更高效的做法</h3><ul><li>把学生的问题收集起来</li><li>备进下一节课，一次讲清楚</li></ul></div>
+  </div>
+  <div class="flow" style="margin-top:clamp(12px,2vh,22px)">
+    <div class="fs b"><div class="n">01</div><div class="t">巡查</div><div class="d">晚自习到班里走几圈</div></div>
+    <div class="fs b"><div class="n">02</div><div class="t">拍照</div><div class="d">学生把问题拍下来</div></div>
+    <div class="fs b"><div class="n">03</div><div class="t">备课</div><div class="d">回办公室整理问题</div></div>
+    <div class="fs b"><div class="n">04</div><div class="t">解决</div><div class="d">下节课统一讲</div></div>
+  </div>
+</section>
+
+<!-- 11 资源 -->
+<section class="slide">
+  <div class="kicker b">03 · 教学资源<i>日积月累</i></div>
+  <h2 class="b">常备课、备常课，好问题及时记下来</h2>
+  <div class="pts">
+    <div class="pt b"><div class="n">01</div><div class="tx"><h3>及时记录</h3><p>好问题、好想法随手记，下一次备课时直接调用。</p></div></div>
+    <div class="pt b"><div class="n">02</div><div class="tx"><h3>持续积累</h3><p>资料越做越精、越做越全，形成自己的教学资源库。</p></div></div>
+    <div class="pt b"><div class="n">03</div><div class="tx"><h3>方便调用</h3><p>用网络平台或自建网站，能及时调取的才是好资料。</p></div></div>
+  </div>
+</section>
+
+<!-- 12 快乐 -->
+<section class="slide">
+  <div class="kicker b">04 · 善教好教<i>寻找快乐</i></div>
+  <h2 class="b">善教不如好教</h2>
+  <div class="pts">
+    <div class="pt b"><div class="n">01</div><div class="tx"><h3>保持兴趣，终生学习</h3><p>对物理本身的好奇心，是专业成长最持久的动力。</p></div></div>
+    <div class="pt b"><div class="n">02</div><div class="tx"><h3>把每一届学生当作新的开始</h3><p>重复的教学内容，也会有新的问题与新的解法。</p></div></div>
+    <div class="pt b"><div class="n">03</div><div class="tx"><h3>在改进中获得成就</h3><p>一堂比上一堂讲得更通透，就是实实在在的快乐。</p></div></div>
+  </div>
+</section>
+
+<!-- 13 四句话 -->
+<section class="slide">
+  <div class="kicker b">收尾</div>
+  <div class="big b">把专业做成根基，</div>
+  <div class="big b">把常规做成习惯，</div>
+  <div class="big b">把资源做成积累，</div>
+  <div class="big b"><em>把快乐留给自己。</em></div>
+  <div class="rule b"></div>
+  <p class="sub b">与青年教师共勉 · 吕建设</p>
+  <p class="sub b" style="font-size:clamp(10px,.95vw,14px);color:#6f687e;margin-top:12px;line-height:1.7">内容整理自广州外国语学校高中物理科组 · 青年教师教研分享（公众号：心翼物理）</p>
+</section>
+
+<div class="bar" id="bar"></div>
+<div class="num" id="num">01 / 13</div>
+<button class="play" id="play" aria-label="翻页">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+</button>
+<div class="hint" id="hint">按右下角的键，或者空格 / → ，一条一条往下走</div>
+
+<script>
+var S=[].slice.call(document.querySelectorAll('.slide'));
+var total=S.length, si=0, bi=2;
+function builds(s){return [].slice.call(s.querySelectorAll('.b'));}
+function pad(n){return (n<10?'0':'')+n;}
+function render(){
+  S.forEach(function(s,idx){s.classList.toggle('on',idx===si);});
+  var bs=builds(S[si]);
+  bs.forEach(function(el,k){ el.classList.toggle('in', k<bi); });
+  var pct=((si+(bi/Math.max(1,bs.length)))/total*100).toFixed(2);
+  document.getElementById('bar').style.width=pct+'%';
+  document.getElementById('num').textContent=pad(si+1)+' / '+pad(total);
+  try{history.replaceState(null,'','#'+(si+1)+'-'+bi);}catch(e){}
+}
+function next(){
+  var bs=builds(S[si]);
+  if(bi<bs.length){ bi++; render(); }
+  else if(si<total-1){ si++; bi=2; render(); }
+}
+function prev(){
+  if(bi>0){ bi--; render(); }
+  else if(si>0){ si--; bi=builds(S[si]).length; render(); }
+}
+document.getElementById('play').addEventListener('click',function(e){e.stopPropagation();next();});
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev();}
+  else if(e.key==='Home'){si=0;bi=2;render();}
+  else if(e.key==='End'){si=total-1;bi=builds(S[si]).length;render();}
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+});
+document.addEventListener('click',function(e){
+  if(e.target.closest('.play')) return;
+  e.clientX>innerWidth*0.25?next():prev();
+});
+var tx=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;
+  if(Math.abs(d)>40){d<0?next():prev();} tx=null;},{passive:true});
+function jump(){
+  var m=(location.hash||'').match(/#(\d+)(?:-(\d+))?/);
+  if(!m){ si=0; bi=2; render(); return; }
+  si=Math.min(total-1,Math.max(0,parseInt(m[1],10)-1));
+  var nb=m[2]!==undefined?parseInt(m[2],10):2;
+  bi=Math.max(1,Math.min(builds(S[si]).length,nb));
+  render();
+}
+window.addEventListener('hashchange',jump);
+jump(); render();
+setTimeout(function(){document.getElementById('hint').classList.add('off');},7000);
+</script>
+</body>
+</html>
