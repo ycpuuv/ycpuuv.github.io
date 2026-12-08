@@ -39,11 +39,14 @@
     background:rgba(14,14,26,.98);border:1px solid var(--line);border-radius:14px;padding:6px;
     box-shadow:0 24px 60px rgba(0,0,0,.6);display:none;z-index:60}
   .res.on{display:block}
-  .res a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;font-size:12.5px;
-    color:#c9c9dd}
+  .res a{display:block;padding:8px 10px;border-radius:9px;font-size:12.5px;
+    color:#d9d9e8;transition:.16s;border-bottom:1px solid rgba(150,140,190,.06)}
   .res a:hover,.res a.cur{background:rgba(224,177,132,.10);color:#f6e6d2}
-  .res a b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .res a i{font-style:normal;font-size:10px;color:#7b7b98;margin-left:auto;flex-shrink:0}
+  .res a b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .res a i{display:block;font-style:normal;font-size:10px;color:#7b7b98;margin-top:2px}
+  .res a u{display:block;text-decoration:none;font-size:11.5px;color:#8f8aa6;margin-top:2px;
+    line-height:1.55;overflow:hidden}
+  .res a u em{font-style:normal;color:#e0b184}
   .res .no{padding:10px;font-size:12px;color:var(--mu)}
   footer{text-align:center;color:#4a4a63;font-size:11.5px;line-height:2;padding:46px 20px 60px;
     border-top:1px solid rgba(150,140,190,.07);margin-top:40px}
@@ -305,22 +308,47 @@ const IDX=[{"t": "高三物理一轮复习 · 六本书导学", "u": "一轮复�
 (function(){
   var q=document.getElementById('q'),res=document.getElementById('res'),cur=-1,list=[];
   function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  var TXT=null,TXTQ=null;
+  function loadTxt(){
+    if(TXTQ)return TXTQ;
+    TXTQ=fetch('search-index.json').then(function(r){return r.json()}).then(function(j){TXT=j;return j})
+      .catch(function(){TXT={};return TXT});
+    return TXTQ;
+  }
+  function snip(u,kk){
+    if(!TXT||!TXT[u])return '';
+    var t=TXT[u],p=t.toLowerCase().indexOf(kk);
+    if(p<0)return '';
+    var a=Math.max(0,p-26),b=Math.min(t.length,p+kk.length+34);
+    var seg=esc(t.slice(a,b)),hit=esc(t.substr(p,kk.length)),out;
+    var parts=seg.split(hit);
+    out=parts.length>1?parts.join('<em>'+hit+'</em>'):seg;
+    return (a>0?'…':'')+out+(b<t.length?'…':'');
+  }
   function draw(k){
     cur=-1;list=[];
     if(!k){res.classList.remove('on');res.innerHTML='';return;}
     var kk=k.toLowerCase(),out=[];
-    for(var i=0;i<IDX.length&&out.length<40;i++){
-      var d=IDX[i];
-      if((d.t+' '+d.g+' '+d.s+' '+d.u).toLowerCase().indexOf(kk)>=0)out.push(d);
+    for(var i=0;i<IDX.length;i++){
+      var d=IDX[i],sc=0;
+      if(d.t.toLowerCase().indexOf(kk)>=0)sc=3;
+      else if((d.g+' '+d.s).toLowerCase().indexOf(kk)>=0)sc=2;
+      else if(TXT&&TXT[d.u]&&TXT[d.u].toLowerCase().indexOf(kk)>=0)sc=1;
+      if(sc)out.push({d:d,sc:sc});
     }
-    list=out.slice(0,12);
+    out.sort(function(x,y){return y.sc-x.sc});
+    list=out.slice(0,12).map(function(x){return x.d});
+    if(!TXT)loadTxt().then(function(){if(q.value.trim()===k)draw(k)});
     res.innerHTML=list.length?list.map(function(d,i){
-      return '<a href="'+d.u+'" data-i="'+i+'"><b>'+esc(d.t)+'</b><i>'+esc(d.s)+' · '+esc(d.g)+'</i></a>';
+      var sn=snip(d.u,kk);
+      return '<a href="'+d.u+'" data-i="'+i+'"><b>'+esc(d.t)+'</b><i>'+esc(d.s)+' · '+esc(d.g)+'</i>'+(sn?'<u>'+sn+'</u>':'')+'</a>';
     }).join(''):'<div class="no">没找到。试试“动量”“示波”“强基”。</div>';
     res.classList.add('on');
     if(out.length>12)res.innerHTML+='<div class="no">还有 '+(out.length-12)+' 条，请再输入一个字</div>';
   }
   q.addEventListener('input',function(){draw(q.value.trim())});
+  (function(){var u0=new URLSearchParams(location.search).get('q');
+    if(u0){q.value=u0;draw(u0.trim());}})();
   q.addEventListener('focus',function(){if(q.value.trim())draw(q.value.trim())});
   q.addEventListener('keydown',function(e){
     var as=[].slice.call(res.querySelectorAll('a'));
