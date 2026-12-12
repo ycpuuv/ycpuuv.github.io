@@ -26,6 +26,11 @@ button.ghost{background:transparent;border-color:var(--line);color:var(--dim)}
 .note{background:#0e1a2b;border-left:3px solid var(--gold);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13.5px;color:#dbe6f5}
 .note b{color:var(--gold)}
 @media(max-width:460px){h1{font-size:17px}.tab{font-size:12px;padding:5px 8px}.kv{font-size:12px;min-width:76px}}
+.lks{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.lt{color:var(--dim);font-size:12.5px;margin-bottom:8px}
+.la{display:flex;flex-wrap:wrap;gap:8px}
+.la a{color:#cfe3fb;background:#0e1a2b;border:1px solid var(--line);padding:5px 10px;border-radius:7px;font-size:13px;text-decoration:none}
+.la a:hover{border-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -46,6 +51,9 @@ button.ghost{background:transparent;border-color:var(--line);color:var(--dim)}
 </div>
 
 <div class="note" id="note"></div>
+
+<div class="lks"><div class="lt">单页版（每个模型一页，可直接投屏或发链接）</div><div class="la"><a href="gy-dual.html">动感双生</a> <a href="gy-resv.html">电阻棒·初速</a> <a href="gy-resf.html">电阻棒·恒力</a> <a href="gy-tri.html">三角导轨</a> <a href="gy-loop.html">线框进出</a> <a href="gy-emf.html">电源棒</a> <a href="gy-two.html">双棒</a> <a href="gy-cap.html">电容棒</a> <a href="gy-ind.html">电感棒</a></div></div>
+
 </div>
 
 <script>
@@ -247,15 +255,15 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 const tabs=document.getElementById('tabs');
-Object.entries(MODELS).forEach(([k,m])=>{
+if(tabs){Object.entries(MODELS).forEach(([k,m])=>{
   const b=document.createElement('button');b.className='tab';b.dataset.k=k;b.textContent=m.name;
   b.onclick=()=>initModel(k); tabs.appendChild(b);
-});
+});}
 document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'暂停':'播放';};
 document.getElementById('reset').onclick=()=>initModel(cur);
 document.getElementById('slow').onclick=e=>{slow=!slow;e.target.textContent=slow?'慢放 ×0.5 ✓':'慢放 ×0.5';};
 
-resize(); initModel(location.hash.slice(1)||'dual'); requestAnimationFrame(loop);
+resize(); initModel(window.__FIXED_MODEL__||location.hash.slice(1)||'dual'); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
