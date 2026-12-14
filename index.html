@@ -101,9 +101,16 @@
   .tile::after{content:'';position:absolute;left:14%;right:14%;top:0;height:1px;opacity:0;
     background:linear-gradient(90deg,transparent,var(--ac),transparent);transition:opacity .4s}
   .tile:hover::after{opacity:.9}
-  .tile:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--ac) 45%,transparent);
-    box-shadow:0 22px 52px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ac) 16%,transparent)}
-  .tile:hover .tglow{opacity:.30}
+  .tile:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ac) 30%,transparent);
+    box-shadow:0 12px 28px rgba(0,0,0,.28)}
+  .tile:hover .tglow{opacity:.20}
+  .tile:hover::after{opacity:.45}
+  .tagline{margin:10px 0 0;font-size:13.5px;letter-spacing:.2em;color:#d5c0a0;font-weight:400}
+  .tile h2{position:relative;display:inline-block}
+  .tile h2::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:1px;
+    background:linear-gradient(90deg,var(--ac),transparent);transform:scaleX(0);transform-origin:left;
+    transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .tile:hover h2::after{transform:scaleX(1)}
   .tic{position:relative;width:50px;height:50px;border-radius:15px;display:flex;align-items:center;
     justify-content:center;color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 32%,transparent);
     background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 14%,transparent),transparent);
@@ -155,6 +162,7 @@
 <header class="hero">
   <div class="tag">PHYSICS · 教学 · 资源</div>
   <h1>云室工作站</h1>
+  <p class="tagline">把一节课，拆到能看见为止</p>
   <p class="lead">带电粒子飞过，留下一条可见的径迹。<br><b>这里存的是那些径迹</b>——课上讲透的一个模型，课后想明白的一件事。</p>
   <div class="meta"><i>122</i> 个页面 · <i>8</i> 个板块 · 一直在补</div>
 </header>
