@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云室工作站 · 物理教学资源库</title>
+<meta name="description" content="高中物理教学资源：高三专题、按册课件、试题库、教学研究。130 个页面。">
+<style>
+:root{
+  --paper:#f6f2e9; --paper2:#efe9dc; --ink:#18251f; --ink2:#3b4a43;
+  --mute:#7d857a; --rule:#d8d1c0; --rule2:#c7bfab; --green:#2c5c4b; --rust:#8c4632;
+  --serif:"Noto Serif CJK SC","Source Han Serif SC",Songti SC,serif;
+  --sans:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(24,37,31,.028) .7px,transparent .7px);background-size:3px 3px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 26px}
+.hair{height:1px;background:var(--rule)}
+
+/* 顶栏 */
+.nav{position:sticky;top:0;z-index:30;background:rgba(246,242,233,.94);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.nav-in{max-width:1040px;margin:0 auto;padding:15px 26px;display:flex;align-items:center;gap:20px}
+.brand{font-family:var(--sans);font-size:13px;letter-spacing:.42em;font-weight:600;color:var(--ink)}
+.brand small{display:block;font-size:8.5px;letter-spacing:.34em;color:var(--mute);font-weight:400;margin-top:2px}
+.sr{position:relative;margin-left:auto;width:min(300px,44vw)}
+.sr input{width:100%;border:0;border-bottom:1px solid var(--rule2);background:transparent;
+  padding:6px 24px 6px 0;font-family:var(--serif);font-size:13.5px;color:var(--ink);outline:none;border-radius:0}
+.sr input::placeholder{color:#9aa093}
+.sr input:focus{border-color:var(--green)}
+.sr .si{position:absolute;right:2px;top:7px;font-size:12px;color:var(--mute)}
+.res{position:absolute;top:calc(100% + 10px);left:-10px;right:-10px;max-height:62vh;overflow:auto;
+  background:#fbf8f1;border:1px solid var(--rule);box-shadow:0 18px 44px rgba(30,40,34,.13);
+  display:none;z-index:50}
+.res.on{display:block}
+.res a{display:block;padding:10px 14px;border-bottom:1px solid #eee8da;font-size:13px}
+.res a:hover{background:var(--paper2)}
+.res a b{display:block;font-weight:600;font-family:var(--sans);font-size:13px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res a i{display:block;font-style:normal;font-family:var(--sans);font-size:10.5px;color:var(--mute);margin-top:2px}
+.res a u{display:block;text-decoration:none;font-size:12px;color:#6d766c;margin-top:3px;line-height:1.6}
+.res a u em{font-style:normal;background:#efe2c8;color:#5b3a1e}
+
+/* 首屏 */
+.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.55fr 1fr;gap:56px;align-items:end}
+.kicker{font-family:var(--sans);font-size:11px;letter-spacing:.3em;color:var(--mute);margin-bottom:18px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(38px,5.6vw,62px);line-height:1.18;
+  letter-spacing:.06em;color:var(--ink)}
+h1 em{font-style:normal;color:var(--green)}
+.lede{margin-top:20px;font-size:15.5px;color:var(--ink2);line-height:1.95;max-width:34em}
+.lede b{font-weight:600;color:var(--ink);border-bottom:2px solid #ddd2b8}
+.sig{margin-top:26px;font-family:var(--sans);font-size:11.5px;color:var(--mute);letter-spacing:.12em}
+.sig i{font-style:normal;color:var(--rust)}
+
+/* 最新 */
+.latest{border-left:1px solid var(--rule);padding-left:26px}
+.lt{font-family:var(--sans);font-size:11px;letter-spacing:.26em;color:var(--mute);margin-bottom:12px}
+.latest a{display:block;padding:9px 0;border-bottom:1px solid #e6dfcf;font-size:13.5px;line-height:1.6}
+.latest a:last-child{border-bottom:0}
+.latest .d{font-family:var(--sans);font-size:10.5px;color:var(--rust);letter-spacing:.08em;margin-right:8px}
+.latest a .n{background-image:linear-gradient(var(--green),var(--green));background-size:0 1px;
+  background-position:0 100%;background-repeat:no-repeat;transition:background-size .3s}
+.latest a:hover .n{background-size:100% 1px}
+
+/* 索引 */
+.idx{padding:14px 0 20px}
+.ih{display:flex;align-items:baseline;gap:14px;margin:34px 0 6px}
+.ih h2{font-family:var(--sans);font-size:11px;letter-spacing:.3em;color:var(--mute);font-weight:500}
+.ih .ln{flex:1;height:1px;background:var(--rule)}
+.row{display:grid;grid-template-columns:52px 1fr auto 74px;align-items:baseline;gap:18px;
+  padding:19px 4px;border-bottom:1px solid #e3dccb;transition:background .25s}
+.row:hover{background:rgba(44,92,75,.045)}
+.no{font-family:var(--sans);font-size:11.5px;letter-spacing:.14em;color:#a8a08c;transition:color .25s}
+.row:hover .no{color:var(--green)}
+.nm{font-size:20px;font-weight:600;letter-spacing:.04em;position:relative;display:inline-block}
+.nm::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:var(--ink);
+  transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.row:hover .nm::after{transform:scaleX(1)}
+.ds{font-size:13px;color:var(--mute);margin-top:4px;display:block;font-family:var(--serif);letter-spacing:.02em}
+.ct{font-family:var(--sans);font-size:11.5px;color:var(--mute);text-align:right;letter-spacing:.06em}
+.ar{font-family:var(--sans);font-size:12px;color:#b3aa94;text-align:right;transition:.3s}
+.row:hover .ar{color:var(--green);transform:translateX(4px)}
+
+/* 尾 */
+footer{margin-top:64px;border-top:1px solid var(--rule);padding:30px 0 54px}
+.fgrid{display:flex;gap:40px;flex-wrap:wrap;justify-content:space-between;
+  font-family:var(--sans);font-size:11.5px;color:var(--mute);letter-spacing:.08em;line-height:2}
+.fgrid b{color:var(--ink2);font-weight:500}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;gap:34px;padding:44px 0 26px}
+  .latest{border-left:0;border-top:1px solid var(--rule);padding-left:0;padding-top:18px}
+  .row{grid-template-columns:34px 1fr auto;gap:12px}
+  .ct{display:none}
+  .nm{font-size:17.5px}
+  h1{font-size:clamp(32px,8vw,44px)}
+}
+@media(max-width:420px){
+  .wrap,.nav-in{padding-left:18px;padding-right:18px}
+  .brand{letter-spacing:.3em;font-size:12px}
+  .sr{width:150px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="nav"><div class="nav-in">
+  <a class="brand" href="index.html">云室工作站<small>CLOUD CHAMBER</small></a>
+  <div class="sr">
+    <input id="q" type="search" placeholder="搜课件、题目、文章" autocomplete="off">
+    <span class="si">⌕</span>
+    <div class="res" id="res"></div>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div>
+      <div class="kicker">高中物理 · 教学资源库</div>
+      <h1>把一节课<br>拆到<em>能看见</em>为止</h1>
+      <p class="lede">从必修一到选必三，每个模型都配一个能拖参数的动画；<b>讲不清的地方，让学生自己动手看</b>。另有高三专题、真题与教学随笔，共 130 个页面。</p>
+      <div class="sig">吕建设 · 物理教师 &nbsp;|&nbsp; 山西 · 晋中 &nbsp;|&nbsp; <i>更新至 2026.12</i></div>
+    </div>
+    <div class="latest">
+      <div class="lt">最 近 更 新</div>
+      <a href="ganying-moxing.html"><span class="d">12-12</span><span class="n">电磁感应 · 九类模型动态演示</span></a>
+      <a href="wlwkw.html"><span class="d">12-09</span><span class="n">物理微课网 · 外部资源</span></a>
+      <a href="xuexi-lilun.html"><span class="d">12-08</span><span class="n">被验证有效的学习理论 · 一页纸</span></a>
+      <a href="yilun-fuxi.html"><span class="d">12-08</span><span class="n">高三一轮复习 · 课堂结构</span></a>
+      <a href="zuisu-jiangxian.html"><span class="d">12-08</span><span class="n">最速降线：直线最短？</span></a>
+      <a href="yuanzi-taitai.html"><span class="d">12-08</span><span class="n">原子的台阶 · 能级与光谱</span></a>
+    </div>
+  </section>
+
+  <div class="hair"></div>
+
+  <section class="idx">
+    <div class="ih"><h2>索 引</h2><span class="ln"></span></div>
+
+    <a class="row" href="sec-gaosan.html"><span class="no">01</span>
+      <span><span class="nm">高三专区</span><span class="ds">真题 · 一轮 · 压轴 · 冲刺</span></span>
+      <span class="ct">19 页</span><span class="ar">→</span></a>
+
+    <a class="row" href="sec-kejian.html"><span class="no">02</span>
+      <span><span class="nm">物理课件</span><span class="ds">按册 · 按章 · 按模型，六个模块全覆盖</span></span>
+      <span class="ct">74 页</span><span class="ar">→</span></a>
+
+    <a class="row" href="sec-shiti.html"><span class="no">03</span>
+      <span><span class="nm">试题与试卷</span><span class="ds">整卷、答案、答题卡分开存，按学年标好</span></span>
+      <span class="ct">2 页</span><span class="ar">→</span></a>
+
+    <a class="row" href="sec-jiaoyan.html"><span class="no">04</span>
+      <span><span class="nm">教学研究</span><span class="ds">备课 · 课标 · 教案 · 随笔</span></span>
+      <span class="ct">14 页</span><span class="ar">→</span></a>
+
+    <a class="row" href="sec-shipin.html"><span class="no">05</span>
+      <span><span class="nm">课堂视频</span><span class="ds">两分钟一个知识点，回家补看</span></span>
+      <span class="ct">5 页</span><span class="ar">→</span></a>
+
+    <a class="row" href="sec-gongju.html"><span class="no">06</span>
+      <span><span class="nm">工具与资源</span><span class="ds">游标卡尺、外部仿真、常用链接</span></span>
+      <span class="ct">7 页</span><span class="ar">→</span></a>
+
+    <a class="row" href="sec-xinli.html"><span class="no">07</span>
+      <span><span class="nm">心理与规划</span><span class="ds">个案 · 读书 · 人生设计</span></span>
+      <span class="ct">3 页</span><span class="ar">→</span></a>
+
+    <a class="row" href="sec-other.html"><span class="no">08</span>
+      <span><span class="nm">未归类</span><span class="ds">待整理的零散页面</span></span>
+      <span class="ct">4 页</span><span class="ar">→</span></a>
+  </section>
+
+</div>
+
+<footer><div class="wrap"><div class="fgrid">
+  <div><b>云室工作站</b><br>教师自用资源库<br>不上广告，不设登录</div>
+  <div><b>使用</b><br>手机直接打开<br>投影建议横屏 1024 以上</div>
+  <div><b>联系</b><br>公众号「寒江钓雪」<br>微信名「光年之外」</div>
+</div></div></footer>
+
+<script>
+const q=document.getElementById('q'),res=document.getElementById('res');
+let IDX=null,timer=null;
+async function load(){ if(IDX)return IDX;
+  try{ const r=await fetch('search-index.json'); IDX=Object.entries(await r.json()).map(([u,t])=>({u,t})); }
+  catch(e){ IDX=[]; } return IDX; }
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function snip(t,k){ const i=t.toLowerCase().indexOf(k); if(i<0)return esc(t.slice(0,90));
+  const a=Math.max(0,i-32),b=Math.min(t.length,i+k.length+46);
+  return (a>0?'…':'')+esc(t.slice(a,i))+'<em>'+esc(t.slice(i,i+k.length))+'</em>'+esc(t.slice(i+k.length,b))+'…'; }
+q.addEventListener('focus',()=>{load();});
+q.addEventListener('input',()=>{ clearTimeout(timer); timer=setTimeout(async()=>{
+  const k=q.value.trim().toLowerCase(); if(k.length<1){res.classList.remove('on');res.innerHTML='';return;}
+  const list=await load();
+  const hit=list.filter(x=>x.t.toLowerCase().includes(k)).slice(0,8);
+  res.innerHTML=hit.length?hit.map(x=>`<a href="${x.u}"><b>${esc(x.t)}</b><u>${snip(x.t,k)}</u></a>`).join('')
+    :'<div style="padding:12px;font-size:12.5px;color:#8a9186">没有找到，换个词试试</div>';
+  res.classList.add('on');
+},110);});
+if(innerWidth<520){q.placeholder='搜索';}
+addEventListener('resize',()=>{q.placeholder=innerWidth<520?'搜索':'搜课件、题目、文章';});
+document.addEventListener('click',e=>{ if(!e.target.closest('.sr'))res.classList.remove('on'); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape')res.classList.remove('on');
+  if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();} });
+</script>
+</body>
+</html>
