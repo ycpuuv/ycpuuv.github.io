@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配速法：正交电磁场中的带电粒子 · 2024 甘肃卷第 15 题</title>
+<style>
+:root{--bg:#07070f;--panel:#0e1220;--line:#1e2436;--fg:#e8eaf2;--mu:#8b93ab;
+--gold:#e0b184;--blue:#6fd7e8;--green:#7ddc9a;--red:#ff8f8f;--purple:#b39cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;letter-spacing:.5px;margin:6px 0 4px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:18px}
+h2{font-size:18px;margin:30px 0 10px;padding-left:10px;border-left:3px solid var(--gold);letter-spacing:.3px}
+p{font-size:14.5px;margin:8px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.q{font-size:14.5px;line-height:1.95}
+.q b{color:var(--gold)}
+.figbox{background:#0a0e1a;border:1px solid var(--line);border-radius:10px;padding:8px;margin:12px 0;text-align:center}
+svg{max-width:100%;height:auto}
+canvas{display:block;width:100%;border-radius:8px;background:#0a0e1a}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0 4px;font-size:14px}
+.ctrl label{color:var(--mu);display:flex;align-items:center;gap:8px}
+input[type=range]{width:150px;accent-color:#e0b184}
+.val{color:var(--gold);font-variant-numeric:tabular-nums;min-width:46px;display:inline-block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{background:#141a2c;color:#dfe4f2;border:1px solid #2a3350;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--gold);color:#fff}
+button.on{background:#2a2233;border-color:var(--gold);color:var(--gold)}
+.ans{display:none;border-left:3px solid var(--green);background:#0c1622;padding:10px 14px;margin:10px 0;border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.95}
+.ans.on{display:block}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.kv{background:#0b1020;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13.5px;min-width:96px}
+.kv span{color:var(--mu);font-size:11.5px;display:block}
+.kv b{color:var(--gold);font-variant-numeric:tabular-nums}
+.fx{font-family:"Times New Roman",serif;font-style:italic}
+.formula{font-family:"Times New Roman",serif;font-size:16px;text-align:center;margin:10px 0;color:#f0e6d8}
+.tip{font-size:13.5px;color:#b9c1d6;background:#0c1424;border-left:3px solid var(--blue);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.quiz{background:#0d1322;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14.5px}
+@media(max-width:480px){h1{font-size:18.5px}h2{font-size:16px}input[type=range]{width:110px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>配速法：正交电磁场中的带电粒子</h1>
+<div class="sub">2024 年甘肃卷第 15 题 · 课件 · 拖动滑块看分解过程</div>
+
+<h2>一、原题</h2>
+<div class="card q">
+质谱仪是科学研究中的重要仪器，其原理如图所示。Ⅰ为粒子加速器，加速电压为 <span class="fx">U</span>；Ⅱ为速度选择器，匀强电场的电场强度大小为 <span class="fx">E</span><sub>1</sub>，方向沿纸面向下，匀强磁场的磁感应强度大小为 <span class="fx">B</span><sub>1</sub>，方向垂直纸面向里；Ⅲ为偏转分离器，匀强磁场的磁感应强度大小为 <span class="fx">B</span><sub>2</sub>，方向垂直纸面向里。从 <span class="fx">S</span> 点释放初速度为零的带电粒子（不计重力），加速后进入速度选择器做直线运动，再由 <span class="fx">O</span> 点进入分离器做圆周运动，最后打到照相底片的 <span class="fx">P</span> 点处。
+</div>
+
+<div class="figbox">
+<svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" width="640">
+  <!-- 加速器 I -->
+  <line x1="70" y1="60" x2="70" y2="240" stroke="#8b93ab" stroke-width="2"/>
+  <line x1="120" y1="60" x2="120" y2="240" stroke="#8b93ab" stroke-width="2"/>
+  <line x1="84" y1="92" x2="106" y2="92" stroke="#e0b184" stroke-width="1.6"/>
+  <path d="M106 92 l-8 -4 v8 z" fill="#e0b184"/>
+  <line x1="84" y1="208" x2="106" y2="208" stroke="#e0b184" stroke-width="1.6"/>
+  <path d="M84 208 l8 -4 v8 z" fill="#e0b184"/>
+  <text x="64" y="278" fill="#e0b184" font-size="14" font-family="serif">Ⅰ 加速器</text>
+  <text x="88" y="50" fill="#e0b184" font-size="14" font-family="serif">U</text>
+  <circle cx="56" cy="172" r="3.5" fill="#e8eaf2"/>
+  <text x="36" y="176" fill="#e8eaf2" font-size="14" font-family="serif">S</text>
+  <path d="M60 172 h40" stroke="#6fd7e8" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <!-- 速度选择器 II -->
+  <rect x="120" y="60" width="230" height="180" fill="none" stroke="#2a3350"/>
+  <g stroke="#4b5a7a" stroke-width="1">
+   <path d="M150 84 l6 6 m0 -6 l-6 6"/><path d="M190 84 l6 6 m0 -6 l-6 6"/><path d="M230 84 l6 6 m0 -6 l-6 6"/><path d="M270 84 l6 6 m0 -6 l-6 6"/><path d="M310 84 l6 6 m0 -6 l-6 6"/>
+   <path d="M150 124 l6 6 m0 -6 l-6 6"/><path d="M190 124 l6 6 m0 -6 l-6 6"/><path d="M230 124 l6 6 m0 -6 l-6 6"/><path d="M270 124 l6 6 m0 -6 l-6 6"/><path d="M310 124 l6 6 m0 -6 l-6 6"/>
+   <path d="M150 206 l6 6 m0 -6 l-6 6"/><path d="M190 206 l6 6 m0 -6 l-6 6"/><path d="M230 206 l6 6 m0 -6 l-6 6"/><path d="M270 206 l6 6 m0 -6 l-6 6"/><path d="M310 206 l6 6 m0 -6 l-6 6"/>
+  </g>
+  <g stroke="#7ddc9a" stroke-width="1.4">
+   <line x1="170" y1="100" x2="170" y2="130"/><path d="M170 130 l-4 -8 h8 z" fill="#7ddc9a"/>
+   <line x1="250" y1="100" x2="250" y2="130"/><path d="M250 130 l-4 -8 h8 z" fill="#7ddc9a"/>
+   <line x1="170" y1="196" x2="170" y2="226"/><path d="M170 226 l-4 -8 h8 z" fill="#7ddc9a"/>
+   <line x1="250" y1="196" x2="250" y2="226"/><path d="M250 226 l-4 -8 h8 z" fill="#7ddc9a"/>
+  </g>
+  <text x="132" y="58" fill="#7ddc9a" font-size="14" font-family="serif">E₁</text>
+  <text x="300" y="72" fill="#b39cff" font-size="14" font-family="serif">B₁</text>
+  <text x="176" y="278" fill="#6fd7e8" font-size="14" font-family="serif">Ⅱ 速度选择器</text>
+  <path d="M124 172 h226" stroke="#6fd7e8" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <circle cx="350" cy="172" r="3.5" fill="#e0b184"/>
+  <text x="340" y="158" fill="#e0b184" font-size="14" font-family="serif">O</text>
+  <!-- 分离器 III -->
+  <rect x="350" y="60" width="230" height="180" fill="none" stroke="#2a3350"/>
+  <g stroke="#4b5a7a" stroke-width="1">
+   <path d="M380 84 l6 6 m0 -6 l-6 6"/><path d="M420 84 l6 6 m0 -6 l-6 6"/><path d="M460 84 l6 6 m0 -6 l-6 6"/><path d="M500 84 l6 6 m0 -6 l-6 6"/><path d="M540 84 l6 6 m0 -6 l-6 6"/>
+   <path d="M380 124 l6 6 m0 -6 l-6 6"/><path d="M420 124 l6 6 m0 -6 l-6 6"/><path d="M460 124 l6 6 m0 -6 l-6 6"/><path d="M500 124 l6 6 m0 -6 l-6 6"/><path d="M540 124 l6 6 m0 -6 l-6 6"/>
+   <path d="M380 206 l6 6 m0 -6 l-6 6"/><path d="M420 206 l6 6 m0 -6 l-6 6"/><path d="M460 206 l6 6 m0 -6 l-6 6"/><path d="M500 206 l6 6 m0 -6 l-6 6"/><path d="M540 206 l6 6 m0 -6 l-6 6"/>
+  </g>
+  <text x="548" y="72" fill="#b39cff" font-size="14" font-family="serif">B₂</text>
+  <path d="M350 172 A 55 55 0 0 1 405 117" fill="none" stroke="#6fd7e8" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <line x1="350" y1="60" x2="350" y2="240" stroke="#8b93ab" stroke-width="2"/>
+  <circle cx="405" cy="117" r="3.5" fill="#ff8f8f"/>
+  <text x="412" y="112" fill="#ff8f8f" font-size="14" font-family="serif">P</text>
+  <text x="392" y="278" fill="#6fd7e8" font-size="14" font-family="serif">Ⅲ 偏转分离器</text>
+</svg>
+</div>
+
+<div class="card q">
+<p><b>(1)</b> 粒子带正电还是负电？求粒子的比荷。</p>
+<p><b>(2)</b> 求 <span class="fx">O</span> 点到 <span class="fx">P</span> 点的距离。</p>
+<p><b>(3)</b> 若速度选择器Ⅱ中电场强度变为 <span class="fx">E</span><sub>2</sub>（略大于 <span class="fx">E</span><sub>1</sub>），方向不变，粒子恰好垂直打在速度选择器右挡板的 <span class="fx">O′</span> 点。求粒子打在 <span class="fx">O′</span> 点的速度大小。</p>
+</div>
+
+<h2>二、为什么要“配速”</h2>
+<p>只有磁场时，粒子做匀速圆周运动，半径 <span class="fx">r = mv/(qB)</span>。一旦再加上一个与磁场垂直的恒力（电场力 <span class="fx">qE</span> 或重力 <span class="fx">mg</span>），运动方程变成</p>
+<div class="formula">m a = qE + q v × B</div>
+<p>右边两项互相牵扯：电场让粒子加速，磁场又把速度掰弯。<b>直接积分几乎做不出来</b>，但有一个巧办法。</p>
+<div class="tip"><b>配速法的核心一句：</b>选一个速度 <span class="fx">v</span><sub>0</sub>，让电场力恰好被洛伦兹力抵消（<span class="fx">qE = qv</span><sub>0</sub><span class="fx">B</span>，即 <span class="fx">v</span><sub>0</sub><span class="fx">=E/B</span>）。把真实速度写成 <span class="fx">v = v</span><sub>0</sub><span class="fx">+u</span>，于是运动 = <b>匀速直线漂移 + 匀速圆周运动</b>，两个都熟，加起来就是轨迹。</div>
+<p>下面这张图可以拖：改变粒子进入时的速度 <span class="fx">v</span><sub>1</sub>，看“漂移 + 圆周”怎么合成一条摆线。</p>
+
+<div class="figbox">
+  <canvas id="cv"></canvas>
+</div>
+<div class="hud" id="hud"></div>
+<div class="ctrl">
+  <label>进入速度 v₁ <input id="s1" type="range" min="20" max="320" value="90"><span class="val" id="v1v">0.90</span></label>
+  <label>字段比 E/B（即 v₀） <input id="s2" type="range" min="20" max="320" value="160"><span class="val" id="v0v">1.60</span></label>
+  <button id="tg" class="on">显示分解</button>
+  <button id="rs">重置</button>
+</div>
+
+<h2>三、三问的思路</h2>
+
+<div class="card">
+<p><b>(1)</b> 速度选择器里电场向下。粒子要沿直线穿过，洛伦兹力必须向上。右手判：速度向右、磁场向里，正电荷受的力向上，与电场力反向，能平衡。<b>所以带正电。</b></p>
+<button onclick="shw('a1')">看第(1)问解答</button>
+<div class="ans" id="a1">
+匀速穿过：<span class="fx">qv</span><sub>0</sub><span class="fx">B</span><sub>1</sub> <span class="fx">= qE</span><sub>1</sub>，得 <span class="fx">v</span><sub>0</sub> <span class="fx">= E</span><sub>1</sub><span class="fx">/B</span><sub>1</sub>。<br>
+加速段：<span class="fx">qU = ½mv</span><sub>0</sub><sup>2</sup>，所以<br>
+<div class="formula"><span class="fx">q/m = v</span><sub>0</sub><sup>2</sup><span class="fx">/(2U) = E</span><sub>1</sub><sup>2</sup><span class="fx">/(2UB</span><sub>1</sub><sup>2</sup><span class="fx">)</span><br><span style="font-family:'PingFang SC'">比荷 = E₁² /（2 U B₁²）</span></div>
+</div>
+</div>
+
+<div class="card">
+<p><b>(2)</b> 进分离器时速度还是 <span class="fx">v</span><sub>0</sub>，磁场 <span class="fx">B</span><sub>2</sub> 只提供洛伦兹力，做半个圆周打到 <span class="fx">P</span>，所以 <span class="fx">OP</span> 是直径。</p>
+<button onclick="shw('a2')">看第(2)问解答</button>
+<div class="ans" id="a2">
+半径 <span class="fx">r = mv</span><sub>0</sub><span class="fx">/(qB</span><sub>2</sub><span class="fx">)</span>，于是
+<div class="formula"><span class="fx">OP = 2r = 4UB</span><sub>1</sub><span class="fx">/(E</span><sub>1</sub><span class="fx">B</span><sub>2</sub><span class="fx">)</span></div>
+把第(1)问的比荷代进去就行，不用另记公式。
+</div>
+</div>
+
+<div class="card">
+<p><b>(3)</b> 这一问是配速法的主场。取漂移速度 <span class="fx">v</span><sub>0</sub><span class="fx">′ = E</span><sub>2</sub><span class="fx">/B</span><sub>1</sub>（比原来大），而粒子进入时的速度还是 <span class="fx">v</span><sub>1</sub><span class="fx"> = E</span><sub>1</sub><span class="fx">/B</span><sub>1</sub>。于是相对速度</p>
+<div class="formula"><span class="fx">u = v</span><sub>1</sub><span class="fx"> − v</span><sub>0</sub><span class="fx">′ = (E</span><sub>1</sub><span class="fx"> − E</span><sub>2</sub><span class="fx">)/B</span><sub>1</sub>，方向向左</div>
+<p>在随 <span class="fx">v</span><sub>0</sub><span class="fx">′</span> 平动的参考系里，粒子只受磁场力，做半径为 <span class="fx">r = mu/(qB</span><sub>1</sub><span class="fx">)</span> 的圆周运动。半个周期后，相对速度从“向左”转成“向右”，此时</p>
+<div class="formula"><span class="fx">v = v</span><sub>0</sub><span class="fx">′ + u = (2E</span><sub>2</sub><span class="fx"> − E</span><sub>1</sub><span class="fx">)/B</span><sub>1</sub></div>
+<p>速度水平向右，正好垂直打在竖直挡板上。这就是“恰好垂直”的意思——<b>它不是碰巧，是半个周期。</b></p>
+<button onclick="shw('a3')">看第(3)问的另一种验算</button>
+<div class="ans" id="a3">
+用能量也可验：下落高度 <span class="fx">h = 2r</span>，电场做功 <span class="fx">qE</span><sub>2</sub><span class="fx">·h</span>，由动能定理<br>
+<span class="fx">qE</span><sub>2</sub><span class="fx">·2mu/(qB</span><sub>1</sub><span class="fx">) = ½m(v</span><sub>0</sub><span class="fx">′+u)</span><sup>2</sup><span class="fx"> − ½m(v</span><sub>0</sub><span class="fx">′−u)</span><sup>2</sup> = 2mv</span><sub>0</sub><span class="fx">′u</span><br>
+左边 = <span class="fx">2muE</span><sub>2</sub><span class="fx">/B</span><sub>1</sub><span class="fx"> = 2muv</span><sub>0</sub><span class="fx">′</span>，两边相等，自洽。两个方法给同一个答案。
+</div>
+</div>
+
+<h2>四、小练</h2>
+<div class="quiz">
+<p><b>练 1</b>　同样的正交场里，若粒子进入速度 <span class="fx">v</span><sub>1</sub> 恰好等于 <span class="fx">E/B</span>，轨迹是什么？</p>
+<button onclick="shw('b1')">看答案</button>
+<div class="ans" id="b1">直线。<span class="fx">u = 0</span>，圆周部分退化为一点，只剩匀速漂移。</div>
+</div>
+<div class="quiz">
+<p><b>练 2</b>　若 <span class="fx">v</span><sub>1</sub> 大于 <span class="fx">E/B</span>，粒子向上偏还是向下偏？它的轨迹叫什么？</p>
+<button onclick="shw('b2')">看答案</button>
+<div class="ans" id="b2">向上偏（电场力拉不过洛伦兹力）。轨迹仍是摆线，只是拱起方向相反；上拱的最高点距轴线 <span class="fx">2|u|/ω</span>，回不到原高度就是普通摆线的一个周期。</div>
+</div>
+
+<div class="tip"><b>最后一句：</b>配速法不是新公式，是<b>换一个参考系</b>。凡是“恒力 + 磁场”的组合——电场、重力、两者都有——都可以先找一个让力平衡的速度，剩下的就只是圆周。</div>
+</div>
+
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=900,H=420,DPR=Math.min(devicePixelRatio||1,2);
+function resize(){const w=cv.parentElement.clientWidth-16;W=Math.max(320,w);H=Math.round(W*0.46);
+  cv.width=W*DPR;cv.height=H*DPR;cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',()=>{resize();draw();});
+
+let v1=0.9,v0=1.6,t=0,showDec=true,playing=true,last=0;
+const s1=document.getElementById('s1'),s2=document.getElementById('s2');
+function upd(){v1=+s1.value/100;v0=+s2.value/100;
+  document.getElementById('v1v').textContent=v1.toFixed(2);
+  document.getElementById('v0v').textContent=v0.toFixed(2);
+  t=0;draw();}
+s1.oninput=upd;s2.oninput=upd;
+document.getElementById('tg').onclick=e=>{showDec=!showDec;e.target.classList.toggle('on',showDec);draw();};
+document.getElementById('rs').onclick=()=>{s1.value=160;s2.value=160;upd();};
+
+function toPx(x,y){ // 世界→屏幕
+  const sx=W*0.08+ x*sc, sy=H*0.52 - y*sc; return [sx,sy];
+}
+let sc=60;
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  sc=Math.min(W/12,H/6.2);
+  // 磁场叉号
+  ctx.strokeStyle='#2f3a52';ctx.lineWidth=1;
+  for(let x=W*0.06;x<W*0.96;x+=34)for(let y=26;y<H-14;y+=34){
+    ctx.beginPath();ctx.moveTo(x-3.5,y-3.5);ctx.lineTo(x+3.5,y+3.5);ctx.moveTo(x+3.5,y-3.5);ctx.lineTo(x-3.5,y+3.5);ctx.stroke();
+  }
+  // 电场方向
+  ctx.strokeStyle='rgba(125,220,154,.22)';ctx.fillStyle='rgba(125,220,154,.22)';
+  for(let x=W*0.08;x<W*0.95;x+=150){
+    ctx.beginPath();ctx.moveTo(x,26);ctx.lineTo(x,H-26);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,H-26);ctx.lineTo(x-5,H-38);ctx.lineTo(x+5,H-38);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle='rgba(125,220,154,.65)';ctx.font='13px serif';ctx.fillText('E ↓',W-40,H-24);
+  // 轨迹（解析解）
+  const w=1; // qB/m = 1
+  const u=v1-v0;
+  ctx.beginPath();
+  for(let tt=0;tt<=t;tt+=0.01){
+    const x=v0*tt+(u/w)*Math.sin(w*tt), y=(u/w)*(1-Math.cos(w*tt));
+    const [px,py]=toPx(x,y);
+    tt===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  }
+  ctx.strokeStyle='#6fd7e8';ctx.lineWidth=2.6;ctx.stroke();
+  // 漂移轴
+  const [x0p,y0p]=toPx(0,0);const [x1p,_]=toPx(v0*6,0);
+  ctx.setLineDash([6,5]);ctx.strokeStyle='rgba(224,177,132,.55)';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(x0p,y0p);ctx.lineTo(Math.min(x1p,W-10),y0p);ctx.stroke();ctx.setLineDash([]);
+  // 当前点
+  const cx=v0*t+(u/w)*Math.sin(w*t), cy=(u/w)*(1-Math.cos(w*t));
+  const [px,py]=toPx(cx,cy);
+  if(showDec){
+    // 圆（相对运动）
+    const [ocx,ocy]=toPx(v0*t, u/w); // 圆心：漂移位置 + (0,u)
+    ctx.strokeStyle='rgba(179,156,255,.75)';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(ocx,ocy,Math.abs(u/w)*sc,0,Math.PI*2);ctx.stroke();
+    // 圆心
+    ctx.fillStyle='#b39cff';ctx.beginPath();ctx.arc(ocx,ocy,3,0,7);ctx.fill();
+    // 相对速度箭头
+    const uxv=(u)*Math.cos(w*t), uyv=(u)*Math.sin(w*t);
+    arrow(px,py,uxv*sc*0.55,uyv*sc*0.55,'#b39cff','u');
+    // 漂移速度箭头
+    arrow(px,py,v0*sc*0.55,0,'#e0b184','v₀');
+  }
+  // 合速度箭头
+  arrow(px,py,(v0+u*Math.cos(w*t))*sc*0.55,(u*Math.sin(w*t))*sc*0.55,'#7ddc9a','v');
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,py,4.5,0,7);ctx.fill();
+  hud(u);
+}
+function arrow(x,y,dx,dy,color,label){
+  if(Math.abs(dx)+Math.abs(dy)<4)return;
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();
+  const a=Math.atan2(dy,dx);
+  ctx.beginPath();ctx.moveTo(x+dx,y+dy);
+  ctx.lineTo(x+dx-9*Math.cos(a-0.4),y+dy-9*Math.sin(a-0.4));
+  ctx.lineTo(x+dx-9*Math.cos(a+0.4),y+dy-9*Math.sin(a+0.4));
+  ctx.closePath();ctx.fill();
+  if(label!=='v'){ctx.font='13px serif';const off=label==='v₀'?14:10;ctx.fillText(label,x+dx*0.5+4,y+dy*0.5+off);}
+}
+function hud(u){
+  document.getElementById('hud').innerHTML=
+   `<div class="kv"><span>漂移 v₀</span><b>${v0.toFixed(2)}</b></div>
+    <div class="kv"><span>相对 u</span><b>${u.toFixed(2)}</b></div>
+    <div class="kv"><span>圆周半径 r</span><b>${Math.abs(u).toFixed(2)}</b></div>
+    <div class="kv"><span>t / T</span><b>${(t/(2*Math.PI)).toFixed(2)}</b></div>`;
+}
+function loop(ts){
+  if(!last)last=ts;
+  let dt=Math.min((ts-last)/1000,0.05);last=ts;
+  t+=dt*0.9; if(t>9)t=0;
+  draw();requestAnimationFrame(loop);
+}
+function shw(id){document.getElementById(id).classList.toggle('on');}
+resize();draw();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
