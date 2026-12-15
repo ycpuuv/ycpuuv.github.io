@@ -168,7 +168,7 @@ function resize(){const w=cv.parentElement.clientWidth-16;W=Math.max(320,w);H=Ma
   cv.width=W*DPR;cv.height=H*DPR;cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
 addEventListener('resize',()=>{resize();draw();});
 
-let v1=0,v0=1.6,t=0,showDec=true,playing=true,last=0;
+let v1=0,v0=1.6,t=+(new URLSearchParams(location.search).get('t')||0),showDec=true,playing=true,last=0;
 const s1=document.getElementById('s1'),s2=document.getElementById('s2');
 
 const PRESETS=[
@@ -199,13 +199,13 @@ document.getElementById('tg').onclick=e=>{showDec=!showDec;e.target.classList.to
 
 
 function toPx(x,y){ // 世界→屏幕
-  const sx=W*0.08+ x*sc, sy=H*0.52 - y*sc; return [sx,sy];
+  const sx=W*0.08+ x*sc, sy=H*0.30 - y*sc; return [sx,sy];
 }
 let sc=60;
 
 function draw(){
   ctx.clearRect(0,0,W,H);
-  sc=Math.min(W/12,H/6.2);
+  sc=Math.min(W/12,(H*0.64)/3.4);
   // 磁场叉号
   ctx.strokeStyle='#2f3a52';ctx.lineWidth=1;
   for(let x=W*0.06;x<W*0.96;x+=34)for(let y=26;y<H-14;y+=34){
