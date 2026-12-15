@@ -20,6 +20,11 @@ p{font-size:14.5px;margin:8px 0}
 .figbox{background:#0a0e1a;border:1px solid var(--line);border-radius:10px;padding:8px;margin:12px 0;text-align:center}
 svg{max-width:100%;height:auto}
 canvas{display:block;width:100%;border-radius:8px;background:#0a0e1a}
+#figwrap.fakefs{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#0a0e1a;border:0;border-radius:0;padding:8px 10px}
+#figwrap.fakefs .hud{width:100%;justify-content:center}
+#figwrap:fullscreen{display:flex;flex-direction:column;justify-content:center;align-items:center;background:#0a0e1a;border:0;border-radius:0;padding:8px 10px}
+#figwrap:fullscreen canvas{width:100%;max-width:1600px}
+#figwrap:fullscreen .hud{width:100%;max-width:1600px;justify-content:center;margin-top:10px}
 .ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0 4px;font-size:14px}
 .ctrl label{color:var(--mu);display:flex;align-items:center;gap:8px}
 input[type=range]{width:150px;accent-color:#e0b184}
@@ -113,12 +118,12 @@ button.on{background:#2a2233;border-color:var(--gold);color:var(--gold)}
 
 <div class="btns" id="presets"></div>
 
-<div class="figbox"><canvas id="cv"></canvas></div>
-<div class="hud" id="hud"></div>
+<div class="figbox" id="figwrap"><canvas id="cv"></canvas><div class="hud" id="hud"></div></div>
 <div class="ctrl">
   <label>进入速度 v₁ <input id="s1" type="range" min="0" max="320" value="0"><span class="val" id="v1v">0.00</span></label>
   <label>场比 E/B = v₀ <input id="s2" type="range" min="40" max="320" value="160"><span class="val" id="v0v">1.60</span></label>
   <button id="tg" class="on">显示分解</button>
+  <button id="fs">全屏</button>
 </div>
 <p style="color:#8b93ab;font-size:13px;margin-top:4px">按钮给的是几种关键速度，拖滑块可以看中间状态。</p>
 
@@ -164,10 +169,13 @@ button.on{background:#2a2233;border-color:var(--gold);color:var(--gold)}
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=900,H=420,DPR=Math.min(devicePixelRatio||1,2);
-function resize(){const w=cv.parentElement.clientWidth-16;W=Math.max(320,w);H=Math.round(W*0.46);
+function resize(){const w=cv.parentElement.clientWidth-16;W=Math.max(320,w);
+  const big=document.fullscreenElement||document.getElementById('figwrap').classList.contains('fakefs');
+  H=big?Math.max(260,innerHeight-120):Math.round(W*0.46);
   cv.width=W*DPR;cv.height=H*DPR;cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
 addEventListener('resize',()=>{resize();draw();});
 
+let sc=60;
 let v1=0,v0=1.6,t=+(new URLSearchParams(location.search).get('t')||0),showDec=true,playing=true,last=0;
 const s1=document.getElementById('s1'),s2=document.getElementById('s2');
 
@@ -195,17 +203,23 @@ function upd(){v1=+s1.value/100;v0=+s2.value/100;
   document.getElementById('v0v').textContent=v0.toFixed(2);
   t=0;draw();}
 s1.oninput=upd;s2.oninput=upd;
+(function(){const q=new URLSearchParams(location.search);
+ if(q.get('v1'))s1.value=Math.round(+q.get('v1')*100);
+ if(q.get('v0'))s2.value=Math.round(+q.get('v0')*100);
+ v1=+s1.value/100;v0=+s2.value/100;
+ document.getElementById('v1v').textContent=v1.toFixed(2);
+ document.getElementById('v0v').textContent=v0.toFixed(2);
+ t=+(q.get('t')||0);draw();})();
 document.getElementById('tg').onclick=e=>{showDec=!showDec;e.target.classList.toggle('on',showDec);draw();};
 
 
 function toPx(x,y){ // 世界→屏幕
-  const sx=W*0.08+ x*sc, sy=H*0.30 - y*sc; return [sx,sy];
+  const sx=W*0.08+ x*sc, sy=H*0.5 - y*sc; return [sx,sy];
 }
-let sc=60;
 
 function draw(){
   ctx.clearRect(0,0,W,H);
-  sc=Math.min(W/12,(H*0.64)/3.4);
+  sc=Math.min(W/12,(H*0.86)/6.6);
   // 磁场叉号
   ctx.strokeStyle='#2f3a52';ctx.lineWidth=1;
   for(let x=W*0.06;x<W*0.96;x+=34)for(let y=26;y<H-14;y+=34){
@@ -264,7 +278,7 @@ function arrow(x,y,dx,dy,color,label){
   ctx.lineTo(x+dx-9*Math.cos(a-0.4),y+dy-9*Math.sin(a-0.4));
   ctx.lineTo(x+dx-9*Math.cos(a+0.4),y+dy-9*Math.sin(a+0.4));
   ctx.closePath();ctx.fill();
-  if(label!=='v'){ctx.font='13px serif';const off=label==='v₀'?14:10;ctx.fillText(label,x+dx*0.5+4,y+dy*0.5+off);}
+  if(label!=='v'){ctx.font='13px serif';const off=label==='v₀'?-9:18;ctx.fillText(label,x+dx*0.5+4,y+dy*0.5+off);}
 }
 function hud(u){
   document.getElementById('hud').innerHTML=
@@ -280,6 +294,10 @@ function loop(ts){
   draw();requestAnimationFrame(loop);
 }
 function shw(id){document.getElementById(id).classList.toggle('on');}
+document.getElementById('fs').onclick=()=>{const el=document.getElementById('figwrap');
+  if(document.fullscreenElement){document.exitFullscreen();return;}
+  if(el.requestFullscreen){el.requestFullscreen();} else {el.classList.toggle('fakefs');setTimeout(()=>{resize();draw();},60);} };
+document.addEventListener('fullscreenchange',()=>{setTimeout(()=>{resize();draw();},60);});
 resize();draw();requestAnimationFrame(loop);
 </script>
 </body>
