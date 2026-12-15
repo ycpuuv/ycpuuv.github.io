@@ -106,57 +106,43 @@ button.on{background:#2a2233;border-color:var(--gold);color:var(--gold)}
 <p><b>(3)</b> 若速度选择器Ⅱ中电场强度变为 <span class="fx">E</span><sub>2</sub>（略大于 <span class="fx">E</span><sub>1</sub>），方向不变，粒子恰好垂直打在速度选择器右挡板的 <span class="fx">O′</span> 点。求粒子打在 <span class="fx">O′</span> 点的速度大小。</p>
 </div>
 
-<h2>二、为什么要“配速”</h2>
-<p>只有磁场时，粒子做匀速圆周运动，半径 <span class="fx">r = mv/(qB)</span>。一旦再加上一个与磁场垂直的恒力（电场力 <span class="fx">qE</span> 或重力 <span class="fx">mg</span>），运动方程变成</p>
-<div class="formula">m a = qE + q v × B</div>
-<p>右边两项互相牵扯：电场让粒子加速，磁场又把速度掰弯。<b>直接积分几乎做不出来</b>，但有一个巧办法。</p>
-<div class="tip"><b>配速法的核心一句：</b>选一个速度 <span class="fx">v</span><sub>0</sub>，让电场力恰好被洛伦兹力抵消（<span class="fx">qE = qv</span><sub>0</sub><span class="fx">B</span>，即 <span class="fx">v</span><sub>0</sub><span class="fx">=E/B</span>）。把真实速度写成 <span class="fx">v = v</span><sub>0</sub><span class="fx">+u</span>，于是运动 = <b>匀速直线漂移 + 匀速圆周运动</b>，两个都熟，加起来就是轨迹。</div>
-<p>下面这张图可以拖：改变粒子进入时的速度 <span class="fx">v</span><sub>1</sub>，看“漂移 + 圆周”怎么合成一条摆线。</p>
+<h2>二、方法：配速</h2>
+<div class="tip">取 <span class="fx">v</span><sub>0</sub><span class="fx"> = E/B</span>，让电场力被洛伦兹力<b>抵消</b>。<br>
+真实速度拆成 <span class="fx">v = v</span><sub>0</sub><span class="fx"> + u</span>：<span class="fx">v</span><sub>0</sub> 直走，<span class="fx">u</span> 转圈。<br>
+轨迹 = <b>直线漂移 + 匀速圆周</b>。</div>
 
-<div class="figbox">
-  <canvas id="cv"></canvas>
-</div>
+<div class="btns" id="presets"></div>
+
+<div class="figbox"><canvas id="cv"></canvas></div>
 <div class="hud" id="hud"></div>
 <div class="ctrl">
-  <label>进入速度 v₁ <input id="s1" type="range" min="20" max="320" value="90"><span class="val" id="v1v">0.90</span></label>
-  <label>字段比 E/B（即 v₀） <input id="s2" type="range" min="20" max="320" value="160"><span class="val" id="v0v">1.60</span></label>
+  <label>进入速度 v₁ <input id="s1" type="range" min="0" max="320" value="0"><span class="val" id="v1v">0.00</span></label>
+  <label>场比 E/B = v₀ <input id="s2" type="range" min="40" max="320" value="160"><span class="val" id="v0v">1.60</span></label>
   <button id="tg" class="on">显示分解</button>
-  <button id="rs">重置</button>
 </div>
+<p style="color:#8b93ab;font-size:13px;margin-top:4px">按钮给的是几种关键速度，拖滑块可以看中间状态。</p>
 
-<h2>三、三问的思路</h2>
+<h2>三、三问</h2>
 
 <div class="card">
-<p><b>(1)</b> 速度选择器里电场向下。粒子要沿直线穿过，洛伦兹力必须向上。右手判：速度向右、磁场向里，正电荷受的力向上，与电场力反向，能平衡。<b>所以带正电。</b></p>
-<button onclick="shw('a1')">看第(1)问解答</button>
-<div class="ans" id="a1">
-匀速穿过：<span class="fx">qv</span><sub>0</sub><span class="fx">B</span><sub>1</sub> <span class="fx">= qE</span><sub>1</sub>，得 <span class="fx">v</span><sub>0</sub> <span class="fx">= E</span><sub>1</sub><span class="fx">/B</span><sub>1</sub>。<br>
-加速段：<span class="fx">qU = ½mv</span><sub>0</sub><sup>2</sup>，所以<br>
-<div class="formula"><span class="fx">q/m = v</span><sub>0</sub><sup>2</sup><span class="fx">/(2U) = E</span><sub>1</sub><sup>2</sup><span class="fx">/(2UB</span><sub>1</sub><sup>2</sup><span class="fx">)</span><br><span style="font-family:'PingFang SC'">比荷 = E₁² /（2 U B₁²）</span></div>
-</div>
+<p><b>(1)</b> 电场向下，要直线穿过，洛伦兹力必须向上 → <b>正电</b>。</p>
+<div class="formula"><span class="fx">qv</span><sub>0</sub><span class="fx">B</span><sub>1</sub><span class="fx"> = qE</span><sub>1</sub>，<span class="fx">v</span><sub>0</sub><span class="fx"> = E</span><sub>1</sub><span class="fx">/B</span><sub>1</sub>；<span class="fx">qU = ½mv</span><sub>0</sub><sup>2</sup></div>
+<div class="formula">比荷 <span class="fx">q/m = E</span><sub>1</sub><sup>2</sup><span class="fx">/(2UB</span><sub>1</sub><sup>2</sup><span class="fx">)</span></div>
 </div>
 
 <div class="card">
-<p><b>(2)</b> 进分离器时速度还是 <span class="fx">v</span><sub>0</sub>，磁场 <span class="fx">B</span><sub>2</sub> 只提供洛伦兹力，做半个圆周打到 <span class="fx">P</span>，所以 <span class="fx">OP</span> 是直径。</p>
-<button onclick="shw('a2')">看第(2)问解答</button>
-<div class="ans" id="a2">
-半径 <span class="fx">r = mv</span><sub>0</sub><span class="fx">/(qB</span><sub>2</sub><span class="fx">)</span>，于是
-<div class="formula"><span class="fx">OP = 2r = 4UB</span><sub>1</sub><span class="fx">/(E</span><sub>1</sub><span class="fx">B</span><sub>2</sub><span class="fx">)</span></div>
-把第(1)问的比荷代进去就行，不用另记公式。
-</div>
+<p><b>(2)</b> 分离器里只受磁场，半个圆打到 P，OP 是直径。</p>
+<div class="formula"><span class="fx">OP = 2r = 2mv</span><sub>0</sub><span class="fx">/(qB</span><sub>2</sub><span class="fx">) = 4UB</span><sub>1</sub><span class="fx">/(E</span><sub>1</sub><span class="fx">B</span><sub>2</sub><span class="fx">)</span></div>
 </div>
 
 <div class="card">
-<p><b>(3)</b> 这一问是配速法的主场。取漂移速度 <span class="fx">v</span><sub>0</sub><span class="fx">′ = E</span><sub>2</sub><span class="fx">/B</span><sub>1</sub>（比原来大），而粒子进入时的速度还是 <span class="fx">v</span><sub>1</sub><span class="fx"> = E</span><sub>1</sub><span class="fx">/B</span><sub>1</sub>。于是相对速度</p>
-<div class="formula"><span class="fx">u = v</span><sub>1</sub><span class="fx"> − v</span><sub>0</sub><span class="fx">′ = (E</span><sub>1</sub><span class="fx"> − E</span><sub>2</sub><span class="fx">)/B</span><sub>1</sub>，方向向左</div>
-<p>在随 <span class="fx">v</span><sub>0</sub><span class="fx">′</span> 平动的参考系里，粒子只受磁场力，做半径为 <span class="fx">r = mu/(qB</span><sub>1</sub><span class="fx">)</span> 的圆周运动。半个周期后，相对速度从“向左”转成“向右”，此时</p>
-<div class="formula"><span class="fx">v = v</span><sub>0</sub><span class="fx">′ + u = (2E</span><sub>2</sub><span class="fx"> − E</span><sub>1</sub><span class="fx">)/B</span><sub>1</sub></div>
-<p>速度水平向右，正好垂直打在竖直挡板上。这就是“恰好垂直”的意思——<b>它不是碰巧，是半个周期。</b></p>
-<button onclick="shw('a3')">看第(3)问的另一种验算</button>
+<p><b>(3)</b> 电场变大到 <span class="fx">E</span><sub>2</sub>，配速变成 <span class="fx">v</span><sub>0</sub><span class="fx">′ = E</span><sub>2</sub><span class="fx">/B</span><sub>1</sub>；粒子进入的速度仍是 <span class="fx">v</span><sub>1</sub><span class="fx"> = E</span><sub>1</sub><span class="fx">/B</span><sub>1</sub>。</p>
+<div class="formula"><span class="fx">u = v</span><sub>1</sub><span class="fx"> − v</span><sub>0</sub><span class="fx">′ &lt; 0</span>（向左）</div>
+<p>转半个圆，<span class="fx">u</span> 变成向右，合速度水平 → 垂直打板。</p>
+<div class="formula"><span class="fx">v = v</span><sub>0</sub><span class="fx">′ + |u| = (2E</span><sub>2</sub><span class="fx"> − E</span><sub>1</sub><span class="fx">)/B</span><sub>1</sub></div>
+<button onclick="shw('a3')">能量法验算</button>
 <div class="ans" id="a3">
-用能量也可验：下落高度 <span class="fx">h = 2r</span>，电场做功 <span class="fx">qE</span><sub>2</sub><span class="fx">·h</span>，由动能定理<br>
-<span class="fx">qE</span><sub>2</sub><span class="fx">·2mu/(qB</span><sub>1</sub><span class="fx">) = ½m(v</span><sub>0</sub><span class="fx">′+u)</span><sup>2</sup><span class="fx"> − ½m(v</span><sub>0</sub><span class="fx">′−u)</span><sup>2</sup> = 2mv</span><sub>0</sub><span class="fx">′u</span><br>
-左边 = <span class="fx">2muE</span><sub>2</sub><span class="fx">/B</span><sub>1</sub><span class="fx"> = 2muv</span><sub>0</sub><span class="fx">′</span>，两边相等，自洽。两个方法给同一个答案。
+下落 <span class="fx">h = 2r</span>：<span class="fx">qE</span><sub>2</sub><span class="fx">·2m|u|/(qB</span><sub>1</sub><span class="fx">) = ½m(v</span><sub>0</sub><span class="fx">′+|u|)</span><sup>2</sup><span class="fx"> − ½m(v</span><sub>0</sub><span class="fx">′−|u|)</span><sup>2</sup><span class="fx"> = 2mv</span><sub>0</sub><span class="fx">′|u|</span>，两边相等。
 </div>
 </div>
 
@@ -182,15 +168,35 @@ function resize(){const w=cv.parentElement.clientWidth-16;W=Math.max(320,w);H=Ma
   cv.width=W*DPR;cv.height=H*DPR;cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
 addEventListener('resize',()=>{resize();draw();});
 
-let v1=0.9,v0=1.6,t=0,showDec=true,playing=true,last=0;
+let v1=0,v0=1.6,t=0,showDec=true,playing=true,last=0;
 const s1=document.getElementById('s1'),s2=document.getElementById('s2');
+
+const PRESETS=[
+ {k:1,   t:'v = E/B ｜ 直线（速度选择器的原理）'},
+ {k:0,   t:'v = 0 ｜ 摆线，尖点在最低点'},
+ {k:0.5, t:'v = ½E/B ｜ 下摆，最低点速度 v₀/2'},
+ {k:1.5, t:'v = 1.5E/B ｜ 上摆'},
+ {k:2,   t:'v = 2E/B ｜ 上拱，尖点在最高点'}
+];
+(function(){const box=document.getElementById('presets');
+ PRESETS.forEach(p=>{const b=document.createElement('button');b.textContent=p.t;
+  b.onclick=()=>{s1.value=Math.round(p.k*v0*100);upd();};box.appendChild(b);});})();
+function trajName(){
+  const r=v1/v0;
+  if(Math.abs(r-1)<0.03) return '直线';
+  if(r<0.03) return '摆线（尖点在下）';
+  if(r<0.97) return '下摆';
+  if(Math.abs(r-1.88)<0.25) return '摆线（尖点在上）';
+  if(r<1.9) return '上摆';
+  return '上摆（更高）';
+}
 function upd(){v1=+s1.value/100;v0=+s2.value/100;
   document.getElementById('v1v').textContent=v1.toFixed(2);
   document.getElementById('v0v').textContent=v0.toFixed(2);
   t=0;draw();}
 s1.oninput=upd;s2.oninput=upd;
 document.getElementById('tg').onclick=e=>{showDec=!showDec;e.target.classList.toggle('on',showDec);draw();};
-document.getElementById('rs').onclick=()=>{s1.value=160;s2.value=160;upd();};
+
 
 function toPx(x,y){ // 世界→屏幕
   const sx=W*0.08+ x*sc, sy=H*0.52 - y*sc; return [sx,sy];
@@ -206,12 +212,14 @@ function draw(){
     ctx.beginPath();ctx.moveTo(x-3.5,y-3.5);ctx.lineTo(x+3.5,y+3.5);ctx.moveTo(x+3.5,y-3.5);ctx.lineTo(x-3.5,y+3.5);ctx.stroke();
   }
   // 电场方向
-  ctx.strokeStyle='rgba(125,220,154,.22)';ctx.fillStyle='rgba(125,220,154,.22)';
-  for(let x=W*0.08;x<W*0.95;x+=150){
-    ctx.beginPath();ctx.moveTo(x,26);ctx.lineTo(x,H-26);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x,H-26);ctx.lineTo(x-5,H-38);ctx.lineTo(x+5,H-38);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(125,220,154,.28)';ctx.fillStyle='rgba(125,220,154,.28)';
+  for(let x=W*0.1;x<W*0.92;x+=130){
+    for(let y=14;y<H-40;y+=96){
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+46);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x,y+46);ctx.lineTo(x-4.5,y+38);ctx.lineTo(x+4.5,y+38);ctx.closePath();ctx.fill();
+    }
   }
-  ctx.fillStyle='rgba(125,220,154,.65)';ctx.font='13px serif';ctx.fillText('E ↓',W-40,H-24);
+  ctx.fillStyle='rgba(125,220,154,.6)';ctx.font='13px serif';ctx.fillText('E',W-26,H-18);
   // 轨迹（解析解）
   const w=1; // qB/m = 1
   const u=v1-v0;
@@ -263,7 +271,7 @@ function hud(u){
    `<div class="kv"><span>漂移 v₀</span><b>${v0.toFixed(2)}</b></div>
     <div class="kv"><span>相对 u</span><b>${u.toFixed(2)}</b></div>
     <div class="kv"><span>圆周半径 r</span><b>${Math.abs(u).toFixed(2)}</b></div>
-    <div class="kv"><span>t / T</span><b>${(t/(2*Math.PI)).toFixed(2)}</b></div>`;
+    <div class="kv"><span>轨迹</span><b style="color:#7ddc9a">${trajName()}</b></div>`;
 }
 function loop(ts){
   if(!last)last=ts;
