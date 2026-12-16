@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多用电表：改装与读数 · 2017 新课标Ⅲ卷</title>
+<style>
+:root{--bg:#07070f;--panel:#0e1220;--line:#1e2436;--fg:#e8eaf2;--mu:#8b93ab;
+--gold:#e0b184;--blue:#6fd7e8;--green:#7ddc9a;--red:#ff8f8f;--purple:#b39cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 70px}
+h1{font-size:22px;margin:6px 0 4px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:16px}
+h2{font-size:18px;margin:30px 0 10px;padding-left:10px;border-left:3px solid var(--gold)}
+p{font-size:14.5px;margin:8px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:12px 0}
+.figbox{background:#0a0e1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+button{background:#141a2c;color:#dfe4f2;border:1px solid #2a3350;border-radius:8px;padding:8px 13px;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--gold);color:#fff}
+button.on{background:#2a2233;border-color:var(--gold);color:var(--gold)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.kv{background:#0b1020;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13.5px;min-width:104px}
+.kv span{color:var(--mu);font-size:11.5px;display:block}
+.kv b{color:var(--gold);font-variant-numeric:tabular-nums}
+.tip{font-size:13.8px;color:#c3cade;background:#0c1424;border-left:3px solid var(--blue);padding:9px 13px;border-radius:0 8px 8px 0;margin:10px 0}
+.warn{font-size:13.8px;color:#e8d2c0;background:#1a1210;border-left:3px solid var(--red);padding:9px 13px;border-radius:0 8px 8px 0;margin:10px 0}
+.formula{font-family:"Times New Roman",serif;font-size:16px;text-align:center;margin:10px 0;color:#f0e6d8}
+.fx{font-family:"Times New Roman",serif;font-style:italic}
+.ans{display:none;border-left:3px solid var(--green);background:#0c1622;padding:10px 14px;margin:10px 0;border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.95}
+.ans.on{display:block}
+.quiz{background:#0d1322;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14.5px}
+ol,ul{padding-left:22px;margin:8px 0}
+li{font-size:14.5px;margin:5px 0}
+@media(max-width:480px){h1{font-size:18.5px}h2{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>多用电表：一个表头，三种用法</h1>
+<div class="sub">2017 年全国新课标Ⅲ卷 · 改装与读数 · 点挡位看指针</div>
+
+<h2>一、原题</h2>
+<div class="card" style="font-size:14px;line-height:1.95">
+<p>图 14-3(a) 为某同学组装完成的简易多用电表的电路图。图中 <i>E</i> 是电池；<i>R</i><sub>1</sub>、<i>R</i><sub>2</sub>、<i>R</i><sub>3</sub>、<i>R</i><sub>4</sub> 和 <i>R</i><sub>5</sub> 是固定电阻，<i>R</i><sub>6</sub> 是可变电阻；表头 G 的满偏电流为 250 μA，内阻为 480 Ω。虚线方框内为换挡开关，A 端和 B 端分别与两表笔相连。该多用电表有 5 个挡位，分别为：直流电压 1 V 挡和 5 V 挡，直流电流 1 mA 挡和 2.5 mA 挡，电阻 ×100 Ω 挡。</p>
+<p>(1) 图 14-3(a) 中的 A 端与______（填“红”或“黑”）色表笔相连接。</p>
+<p>(2) 关于 <i>R</i><sub>6</sub> 的使用，下列说法正确的是______<br>
+A. 在使用多用电表之前，调整 <i>R</i><sub>6</sub> 使电表指针指在表盘左端电流“0”位置<br>
+B. 使用电阻挡时，先将两表笔短接，调整 <i>R</i><sub>6</sub> 使电表指针指在表盘右端电阻“0”位置<br>
+C. 使用电流挡时，调整 <i>R</i><sub>6</sub> 使电表指针指在表盘右端电流最大位置</p>
+<p>(3) 根据题给条件可得 <i>R</i><sub>1</sub>+<i>R</i><sub>2</sub> = ______ Ω，<i>R</i><sub>4</sub> = ______ Ω。</p>
+<p>(4) 某次测量时，该多用电表指针位置如图 14-3(b) 所示。若此时 B 端是与“1”相连的，则多用电表读数为______；若此时 B 端是与“3”相连的，则读数为______；若此时 B 端是与“5”相连的，则读数为______。（结果均保留 3 位有效数字）</p>
+</div>
+
+<div class="figbox">
+<svg viewBox="0 0 760 300" width="760" xmlns="http://www.w3.org/2000/svg">
+  <!-- 表头 G -->
+  <circle cx="150" cy="80" r="30" fill="#0b1020" stroke="#6fd7e8" stroke-width="2"/>
+  <text x="142" y="86" fill="#6fd7e8" font-size="16" font-family="serif">G</text>
+  <text x="176" y="52" fill="#8b93ab" font-size="12">Ig=250 μA  Rg=480 Ω</text>
+  <!-- 分流 R1 R2 -->
+  <path d="M180 80 H250" stroke="#5a6788" stroke-width="2"/>
+  <rect x="250" y="68" width="60" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="262" y="62" fill="#6fd7e8" font-size="14" font-family="serif">R₁</text>
+  <path d="M310 80 H360" stroke="#5a6788" stroke-width="2"/>
+  <rect x="360" y="68" width="60" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="372" y="62" fill="#6fd7e8" font-size="14" font-family="serif">R₂</text>
+  <path d="M420 80 H500" stroke="#5a6788" stroke-width="2"/>
+  <!-- 分压 R4 R5 -->
+  <rect x="500" y="68" width="60" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="512" y="62" fill="#e0b184" font-size="14" font-family="serif">R₄</text>
+  <path d="M560 80 H600" stroke="#5a6788" stroke-width="2"/>
+  <rect x="600" y="68" width="60" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="612" y="62" fill="#e0b184" font-size="14" font-family="serif">R₅</text>
+  <!-- 欧姆档支路：E + R6 + R3 -->
+  <path d="M150 110 V190 H220" stroke="#5a6788" stroke-width="2" fill="none"/>
+  <line x1="220" y1="176" x2="248" y2="176" stroke="#e8eaf2" stroke-width="2"/>
+  <line x1="224" y1="188" x2="244" y2="188" stroke="#e8eaf2" stroke-width="2"/>
+  <text x="228" y="168" fill="#8b93ab" font-size="12">E</text>
+  <path d="M248 190 H300" stroke="#5a6788" stroke-width="2"/>
+  <rect x="300" y="178" width="60" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="310" y="172" fill="#6fd7e8" font-size="14" font-family="serif">R₃</text>
+  <path d="M360 190 H420" stroke="#5a6788" stroke-width="2"/>
+  <rect x="420" y="178" width="60" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="430" y="172" fill="#e0b184" font-size="14" font-family="serif">R₆</text>
+  <text x="392" y="232" fill="#8b93ab" font-size="12">电阻挡：电池 + 调零电阻 R₆</text>
+  <!-- 挡位开关 -->
+  <text x="120" y="270" fill="#8b93ab" font-size="12">换挡开关（虚线框）</text>
+  <g id="sw">
+    <circle cx="330" cy="270" r="4" fill="#e0b184"/>
+    <text x="250" y="292" fill="#7ddc9a" font-size="13">1 2.5mA</text>
+    <text x="330" y="292" fill="#7ddc9a" font-size="13">2 1mA</text>
+    <text x="410" y="292" fill="#7ddc9a" font-size="13">3 Ω×100</text>
+    <text x="490" y="292" fill="#7ddc9a" font-size="13">4 1V</text>
+    <text x="570" y="292" fill="#7ddc9a" font-size="13">5 5V</text>
+  </g>
+  <text x="52" y="86" fill="#6fd7e8" font-size="14" font-family="serif">A</text>
+  <text x="660" y="110" fill="#6fd7e8" font-size="14" font-family="serif">B</text>
+  <path d="M60 80 H120" stroke="#6fd7e8" stroke-width="2"/>
+  <path d="M660 80 V240" stroke="#6fd7e8" stroke-width="2" fill="none"/>
+</svg>
+</div>
+
+<h2>二、一张表，三种接法</h2>
+<div class="card">
+<p>表头只能承受 250 μA、480 Ω。要让它去测 2.5 mA、5 V、还能测电阻，只有三条路：</p>
+<ul>
+<li><b>电流挡＝并分流电阻</b>：多出来的电流走旁路，表头只拿它那份（并联分流，电阻越小量程越大）。</li>
+<li><b>电压挡＝串分压电阻</b>：多出来的电压由串联电阻承担（串联分压，串得越多量程越大）。</li>
+<li><b>电阻挡＝串一个电池</b>：让表头去测“回路里的电流”，再由 <b>I = E/(R内+Rx)</b> 反推 Rx。</li>
+</ul>
+<div class="tip"><b>接线一句话：</b>电流必须“红进黑出”，所以 A 端接<b>黑</b>表笔——在电阻挡里它是内部电池的正极引出线，电流从黑笔流出去经过待测电阻再回到红笔。</div>
+</div>
+
+<h2>三、动一动：拨挡位看读数</h2>
+<div class="figbox">
+<svg viewBox="0 0 760 320" width="760" xmlns="http://www.w3.org/2000/svg">
+  <rect x="60" y="30" width="640" height="250" rx="14" fill="#0b1020" stroke="#2a3350"/>
+  <!-- 刻度 0-250 -->
+  <g id="ticks"></g>
+  <text x="88" y="120" fill="#8b93ab" font-size="12">0</text>
+  <text x="636" y="120" fill="#8b93ab" font-size="12">250</text>
+  <text x="330" y="70" fill="#8b93ab" font-size="12">表头刻度（0～250）</text>
+  <!-- 指针 -->
+  <g id="needle" transform="rotate(-60 380 270)">
+    <line x1="380" y1="270" x2="380" y2="70" stroke="#ff8f8f" stroke-width="3"/>
+  </g>
+  <circle cx="380" cy="270" r="7" fill="#e0b184"/>
+  <text id="lab" x="380" y="302" text-anchor="middle" fill="#e0b184" font-size="16" font-family="serif">—</text>
+</svg>
+<div class="btns" id="gear"></div>
+<div class="hud" id="hud"></div>
+</div>
+
+<h2>四、三问的算法（按顺序推，别记结论）</h2>
+<div class="card">
+<p><b>第(3)问：先分流，再分压。</b></p>
+<p><b>1 mA 挡</b>：表头与 <i>R</i><sub>1</sub>+<i>R</i><sub>2</sub> 并联总电流为 1 mA，表头拿 250 μA，旁路拿 750 μA：</p>
+<div class="formula">Ig·Rg = (I − Ig)(R₁+R₂)　⟹　250×480 = 750×(R₁+R₂)　⟹　R₁+R₂ = <b>160 Ω</b></div>
+<p><b>2.5 mA 挡</b>：表头串 <i>R</i><sub>2</sub> 再去并 <i>R</i><sub>1</sub>，可解得 <i>R</i><sub>1</sub> = 64 Ω、<i>R</i><sub>2</sub> = 96 Ω（题只问和）。</p>
+<p><b>1 V 挡</b>：先算表头与分流电阻的并联电阻：</p>
+<div class="formula">R并 = 480×160/(480+160) = 120 Ω　　U = I(R并 + R₄)　⟹　1 = 0.001×(120+R₄)　⟹　R₄ = <b>880 Ω</b></div>
+<div class="tip"><b>5 V 挡呢？</b>同一个 1 mA 电流再串 <i>R</i><sub>5</sub>：5 = 0.001×(120+880+R₅) → R₅ = 4000 Ω。量程扩大 5 倍，串的电阻也“按比例”加，这就是分压电阻的算法。</div>
+</div>
+
+<div class="card">
+<p><b>第(1)(2)问：</b>黑表笔；B。</p>
+<button onclick="shw('a1')">看理由</button>
+<div class="ans" id="a1">
+(1) 电流“红进黑出”，A 端接<b>黑</b>表笔。(2) <i>R</i><sub>6</sub> 是电阻挡的调零电阻，电阻挡使用前先把两表笔短接调零，所以选 <b>B</b>（指针指右端电阻 0 位）。
+</div>
+</div>
+
+<div class="card">
+<p><b>第(4)问：同一根指针，三种读法。</b></p>
+<button onclick="shw('a2')">看读数</button>
+<div class="ans" id="a2">
+指针在 250 分度的 <b>147</b> 格处（约占满量程 0.588）。<br>
+· 接“1”→ 2.5 mA 挡：2.5×0.588 ≈ <b>1.47 mA</b><br>
+· 接“3”→ 电阻 ×100 挡：读数为 <b>1.10×10³ Ω</b>（欧姆刻度不均匀，只能按刻度读）<br>
+· 接“5”→ 电压 5 V 挡：5×0.59 = <b>2.95 V</b>
+</div>
+<div class="warn"><b>估读规则要背死：</b>2.5 mA 挡 1 格 = 0.1 mA，要估读到 1/5 格（0.02 mA）→ 1.47 或 1.48；5 V 挡 1 格 = 0.2 V，估读到 1/10 格（0.02 V）→ 2.95 V。这也是为什么答案要“3 位有效数字”。</div>
+</div>
+
+<h2>五、小练</h2>
+<div class="quiz">
+<p><b>练 1</b>　若把 1 mA 挡的分流电阻认错，用了 150 Ω，这个挡的量程会变大还是变小？</p>
+<button onclick="shw('b1')">看答案</button>
+<div class="ans" id="b1">分流变小 → 旁路能分走的电流变少 → 总电流还没到 1 mA 表头就满偏，量程<b>变小</b>（约 1.05 mA→ 0.98 mA 附近量级，准确值按 IgRg/(R并) 算）。规律：<b>分流越小，电流量程越小。</b></div>
+</div>
+<div class="quiz">
+<p><b>练 2</b>　电阻挡的内阻（中值电阻）等于什么？换 ×1 挡时它会怎么变？</p>
+<button onclick="shw('b2')">看答案</button>
+<div class="ans" id="b2">中值电阻 = 欧姆表内阻 = <b>E/Ig</b>（电池电动势 ÷ 满偏电流），因为半偏时 Rx = R内。换低倍率挡会并入更大的分流、内阻变小，中值电阻也跟着变小。</div>
+</div>
+
+<div class="tip"><b>收尾：</b>多用电表看着东西多，其实只有三个动作——<b>并</b>（电流）、<b>串</b>（电压）、<b>串电池反查</b>（电阻）。抓住“表头 Ig、Rg 不动”，所有挡位都是这两个数在变。</div>
+</div>
+
+<script>
+function shw(id){document.getElementById(id).classList.toggle('on');}
+(function(){
+  // 刻度
+  const g=document.getElementById('ticks');
+  for(let i=0;i<=50;i++){
+    const f=i/50, ang=(-60+120*f)*Math.PI/180;
+    const r1=118, r2=(i%5===0)?100:110;
+    const cx=380, cy=270;
+    const x1=cx+r1*Math.sin(ang), y1=cy-r1*Math.cos(ang);
+    const x2=cx+r2*Math.sin(ang), y2=cy-r2*Math.cos(ang);
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+    l.setAttribute('stroke','#3f4a66');g.appendChild(l);
+    if(i%10===0&&i>0&&i<50){
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      const r=84;
+      t.setAttribute('x',cx+r*Math.sin(ang));t.setAttribute('y',cy-r*Math.cos(ang)+4);
+      t.setAttribute('fill','#6b7590');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');
+      t.textContent=Math.round(250*f);g.appendChild(t);
+    }
+  }
+  const gears=[
+    {id:'1',name:'1 · 2.5 mA',f:0.588,val:'1.47 mA',note:'电流挡：表头与 R₁+R₂ 分流'},
+    {id:'2',name:'2 · 1 mA',f:0.588,val:'0.59 mA',note:'电流挡：分流电阻更大，量程更小'},
+    {id:'4',name:'4 · 1 V',f:0.588,val:'0.59 V',note:'电压挡：R₄ 串联分压'},
+    {id:'5',name:'5 · 5 V',f:0.588,val:'2.95 V',note:'电压挡：R₄+R₅ 串联分压'},
+    {id:'3',name:'3 · Ω×100',f:0.588,val:'1.10×10³ Ω',note:'电阻挡：中值电阻 15，欧姆刻度非线性'}
+  ];
+  const box=document.getElementById('gear'),hud=document.getElementById('hud'),nd=document.getElementById('needle');
+  let cur=0;
+  gears.forEach((gr,i)=>{
+    const b=document.createElement('button');b.textContent=gr.name;
+    if(i===0)b.classList.add('on');
+    b.onclick=()=>{cur=i;render();[...box.children].forEach((c,k)=>c.classList.toggle('on',k===i));};
+    box.appendChild(b);
+  });
+  function render(){
+    const gr=gears[cur];
+    nd.setAttribute('transform',`rotate(${-60+120*gr.f} 380 270)`);
+    document.getElementById('lab').textContent=gr.name+' → '+gr.val;
+    hud.innerHTML=`<div class="kv"><span>挡位</span><b>${gr.name}</b></div>
+      <div class="kv"><span>读数</span><b>${gr.val}</b></div>
+      <div class="kv"><span>内部结构</span><b style="font-size:12.5px">${gr.note}</b></div>`;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
