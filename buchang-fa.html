@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用补偿法测电源电动势和内阻 · 交互课件</title>
+<style>
+:root{--bg:#07070f;--panel:#0e1220;--line:#1e2436;--fg:#e8eaf2;--mu:#8b93ab;
+--gold:#e0b184;--blue:#6fd7e8;--green:#7ddc9a;--red:#ff8f8f;--purple:#b39cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 70px}
+h1{font-size:22px;margin:6px 0 4px;letter-spacing:.5px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:16px}
+h2{font-size:18px;margin:30px 0 10px;padding-left:10px;border-left:3px solid var(--gold)}
+p{font-size:14.5px;margin:8px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:12px 0}
+.figbox{background:#0a0e1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0 2px;font-size:14px}
+.ctrl label{color:var(--mu);display:flex;align-items:center;gap:8px}
+input[type=range]{width:170px;accent-color:#e0b184}
+.val{color:var(--gold);font-variant-numeric:tabular-nums;min-width:60px;display:inline-block}
+button{background:#141a2c;color:#dfe4f2;border:1px solid #2a3350;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--gold);color:#fff}
+button.on{background:#2a2233;border-color:var(--gold);color:var(--gold)}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.kv{background:#0b1020;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13.5px;min-width:104px}
+.kv span{color:var(--mu);font-size:11.5px;display:block}
+.kv b{color:var(--gold);font-variant-numeric:tabular-nums}
+.tip{font-size:13.8px;color:#c3cade;background:#0c1424;border-left:3px solid var(--blue);padding:9px 13px;border-radius:0 8px 8px 0;margin:10px 0}
+.warn{font-size:13.8px;color:#e8d2c0;background:#1a1210;border-left:3px solid var(--red);padding:9px 13px;border-radius:0 8px 8px 0;margin:10px 0}
+.formula{font-family:"Times New Roman",serif;font-size:16px;text-align:center;margin:10px 0;color:#f0e6d8}
+.fx{font-family:"Times New Roman",serif;font-style:italic}
+.ans{display:none;border-left:3px solid var(--green);background:#0c1622;padding:10px 14px;margin:10px 0;border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.95}
+.ans.on{display:block}
+.quiz{background:#0d1322;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14.5px}
+ol,ul{padding-left:22px;margin:8px 0}
+li{font-size:14.5px;margin:5px 0}
+@media(max-width:480px){h1{font-size:18.5px}h2{font-size:16px}input[type=range]{width:120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>用补偿法测电源电动势和内阻</h1>
+<div class="sub">为什么必须“补偿” · 怎么一步步做 · 拖滑块走一遍操作</div>
+
+<h2>一、为什么伏安法测不准</h2>
+<div class="card">
+<p>要测 <span class="fx">E</span>，必须让电源<b>空载</b>，即 <span class="fx">I</span> = 0 时读它的路端电压。可电压表一接上去，本身就要取电流——读到的 <span class="fx">U</span> 永远比 <span class="fx">E</span> 小。</p>
+<p>要测 <span class="fx">r</span>，用的是 <span class="fx">U = E − Ir</span> 两次联立。可电流表有内阻、电压表要分流，代进去的那个 <span class="fx">U</span> 就不是真实的端电压。</p>
+<div class="tip"><b>两条路指向同一句话：</b><br>测电压的那一刻，被测这条支路里的电流必须是 0。<br>——可“有电压、没电流”的东西，只有理想电源。怎么办？<b>用另一个可调电压去顶住它。</b></div>
+</div>
+
+<h2>二、补偿的逻辑：三步</h2>
+<div class="card">
+<p><b>第一步，造一把可调、可读的“电压尺”。</b><br>
+主回路：<span class="fx">E</span><sub>0</sub>、<span class="fx">R</span><sub>0</sub>、滑线变阻器 <span class="fx">AB</span> 串成一个圈。只要 <span class="fx">E</span><sub>0</sub>、<span class="fx">R</span><sub>0</sub>、<span class="fx">R</span><sub>AB</sub> 都不动，主回路电流 <span class="fx">I</span><sub>0</sub> 就是定值，于是变阻器上 <b>PB 段的电压只由滑片位置决定</b>：</p>
+<div class="formula">U<sub>PB</sub> = I<sub>0</sub> · R<sub>PB</sub></div>
+<p>滑片挪多少，电压就跟着变多少——这就是那把尺。</p>
+<p><b>第二步，让它跟待测电源“对顶”。</b><br>
+把待测电源 <span class="fx">E</span><sub>x</sub> 串一个检流计 G，接在 P、B 之间。调滑片，直到 <b>G 示数为零</b>。此时这条支路里没有电流，说明两边电压正好相等：</p>
+<div class="formula">E<sub>x</sub> = U<sub>PB</sub></div>
+<p><b>第三步，读。</b><br>
+直接读 <span class="fx">U</span><sub>PB</sub> 就行了。不需要知道 G 的内阻，不需要修正电流表——因为根本没有电流。</p>
+<div class="tip"><b>为什么要先大后小：</b>必须先让 <span class="fx">U</span><sub>AB</sub> 比 <span class="fx">E</span><sub>x</sub> 大（靠 R<sub>0</sub> 压低主回路电流来整定），否则滑片推到头也顶不过待测电源，永远调不到零。</div>
+</div>
+
+<h2>三、动态操作（滑线变阻器版）</h2>
+<p style="font-size:13.5px;color:#8b93ab">拖滑片 P，看检流计怎么摆；指针归零那一刻，PB 上的电压就等于电动势。再闭合 S₂，让电源真正带载，重做一次。</p>
+
+<div class="figbox">
+<svg id="s1" viewBox="0 0 760 400" width="760" xmlns="http://www.w3.org/2000/svg">
+  <path d="M120 60 H330" stroke="#5a6788" stroke-width="2" fill="none"/>
+  <rect x="330" y="50" width="310" height="20" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <g id="ticks"></g>
+  <g id="tap">
+    <line x1="0" y1="44" x2="0" y2="70" stroke="#e0b184" stroke-width="3"/>
+    <path d="M-8 44 L8 44 L0 56 Z" fill="#e0b184"/>
+  </g>
+  <text x="322" y="90" fill="#8b93ab" font-size="13" font-family="serif">A</text>
+  <text x="646" y="90" fill="#8b93ab" font-size="13" font-family="serif">B</text>
+  <path d="M640 60 V380 H120 V60" stroke="#5a6788" stroke-width="2" fill="none"/>
+  <g>
+    <line x1="120" y1="160" x2="120" y2="184" stroke="#e8eaf2" stroke-width="2"/>
+    <line x1="102" y1="184" x2="138" y2="184" stroke="#e0b184" stroke-width="3"/>
+    <line x1="108" y1="194" x2="132" y2="194" stroke="#e0b184" stroke-width="3"/>
+    <line x1="120" y1="194" x2="120" y2="215" stroke="#e8eaf2" stroke-width="2"/>
+    <text x="62" y="180" fill="#e0b184" font-size="15" font-family="serif">E₀</text>
+  </g>
+  <rect x="320" y="368" width="80" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="326" y="386" fill="#6fd7e8" font-size="15" font-family="serif">R₀</text>
+
+  <!-- 测量支路：整组平移 -->
+  <g id="branch">
+    <path d="M0 60 V110" stroke="#6fd7e8" stroke-width="2" fill="none"/>
+    <g id="g1">
+      <circle cx="0" cy="140" r="30" fill="#0b1020" stroke="#6fd7e8" stroke-width="2"/>
+      <g id="needle1" transform="rotate(0 0 140)">
+        <line x1="0" y1="152" x2="0" y2="116" stroke="#ff8f8f" stroke-width="2.4"/>
+      </g>
+      <circle cx="0" cy="152" r="3" fill="#ff8f8f"/>
+    </g>
+    <text x="-56" y="146" fill="#6fd7e8" font-size="15" font-family="serif">G</text>
+    <path d="M0 170 V200" stroke="#6fd7e8" stroke-width="2"/>
+    <g id="exg">
+      <line x1="0" y1="200" x2="0" y2="214" stroke="#e8eaf2" stroke-width="2"/>
+      <line x1="-16" y1="214" x2="16" y2="214" stroke="#7ddc9a" stroke-width="3"/>
+      <line x1="-10" y1="224" x2="10" y2="224" stroke="#7ddc9a" stroke-width="3"/>
+      <line x1="0" y1="224" x2="0" y2="240" stroke="#e8eaf2" stroke-width="2"/>
+    </g>
+    <text x="-58" y="226" fill="#7ddc9a" font-size="15" font-family="serif">Eₓ</text>
+    <path d="M0 200 H112 V344 H0" stroke="#5a6788" stroke-width="2" fill="none"/>
+    <circle cx="112" cy="272" r="20" fill="#0b1020" stroke="#b39cff" stroke-width="2"/>
+    <text x="108" y="278" fill="#b39cff" font-size="14" font-family="serif">V</text>
+    <path d="M0 240 V270" stroke="#6fd7e8" stroke-width="2"/>
+    <g id="s2g">
+      <line x1="0" y1="270" x2="0" y2="288" stroke="#e8eaf2" stroke-width="2"/>
+      <line id="s2lever" x1="0" y1="288" x2="34" y2="302" stroke="#e0b184" stroke-width="3"/>
+      <circle cx="44" cy="288" r="3" fill="#e0b184"/>
+    </g>
+    <text x="-30" y="300" fill="#e0b184" font-size="14" font-family="serif">S₂</text>
+    <path d="M44 288 H52 V322" stroke="#6fd7e8" stroke-width="2" fill="none"/>
+    <rect x="20" y="322" width="64" height="22" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+    <text x="28" y="316" fill="#6fd7e8" font-size="14" font-family="serif">R′</text>
+  </g>
+  <path id="br3" d="M52 344 H640" stroke="#6fd7e8" stroke-width="2" fill="none"/>
+</svg>
+
+<div class="hud" id="hud1"></div>
+<div class="ctrl">
+  <label>滑片 P 位置 <input id="p1" type="range" min="0" max="100" step="0.1" value="10"><span class="val" id="p1v">10%</span></label>
+  <button id="sw2">闭合 S₂</button>
+  <button id="bal1">自动调到 G=0</button>
+</div>
+</div>
+
+<div class="card">
+<p><b>刚才发生了什么（对照记录）</b></p>
+<ul>
+<li>S₂ 断开：电源空载，调到 G=0 → 读 <span class="fx">U</span><sub>PB</sub> = <b>Eₓ</b></li>
+<li>S₂ 闭合：电源带着 R′ 工作，端电压掉到 <span class="fx">U</span>，再调到 G=0 → 读 <span class="fx">U</span></li>
+<li>由闭合电路欧姆定律 <span class="fx">U = E</span><sub>x</sub><span class="fx">·R′/(R′+r)</span>，得</li>
+</ul>
+<div class="formula">r = (E<sub>x</sub> − U) / U · R′</div>
+</div>
+
+<h2>四、电阻箱版（定标法）</h2>
+<p style="font-size:13.5px;color:#8b93ab">用 R₁、R₂ 两个电阻箱代替滑线变阻器：<b>R₁+R₂ 全程不变</b>，所以主回路电流不变，R₂ 上的电压依然只由它的阻值决定。</p>
+<div class="figbox">
+<svg id="s2" viewBox="0 0 760 340" width="760" xmlns="http://www.w3.org/2000/svg">
+  <path d="M110 60 H250" stroke="#5a6788" stroke-width="2"/>
+  <rect x="250" y="48" width="120" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="288" y="38" fill="#6fd7e8" font-size="15" font-family="serif">R₁</text>
+  <path d="M370 60 H430" stroke="#5a6788" stroke-width="2"/>
+  <rect x="430" y="48" width="120" height="24" fill="#141a2c" stroke="#5a6788" stroke-width="2"/>
+  <text x="468" y="38" fill="#6fd7e8" font-size="15" font-family="serif">R₂</text>
+  <path d="M550 60 H650 V300 H110 V60" stroke="#5a6788" stroke-width="2" fill="none"/>
+  <g>
+    <line x1="110" y1="150" x2="110" y2="176" stroke="#e8eaf2" stroke-width="2"/>
+    <line x1="92" y1="176" x2="128" y2="176" stroke="#e0b184" stroke-width="3"/>
+    <line x1="98" y1="186" x2="122" y2="186" stroke="#e0b184" stroke-width="3"/>
+    <line x1="110" y1="186" x2="110" y2="212" stroke="#e8eaf2" stroke-width="2"/>
+  </g>
+  <text x="62" y="172" fill="#e0b184" font-size="15" font-family="serif">E</text>
+  <text x="60" y="206" fill="#8b93ab" font-size="12">≈4 V</text>
+
+  <!-- 测量支路：R2 两端经 G 接到双掷开关 -->
+  <path d="M430 60 V140 H452" stroke="#6fd7e8" stroke-width="2" fill="none"/>
+  <circle cx="480" cy="140" r="28" fill="#0b1020" stroke="#6fd7e8" stroke-width="2"/>
+  <g id="needle2" transform="rotate(0 480 140)">
+    <line x1="480" y1="152" x2="480" y2="116" stroke="#ff8f8f" stroke-width="2.4"/>
+  </g>
+  <circle cx="480" cy="152" r="3" fill="#ff8f8f"/>
+  <text x="444" y="146" fill="#6fd7e8" font-size="14" font-family="serif">G</text>
+  <path d="M508 140 H570" stroke="#6fd7e8" stroke-width="2"/>
+  <circle cx="570" cy="140" r="4" fill="#e0b184"/>
+  <line id="k2a" x1="570" y1="140" x2="596" y2="112" stroke="#e0b184" stroke-width="3"/>
+  <circle cx="600" cy="108" r="3.5" fill="#7ddc9a"/>
+  <circle cx="600" cy="172" r="3.5" fill="#7ddc9a"/>
+  <!-- 标准电源支路 -->
+  <path d="M600 108 H624" stroke="#7ddc9a" stroke-width="2"/>
+  <line x1="628" y1="94" x2="628" y2="122" stroke="#7ddc9a" stroke-width="3"/>
+  <line x1="636" y1="100" x2="636" y2="116" stroke="#7ddc9a" stroke-width="3"/>
+  <path d="M640 108 H650 V60" stroke="#7ddc9a" stroke-width="2" fill="none"/>
+  <text x="656" y="100" fill="#7ddc9a" font-size="13" font-family="serif">E_N 标准</text>
+  <!-- 待测电源支路 -->
+  <path d="M600 172 H624" stroke="#7ddc9a" stroke-width="2"/>
+  <line x1="628" y1="158" x2="628" y2="186" stroke="#7ddc9a" stroke-width="3"/>
+  <line x1="636" y1="164" x2="636" y2="180" stroke="#7ddc9a" stroke-width="3"/>
+  <path d="M640 172 H650 V140" stroke="#7ddc9a" stroke-width="2" fill="none"/>
+  <text x="656" y="196" fill="#7ddc9a" font-size="13" font-family="serif">Eₓ 待测</text>
+  <text x="470" y="286" fill="#8b93ab" font-size="12">S₂ 双掷：1 接标准电源（定标）· 2 接待测电源（测量）</text>
+</svg>
+<div class="hud" id="hud2"></div>
+<div class="ctrl">
+  <label>R₂ 阻值 <input id="r2" type="range" min="0" max="2400" value="600"><span class="val" id="r2v">600 Ω</span></label>
+  <button id="mode2" class="on">接标准电源 E_N</button>
+  <button id="bal2">自动调到 G=0</button>
+</div>
+</div>
+
+<div class="card">
+<p><b>两条式子，就是全部</b></p>
+<div class="formula">E<sub>N</sub> = k · R<sub>2校</sub>　　E<sub>x</sub> = k · R<sub>2测</sub>　　⟹　E<sub>x</sub> = (R<sub>2测</sub> / R<sub>2校</sub>) · E<sub>N</sub></div>
+<p><span class="fx">k</span> 是“每 1 Ω 代表多少伏”，由标准电源定出来；换位置再测一次，<span class="fx">k</span> 不变，直接按比例换算。</p>
+<div class="warn"><b>为什么 R₁+R₂ 必须不变：</b>它是主回路的全部电阻。动 R₂ 时 R₁ 要跟着反向调，总阻保持 4000 Ω，电流才是同一个值——否则“同一条尺”就不成立了。</div>
+</div>
+
+<h2>五、牛刀小试（原题）</h2>
+<div class="card" style="font-size:14px;line-height:1.95">
+<p>如图 12-8 所示的电路可以测量电源电动势，其中 <i>E</i>、<i>E</i><sub>x</sub>、<i>E</i><sub>N</sub> 分别为工作电源、标准电源和待测电源，<i>R</i><sub>1</sub>、<i>R</i><sub>2</sub> 为电阻箱，<i>R</i><sub>3</sub> 为滑动变阻器，G 为指针可以左右摆动的表头，S₁、S₃ 为单刀单掷开关，S₂ 为单刀双掷开关。已知 <i>E</i><sub>N</sub> = 1.018 V，<i>E</i><sub>x</sub> 约为 1.5 V，<i>E</i> 约为 4 V。实验过程如下：</p>
+<p>(1) 实验开始前，为保护表头，将滑动变阻器 R<sub>3</sub> 的阻值调至最大，R<sub>1</sub> 和 R<sub>2</sub> 阻值限定在 1 000～3 000 Ω。</p>
+<p>(2) 校准工作电源电动势：将开关 S₂ 置于 1 处，闭合 S₁，反复调节电阻 R₁ 的阻值，使当 S₃ 闭合时，表头的示数为 0；减小 R₁ 的阻值，通过调整 R₁ 的阻值，使表头的示数仍为 0，直至 R₃ 的阻值为 0 时，表头示数仍为 0。</p>
+<p>(3) 测量待测电源电动势：将开关 S₂ 置于 2 处，重复上述操作并适当调节 R₂ 的阻值，使 R₃ 的阻值为 0 时，表头示数为 0。</p>
+<p>根据上述实验过程回答下列问题：</p>
+<p>(1) 在校准工作电源电动势时，测得 R<sub>1校</sub> 和 R<sub>2校</sub> 的阻值分别为 2 931 Ω 和 1 069 Ω，在测量待测电源电动势的过程中，下列关于 R₁ 和 R₂ 的阻值合理的是______（填字母选项）。<br>
+A. R<sub>1测</sub> = 2 437 Ω，R<sub>2测</sub> = 1 463 Ω　　B. R<sub>1测</sub> = 2 524 Ω，R<sub>2测</sub> = 1 376 Ω<br>
+C. R<sub>1测</sub> = 2 420 Ω，R<sub>2测</sub> = 1 580 Ω　　D. R<sub>1测</sub> = 2 372 Ω，R<sub>2测</sub> = 1 628 Ω</p>
+<p>(2) 在测量待测电源电动势的实验过程中，当表头示数为 0 时，R<sub>1测</sub> 的读数为 2 320 Ω，此时 R<sub>2测</sub> 的阻值应为______Ω，待测电源电动势的表达式为____________，根据实验测得的数据计算待测电源电动势为______V（结果保留四位有效数字）。</p>
+<button onclick="shw('ans-q')">看答案与解析</button>
+<div class="ans" id="ans-q">
+<p><b>(1) C、D。</b>R₁+R₂ 全程不变：R₁校+R₂校 = 2931+1069 = <b>4000 Ω</b>。四个选项里只有 2420+1580=4000、2372+1628=4000 符合；A、B 分别只有 3900、3900。</p>
+<p><b>(2)</b> R₂测 = 4000 − 2320 = <b>1 680 Ω</b>；<br>
+E<sub>x</sub> = (R₂测 / R₂校)·E<sub>N</sub> = (1680/1069) × 1.018 ≈ <b>1.600 V</b>。（1680/1069 = 1.5716，×1.018 = 1.5999）</p>
+</div>
+</div>
+
+<h2>六、小练</h2>
+<div class="quiz">
+<p><b>练 1</b>　若 R₁+R₂ 在校准之后被不小心动过（比如总阻变成 4100 Ω），会出现什么后果？</p>
+<button onclick="shw('b1')">看答案</button>
+<div class="ans" id="b1">主回路电流变小，R₂ 上每 1 Ω 对应的电压 <span class="fx">k</span> 也变小，而你还按旧 <span class="fx">k</span> 换算 → 测得的 E<sub>x</sub> 偏大。所以这一步的规矩是：<b>定标之后，只让 R₂ 变、R₁ 反向补偿，总阻不动。</b></div>
+</div>
+<div class="quiz">
+<p><b>练 2</b>　检流计 G 的指针始终不归零，可能是什么原因？</p>
+<button onclick="shw('b2')">看答案</button>
+<div class="ans" id="b2">三种：① U<sub>AB</sub> 小于 E<sub>x</sub>（R₀ 太大、主回路电流太小），滑到头也顶不住；② 电源 Eₓ 极性接反，两根线对调；③ 支路里还有别的电阻（接触不良、R′ 没断开）。排查顺序：先看量程够不够，再查极性。</div>
+</div>
+
+<div class="tip"><b>收尾一句话：</b>补偿法的全部本事，就是把“<b>测电压</b>”这件必须接表的事，换成了“<b>比电压</b>”这件不用取电流的事——一个指零，就说明两边相等。</div>
+</div>
+
+<script>
+function shw(id){document.getElementById(id).classList.toggle('on');}
+
+/* ============ 实验一：滑线变阻器版 ============ */
+(function(){
+  const E0=3.0,R0=10,RAB=20,EX=1.5,RINT=0.5,RP=4.5;
+  const I0=E0/(R0+RAB);            // 0.1 A
+  const UAB=I0*RAB;                // 2.0 V
+  const AX=330,BX=640;
+  let pct=10, s2=false;
+  const sl=document.getElementById('p1'),hud=document.getElementById('hud1');
+  const tap=document.getElementById('tap');
+  const needle=document.getElementById('needle1');
+  const s2lever=document.getElementById('s2lever');
+
+  function state(){
+    const f=(100-pct)/100;            // PB 占比
+    const Upb=f*UAB;
+    const U = s2 ? EX*RP/(RP+RINT) : EX;   // 支路端电压
+    const d=Upb-U;
+    return {f,Upb,U,d};
+  }
+  function render(){
+    const W=AX+(BX-AX)*(pct/100);
+    tap.setAttribute('transform',`translate(${W},0)`);
+    document.getElementById('branch').setAttribute('transform',`translate(${W},0)`);
+    document.getElementById('br3').setAttribute('d',`M${W+52} 344 H640`);
+    const {Upb,U,d}=state();
+    const ang=Math.max(-34,Math.min(34,d*120));
+    needle.setAttribute('transform',`rotate(${ang} 0 140)`);
+    s2lever.setAttribute('x2', s2? 40: 22);
+    s2lever.setAttribute('y2', s2? 290: 262);
+    hud.innerHTML=
+      `<div class="kv"><span>U_PB（尺子读数）</span><b>${Upb.toFixed(3)} V</b></div>
+       <div class="kv"><span>支路端电压</span><b>${U.toFixed(3)} V</b></div>
+       <div class="kv"><span>G 指针</span><b style="color:${Math.abs(d)<0.005?'#7ddc9a':'#ff8f8f'}">${Math.abs(d)<0.005?'≈ 0（平衡）':(d>0?'右偏':'左偏')}</b></div>
+       <div class="kv"><span>S₂</span><b>${s2?'闭合（带载 R′）':'断开（空载）'}</b></div>`;
+  }
+  sl.oninput=()=>{pct=+sl.value;document.getElementById('p1v').textContent=pct.toFixed(0)+'%';render();};
+  document.getElementById('sw2').onclick=e=>{s2=!s2;e.target.classList.toggle('on',s2);
+    e.target.textContent=s2?'断开 S₂':'闭合 S₂';render();};
+  document.getElementById('bal1').onclick=()=>{
+    const target = s2 ? EX*RP/(RP+RINT) : EX;   // 要顶到的电压
+    const f=target/UAB; pct=+((1-f)*100).toFixed(1);
+    sl.value=pct; document.getElementById('p1v').textContent=pct.toFixed(0)+'%'; render();
+  };
+  // 刻度
+  const tk=document.getElementById('ticks');
+  for(let i=0;i<=100;i+=10){
+    const x=AX+(BX-AX)*i/100;const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',x);l.setAttribute('y1',70);l.setAttribute('x2',x);l.setAttribute('y2',(i%50===0)?80:76);
+    l.setAttribute('stroke','#3a4560');tk.appendChild(l);
+  }
+  render();
+})();
+
+/* ============ 实验二：电阻箱版 ============ */
+(function(){
+  const EN=1.018, EX=1.600, K=EN/1069;   // 每欧对应伏
+  let r2=600, mode='std';
+  const sl=document.getElementById('r2'),hud=document.getElementById('hud2');
+  const needle=document.getElementById('needle2');
+  function render(){
+    const U=K*r2, target=(mode==='std')?EN:EX, d=U-target;
+    const ang=Math.max(-34,Math.min(34,d*60));
+    needle.setAttribute('transform',`rotate(${ang} 480 140)`);
+    document.getElementById('k2a').setAttribute('x2', mode==='std'?596:596);
+    document.getElementById('k2a').setAttribute('y2', mode==='std'?112:168);
+    hud.innerHTML=
+      `<div class="kv"><span>R₂</span><b>${r2} Ω</b></div>
+       <div class="kv"><span>U_R2 = k·R₂</span><b>${U.toFixed(4)} V</b></div>
+       <div class="kv"><span>目标</span><b>${target.toFixed(3)} V</b></div>
+       <div class="kv"><span>G 指针</span><b style="color:${Math.abs(d)<0.002?'#7ddc9a':'#ff8f8f'}">${Math.abs(d)<0.002?'≈ 0（平衡）':(d>0?'右偏':'左偏')}</b></div>`;
+  }
+  sl.oninput=()=>{r2=+sl.value;document.getElementById('r2v').textContent=r2+' Ω';render();};
+  document.getElementById('mode2').onclick=e=>{
+    mode=(mode==='std')?'ex':'std';
+    e.target.classList.toggle('on',mode==='std');
+    e.target.textContent=(mode==='std')?'接标准电源 E_N':'接待测电源 Eₓ';
+    render();};
+  document.getElementById('bal2').onclick=()=>{
+    r2=Math.round((mode==='std'?EN:EX)/K);
+    sl.value=r2;document.getElementById('r2v').textContent=r2+' Ω';render();};
+  render();
+})();
+</script>
+</body>
+</html>
