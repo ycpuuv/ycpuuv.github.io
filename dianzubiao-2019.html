@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把电流表改成电阻表 · 2019 新课标Ⅲ卷</title>
+<style>
+:root{--bg:#07070f;--panel:#0e1220;--line:#1e2436;--fg:#e8eaf2;--mu:#8b93ab;
+--gold:#e0b184;--blue:#6fd7e8;--green:#7ddc9a;--red:#ff8f8f;--purple:#b39cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.75}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 70px}
+h1{font-size:22px;margin:6px 0 4px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:16px}
+h2{font-size:18px;margin:30px 0 10px;padding-left:10px;border-left:3px solid var(--gold)}
+p{font-size:14.5px;margin:8px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:12px 0}
+.figbox{background:#0a0e1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+canvas{display:block;width:100%;border-radius:8px;background:#0a0e1a}
+button{background:#141a2c;color:#dfe4f2;border:1px solid #2a3350;border-radius:8px;padding:8px 13px;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--gold);color:#fff}
+button.on{background:#2a2233;border-color:var(--gold);color:var(--gold)}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0 2px;font-size:14px}
+.ctrl label{color:var(--mu);display:flex;align-items:center;gap:8px}
+input[type=range]{width:190px;accent-color:#e0b184}
+.val{color:var(--gold);font-variant-numeric:tabular-nums;min-width:70px;display:inline-block}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+.kv{background:#0b1020;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13.5px;min-width:104px}
+.kv span{color:var(--mu);font-size:11.5px;display:block}
+.kv b{color:var(--gold);font-variant-numeric:tabular-nums}
+.tip{font-size:13.8px;color:#c3cade;background:#0c1424;border-left:3px solid var(--blue);padding:9px 13px;border-radius:0 8px 8px 0;margin:10px 0}
+.warn{font-size:13.8px;color:#e8d2c0;background:#1a1210;border-left:3px solid var(--red);padding:9px 13px;border-radius:0 8px 8px 0;margin:10px 0}
+.formula{font-family:"Times New Roman",serif;font-size:16px;text-align:center;margin:10px 0;color:#f0e6d8}
+.fx{font-family:"Times New Roman",serif;font-style:italic}
+.ans{display:none;border-left:3px solid var(--green);background:#0c1622;padding:10px 14px;margin:10px 0;border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.95}
+.ans.on{display:block}
+.quiz{background:#0d1322;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14.5px}
+ol,ul{padding-left:22px;margin:8px 0}
+li{font-size:14.5px;margin:5px 0}
+@media(max-width:480px){h1{font-size:18.5px}h2{font-size:16px}input[type=range]{width:130px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>把 100 μA 的电流表，改成电阻表</h1>
+<div class="sub">2019 年全国新课标Ⅲ卷 · 设计 → 刻度 → 校准 · 拖滑块看指针</div>
+
+<h2>一、原题</h2>
+<div class="card" style="font-size:14px;line-height:1.95">
+<p>某同学欲将内阻为 98.5 Ω、量程为 100 μA 的电流表改装成电阻表并进行刻度和校准，要求改装后电阻表的 15 kΩ 刻度正好对应电流表表盘的 50 μA 刻度。可选用的器材还有：定值电阻 <i>R</i><sub>0</sub>（阻值 14 kΩ），滑动变阻器 <i>R</i><sub>1</sub>（最大阻值 1 500 Ω），滑动变阻器 <i>R</i><sub>2</sub>（最大阻值 500 Ω），电阻箱（0～99 999.9 Ω），干电池（<i>E</i> = 1.5 V，<i>r</i> = 1.5 Ω），红、黑表笔和导线若干。</p>
+<p>(1) 电阻表设计：将图 14-4 中的实物连线组成电阻表。电阻表改装好后，滑动变阻器 <i>R</i> 接入电路的电阻应为______Ω；滑动变阻器选______（填“<i>R</i><sub>1</sub>”或“<i>R</i><sub>2</sub>”）。</p>
+<p>(2) 刻度电阻表表盘：通过计算，对整个表盘进行电阻刻度，如图 14-5 所示。表盘上 <i>a</i>、<i>b</i> 处的电流刻度分别为 25 和 75，则 <i>a</i>、<i>b</i> 处的电阻刻度分别为______、______。</p>
+<p>(3) 校准：红、黑表笔短接，调节滑动变阻器，使电阻表指针指向______kΩ 处；将红、黑表笔与电阻箱连接，记录多组电阻箱接入电路的电阻值及电阻表上对应的测量值，完成校准数据测量。若校准某刻度时，电阻箱旋钮位置如图 14-6 所示，则电阻箱接入的阻值为______Ω。</p>
+</div>
+
+<h2>二、先说清它是怎么工作的</h2>
+<div class="card">
+<p>电阻表 = <b>电池 + 内阻 + 表头</b> 串成一个圈，两只表笔就是回路的两个口子。接上待测电阻 <span class="fx">R</span><sub>x</sub> 后：</p>
+<div class="formula">I = E / (R内 + R<sub>x</sub>)</div>
+<p>表头读的是电流，可我们要的是电阻——<b>只要 R内 定死，I 和 R<sub>x</sub> 就是一一对应的</b>，把电流刻度换成电阻刻度就行。</p>
+<ul>
+<li><b>两表笔短接</b>（R<sub>x</sub>=0）：I 最大 = 满偏 → 指针满偏，这里标 <b>0 Ω</b>（最右端）。</li>
+<li><b>两表笔断开</b>（R<sub>x</sub>=∞）：I=0 → 指针左端，标 <b>∞</b>。</li>
+<li><b>指针半偏</b>：I = Ig/2 → R<sub>x</sub> = R内，这个位置的刻度叫<b>中值电阻</b>，它就等于欧姆表内阻。</li>
+</ul>
+<div class="tip"><b>题目第一句就在给条件：</b>“15 kΩ 刻度正好对应 50 μA”，而满偏是 100 μA —— 正好是半偏。<br>所以 <b>R内 = 15 kΩ</b>。整道题从这里开始。</div>
+</div>
+
+<h2>三、动一动：接上不同电阻，看指针</h2>
+<div class="figbox">
+<svg viewBox="0 0 760 340" width="760" xmlns="http://www.w3.org/2000/svg" id="dial">
+  <rect x="40" y="20" width="680" height="290" rx="14" fill="#0b1020" stroke="#2a3350"/>
+  <!-- 外圈：电流刻度 0-100 μA -->
+  <g id="curTicks"></g>
+  <!-- 内圈：电阻刻度 kΩ -->
+  <g id="ohmTicks"></g>
+  <text x="270" y="50" fill="#8b93ab" font-size="12">外圈 电流 0～100 μA ｜ 内圈 电阻 0～∞ kΩ</text>
+  <g id="ndl" transform="rotate(-60 380 280)">
+    <line x1="380" y1="280" x2="380" y2="142" stroke="#ff8f8f" stroke-width="3"/>
+  </g>
+  <circle cx="380" cy="280" r="7" fill="#e0b184"/>
+</svg>
+<div class="hud" id="hud"></div>
+<div class="ctrl">
+  <label>待测电阻 Rx <input id="rx" type="range" min="0" max="60000" step="100" value="15000"><span class="val" id="rxv">15.0 kΩ</span></label>
+  <button id="short" class="on">短接调零（Rx=0）</button>
+  <button id="open">断开（Rx=∞）</button>
+</div>
+</div>
+
+<h2>四、三问的推法</h2>
+<div class="card">
+<p><b>(1) 设计：内阻要拼到 15 kΩ。</b></p>
+<p>串联回路里能用的“内阻”有：定值电阻 <i>R</i><sub>0</sub>、表头 <i>R</i><sub>A</sub>、电池内阻 <i>r</i>、滑动变阻器 <i>R</i>。加起来必须等于 15 kΩ：</p>
+<div class="formula">R内 = R₀ + R<sub>A</sub> + r + R = 15000</div>
+<div class="formula">R = 15000 − 14000 − 98.5 − 1.5 = <b>900 Ω</b></div>
+<p>900 Ω 落在哪个变阻器的范围里？<i>R</i><sub>1</sub> 最大 1500 Ω，<i>R</i><sub>2</sub> 只有 500 Ω —— 所以选 <b><i>R</i><sub>1</sub></b>。</p>
+<div class="warn"><b>为什么选大的：</b>变阻器必须能覆盖 900 Ω 且留出调节余量（还要兼顾调零时接触电阻、电池老化）。500 Ω 的就算拧到头也不够。</div>
+</div>
+
+<div class="card">
+<p><b>(2) 刻度：用 I = E/(R内+Rx) 反解。</b></p>
+<div class="formula">R<sub>x</sub> = E/I − R内</div>
+<p><i>a</i> 处 I = 25 μA：R<sub>a</sub> = 1.5/25×10<sup>−6</sup> − 15000 = 60000 − 15000 = <b>45 kΩ</b></p>
+<p><i>b</i> 处 I = 75 μA：R<sub>b</sub> = 1.5/75×10<sup>−6</sup> − 15000 = 20000 − 15000 = <b>5 kΩ</b></p>
+<div class="tip">看书上的写法：满偏电流 I<sub>A</sub> = E/R内 = 100 μA，25 是它的 1/4、75 是它的 3/4，于是<br>
+I<sub>a</sub> = E/(R内+R<sub>a</sub>) = I<sub>A</sub>/4 → R<sub>a</sub> = 3R内 = 45 kΩ；I<sub>b</sub> = 3I<sub>A</sub>/4 → R<sub>b</sub> = R内/3 = 5 kΩ。<b>两种算法都要会，比例法更快。</b></div>
+<div class="warn"><b>为什么欧姆刻度左密右疏：</b>R<sub>x</sub> 与 I 是反比关系（不是线性），电流小的那一端（左边）一点点电流变化对应电阻变化巨大，所以刻度越往左越挤。</div>
+</div>
+
+<div class="card">
+<p><b>(3) 校准：先短接归零，再对表。</b></p>
+<p>两表笔短接 → R<sub>x</sub>=0 → 指针必须指在满偏，也就是电阻刻度的 <b>0 kΩ</b> 处（右端）。这一步叫<b>欧姆调零</b>，靠滑动变阻器把内阻凑准到 15 kΩ。</p>
+<p>图 14-6 电阻箱读数：五个旋钮全部归零，只有 ×10 k 挡指 3、×1 k 挡指 5 ——</p>
+<div class="formula">3×10⁴ + 5×10³ = <b>35000.0 Ω</b></div>
+<button onclick="shw('a3')">为什么要写 35000.0（带一位小数）</button>
+<div class="ans" id="a3">电阻箱最小档是 ×0.1 Ω，仪器的<b>分辨率</b>就是 0.1 Ω，所以记录时要写到小数点后一位：35 000.0 Ω。这是“有效数字”与仪器精度匹配的惯例——题里给的 99 999.9 Ω 也是这个意思。</div>
+</div>
+
+<h2>五、答案汇总</h2>
+<div class="card">
+<div class="formula">(1) 900 Ω；R₁</div>
+<div class="formula">(2) 45 kΩ；5 kΩ</div>
+<div class="formula">(3) 0 kΩ；35 000.0 Ω</div>
+</div>
+
+<h2>六、小练</h2>
+<div class="quiz">
+<p><b>练 1</b>　若电池用旧了，电动势从 1.5 V 掉到 1.4 V，还能靠调零调回来吗？调零后测同一电阻读数偏大还是偏小？</p>
+<button onclick="shw('b1')">看答案</button>
+<div class="ans" id="b1">能调回来：调零就是把滑动变阻器调小，把总内阻从 15000 Ω 降到 14000 Ω，使满偏电流仍为 100 μA（R内 = E/Ig）。但此时“中值电阻”变成 14 kΩ 而不是 15 kΩ，表盘刻度是对着 15 kΩ 刻的 → 测同一个 Rx 时指针偏右，<b>读数偏小</b>。所以欧姆表刻度只在标定电动势下准。</div>
+</div>
+<div class="quiz">
+<p><b>练 2</b>　这个表盘中央（50 μA）标的是 15 kΩ。那 1/4 处（25 μA）是不是 45 kΩ 的 1/3？为什么？</p>
+<button onclick="shw('b2')">看答案</button>
+<div class="ans" id="b2">是 45 kΩ，但关系不是线性的：I 减半 → Rx 从 15 kΩ 变成 45 kΩ（翻了 3 倍）。因为 R<sub>x</sub> = E/I − R内，I 越小，E/I 越大，电阻刻度被“拉开”。这就是欧姆刻度左疏右密（从右往左看）的原因。</div>
+</div>
+
+<div class="tip"><b>收尾一句话：</b>欧姆表不是“测电阻的仪器”，它是<b>测电流、再换算成电阻</b>——中值电阻 = 内阻，这一条抓住，刻度怎么排都能现推。</div>
+</div>
+
+<script>
+function shw(id){document.getElementById(id).classList.toggle('on');}
+(function(){
+  const E=1.5, RIN=15000, IG=100;   // μA
+  const cx=380, cy=280, R0=150;      // 指针半径
+  const A0=-60, A1=60;               // 角度范围
+  function ang(f){return A0+(A1-A0)*f;}   // f=0..1 满偏
+  const P=(a,r)=>[cx+r*Math.sin(a*Math.PI/180), cy-r*Math.cos(a*Math.PI/180)];
+  const NS='http://www.w3.org/2000/svg';
+  // 电流刻度（线性，外圈）
+  const g1=document.getElementById('curTicks');
+  for(let i=0;i<=10;i++){
+    const f=i/10,a=ang(f);const [x1,y1]=P(a,R0),[x2,y2]=P(a,R0-10);
+    const l=document.createElementNS(NS,'line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke','#4a5674');g1.appendChild(l);
+    const [tx,ty]=P(a,R0+16);
+    const t=document.createElementNS(NS,'text');t.setAttribute('x',tx);t.setAttribute('y',ty+4);t.setAttribute('fill','#7b86a2');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');t.textContent=i*10;g1.appendChild(t);
+  }
+  // 电阻刻度（非线性，内圈）：Rx 值
+  const g2=document.getElementById('ohmTicks');
+  [0,1,1.5,2,3,5,7.5,10,15,20,30,45,70,150].forEach(k=>{
+    const I=E/(RIN+k*1000)*1e6; const f=Math.min(1,I/IG); const a=ang(f);
+    const [x1,y1]=P(a,R0-22),[x2,y2]=P(a,R0-32);
+    const l=document.createElementNS(NS,'line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke','#3d8ea0');g2.appendChild(l);
+    const [tx,ty]=P(a,R0-44);
+    const t=document.createElementNS(NS,'text');t.setAttribute('x',tx);t.setAttribute('y',ty+4);t.setAttribute('fill','#6fd7e8');t.setAttribute('font-size','10.5');t.setAttribute('text-anchor','middle');
+    t.textContent=(k===0?'0':k+'k');g2.appendChild(t);
+  });
+  const sl=document.getElementById('rx'),rxv=document.getElementById('rxv'),hud=document.getElementById('hud'),ndl=document.getElementById('ndl');
+  function render(){
+    const rx=+sl.value;                       // 0..60000, 60000 → 视作 ∞
+    const inf=(rx>=60000);
+    const I=inf?0:E/(RIN+rx)*1e6;
+    const f=Math.min(1,I/IG);
+    ndl.setAttribute('transform',`rotate(${ang(f)} ${cx} ${cy})`);
+    rxv.textContent=inf?'∞':(rx/1000).toFixed(1)+' kΩ';
+    document.getElementById('short').classList.toggle('on',rx===0);
+    hud.innerHTML=
+      `<div class="kv"><span>Rx</span><b>${inf?'∞':(rx/1000).toFixed(1)+' kΩ'}</b></div>
+       <div class="kv"><span>电流 I</span><b>${I.toFixed(1)} μA</b></div>
+       <div class="kv"><span>指针</span><b>${(f*100).toFixed(0)}% 满偏</b></div>
+       <div class="kv"><span>欧姆刻度</span><b>${inf?'∞':(rx/1000).toFixed(1)+' kΩ'}</b></div>`;
+  }
+  sl.oninput=render;
+  document.getElementById('short').onclick=()=>{sl.value=0;render();};
+  document.getElementById('open').onclick=()=>{sl.value=60000;render();};
+  render();
+})();
+</script>
+</body>
+</html>
