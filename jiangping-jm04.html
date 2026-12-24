@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理 JM04 · 逐题讲评（单屏 · 点击展开）</title>
+<style>
+:root{
+  --ink:#0f172a; --ink2:#334155; --ink3:#64748b;
+  --line:#e6ebf5; --line2:#eef2f9;
+  --blue:#2563eb; --blue2:#3b82f6; --indigo:#4f46e5;
+  --violet:#7c3aed; --amber:#f59e0b; --green:#10b981; --red:#ef4444;
+  --paper:#fbfcff;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 500px at 8% -8%, #e9efff 0%, rgba(233,239,255,0) 62%),
+    radial-gradient(820px 460px at 96% 108%, #e6fbf5 0%, rgba(230,251,245,0) 60%),
+    #f2f5fb;
+  -webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+#app{height:100vh;display:flex;flex-direction:column;min-height:0}
+
+/* ---------- 顶栏 ---------- */
+.top{
+  flex:0 0 60px;display:flex;align-items:center;gap:16px;padding:0 16px;
+  background:linear-gradient(100deg,#0b1220 0%,#111c33 46%,#16223c 100%);
+  color:#fff;position:relative;
+}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,#2563eb,#7c3aed 35%,#f59e0b 68%,#10b981)}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(140deg,#3b82f6,#7c3aed);font-weight:800;font-size:17px;
+  box-shadow:0 4px 14px rgba(59,130,246,.45)}
+.brand h1{margin:0;font-size:16.5px;letter-spacing:.4px;font-weight:700;white-space:nowrap}
+.brand p{margin:1px 0 0;font-size:11.5px;color:#8fa3c4;letter-spacing:.3px;white-space:nowrap}
+
+.nav{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;
+  overflow:hidden;padding:0 4px}
+.grp{display:flex;align-items:center;gap:4px;position:relative;padding:0 8px}
+.grp+.grp::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:rgba(255,255,255,.12)}
+.grp em{font-style:normal;font-size:10.5px;color:#7f92b3;margin-right:3px;letter-spacing:.5px}
+.chip{width:29px;height:29px;border-radius:9px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:#cbd8ee;font-size:13.5px;font-weight:700;
+  display:grid;place-items:center;cursor:pointer;transition:.16s;position:relative;font-variant-numeric:tabular-nums}
+.chip:hover{background:rgba(255,255,255,.16);color:#fff;transform:translateY(-1px)}
+.chip.cur{background:#fff;color:#0b1220;border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.chip.done::after{content:"";position:absolute;right:3px;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--green)}
+.chip.cur.done::after{background:var(--green)}
+
+.tools{flex:0 0 auto;display:flex;align-items:center;gap:7px}
+.btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#e6eefc;
+  font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:9px;cursor:pointer;transition:.16s;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
+.btn.primary{background:linear-gradient(135deg,#f59e0b,#f97316);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(245,158,11,.40)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.on{background:linear-gradient(135deg,#10b981,#059669);border-color:transparent;color:#fff}
+kbd{font-family:inherit;font-size:10.5px;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.18);font-weight:700;opacity:.85}
+
+/* ---------- 主体 ---------- */
+main{flex:1 1 auto;display:grid;grid-template-columns:1fr 1.03fr;gap:12px;padding:12px 14px 6px;min-height:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 10px 30px rgba(15,23,42,.07),0 1px 0 rgba(255,255,255,.9) inset;
+  min-height:0;display:flex;flex-direction:column;overflow:hidden}
+
+/* 左：试题 */
+.qcard{overflow-y:auto;overflow-x:hidden;padding:0 0 10px;scrollbar-width:thin;display:flex;flex-direction:column}
+.qcard>*{flex:0 0 auto}
+.qcard::-webkit-scrollbar{width:8px}
+.qcard::-webkit-scrollbar-thumb{background:#d8e0ee;border-radius:8px}
+.qhead{display:flex;align-items:center;gap:11px;padding:12px 18px 10px;position:sticky;top:0;
+  background:linear-gradient(180deg,#fff 72%,rgba(255,255,255,.86));backdrop-filter:blur(6px);z-index:5}
+.qno{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1;
+  background:linear-gradient(140deg,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;
+  min-width:44px;font-variant-numeric:tabular-nums}
+.qmeta{flex:1 1 auto;min-width:0}
+.qtag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.6px;
+  padding:2px 8px;border-radius:999px;color:#fff;vertical-align:middle}
+.qtag.t1{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.qtag.t2{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.qtag.t3{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.qtag.t4{background:linear-gradient(135deg,#10b981,#059669)}
+.qtopic{font-size:12.5px;color:var(--ink3);margin-left:8px;letter-spacing:.2px}
+.qscore{font-size:12px;font-weight:700;color:#475569;background:#f1f5fb;border:1px solid #e2e9f5;
+  padding:4px 9px;border-radius:8px;white-space:nowrap}
+
+.qbody{padding:2px 20px 4px;font-size:18.7px;line-height:1.72;color:#1b2536;
+  text-align:justify;letter-spacing:.15px}
+.qbody p{margin:0 0 8px}
+.eq{display:inline-block;font-family:"Cambria Math","Times New Roman",serif;font-size:1.04em;
+  background:#f1f5ff;border:1px solid #dbe6ff;
+  padding:1px 9px;border-radius:7px;color:#1e3a8a;letter-spacing:.5px}
+
+.opts{padding:6px 16px 4px;display:flex;flex-direction:column;gap:7px}
+.opt{border:1.5px solid #eef2f9;border-radius:12px;padding:8px 11px 8px 9px;cursor:pointer;
+  background:#f8fafd;transition:background .18s,border-color .18s,box-shadow .18s;position:relative}
+.opt:hover{background:#eef4ff;border-color:#c7d7fe;box-shadow:0 3px 10px rgba(37,99,235,.10)}
+.oline{display:flex;align-items:flex-start;gap:10px}
+.k{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:14px;background:#e3e9f4;color:#41506b;margin-top:2px;transition:.18s}
+.ot{flex:1 1 auto;font-size:17.6px;line-height:1.6;color:#233046;padding-top:1px}
+.mk{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#9aa8bf;border:1px dashed #cdd6e6;
+  border-radius:7px;padding:2px 6px;margin-top:4px;transition:.18s;white-space:nowrap}
+.owhy{margin:0 0 0 36px;max-height:0;overflow:hidden;opacity:0;font-size:15.4px;line-height:1.58;
+  color:#9f1239;transition:max-height .28s ease,opacity .22s,margin .22s}
+.wtag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.4px;padding:1px 6px;border-radius:5px;
+  background:#fee2e2;color:#b91c1c;margin-right:6px;vertical-align:1px}
+
+.opt.ok{background:linear-gradient(100deg,#effdf6,#f6fffb);border-color:#a7f3d0}
+.opt.ok .k{background:linear-gradient(140deg,#34d399,#059669);color:#fff;box-shadow:0 4px 10px rgba(16,185,129,.35)}
+.opt.ok .mk{color:#047857;border:1px solid #6ee7b7;background:#d1fae5}
+.opt.ok .owhy{color:#065f46}
+.opt.ok .wtag{background:#d1fae5;color:#047857}
+.opt.bad{background:linear-gradient(100deg,#fff5f5,#fffafa);border-color:#fecaca}
+.opt.bad .k{background:linear-gradient(140deg,#fb7185,#e11d48);color:#fff;box-shadow:0 4px 10px rgba(239,68,68,.32)}
+.opt.bad .mk{color:#be123c;border:1px solid #fda4af;background:#ffe4e6}
+.opt.on .owhy{max-height:260px;opacity:1;margin-top:6px}
+
+.qfoot{padding:8px 20px 2px;font-size:12px;color:#93a1b8;display:flex;align-items:center;gap:8px}
+.qfoot .dot{width:6px;height:6px;border-radius:50%;background:#cbd5e1}
+.qtipline{margin:14px 18px 2px;margin-top:auto;padding:9px 13px;border-radius:11px;background:#f6f9ff;
+  border:1px dashed #dbe6ff;font-size:14.2px;line-height:1.62;color:#5b6b85}
+.qtipline b{color:#2563eb;font-size:12.5px;letter-spacing:.6px;margin-right:8px}
+.qtipline:empty{display:none}
+.badge-blank{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#7c3aed;background:#f5f3ff;
+  border:1px solid #ddd6fe;border-radius:10px;padding:7px 12px;margin:2px 0 2px}
+.qsub{padding:0 20px;font-size:17.2px;line-height:1.72;color:#1b2536}
+.qsub p{margin:0 0 6px}
+
+/* 右：讲解 */
+.acard{overflow:hidden}
+.stage{flex:0 0 52%;min-height:0;position:relative;display:flex;flex-direction:column;background:
+  radial-gradient(circle at 22% 12%,#f2f6ff 0%,rgba(242,246,255,0) 55%),#fcfdff;
+  border-bottom:1px solid var(--line2)}
+#cv{display:block;flex:1 1 0;min-height:0;width:100%}
+.stageCap{flex:0 0 36px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #eef2fa;
+  background:linear-gradient(90deg,#f4f8ff,#fbfdff)}
+.stageCap b{flex:0 0 auto;font-size:12.5px;font-weight:800;letter-spacing:.4px;color:#1e3a8a;
+  border-right:1px solid #dbe6ff;padding-right:10px}
+.stageCap span{flex:1 1 auto;font-size:12.5px;color:#5b6b85;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paramBar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 12px;
+  background:#fffaf0;border-bottom:1px solid #fde68a;font-size:12px;color:#92400e}
+.paramBar[hidden]{display:none}
+.paramBar .pl{font-weight:800;white-space:nowrap}
+.paramBar .dirs{display:flex;gap:4px}
+.paramBar .dirs button,.paramBar .rst{border:1px solid #fcd34d;background:#fff;color:#92400e;
+  font-family:inherit;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.paramBar .dirs button.on{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-color:transparent}
+.paramBar .dirs button:hover,.paramBar .rst:hover{border-color:#d97706}
+.paramBar .sl{display:inline-flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
+.paramBar input[type=range]{width:118px;accent-color:#d97706;cursor:pointer}
+.paramBar #eVal{font-family:"Cambria Math",serif;font-size:13.5px;color:#b45309;min-width:54px;white-space:nowrap}
+.paramBar .rst{margin-left:auto}
+.stageCtl{position:absolute;right:10px;bottom:9px;display:flex;gap:6px}
+.stageCtl button{border:1px solid #dbe4f3;background:rgba(255,255,255,.92);color:#334155;font-family:inherit;
+  font-size:12px;font-weight:600;padding:5px 9px;border-radius:8px;cursor:pointer;transition:.16s;backdrop-filter:blur(4px)}
+.stageCtl button:hover{border-color:#93b4ff;color:#1d4ed8;background:#fff}
+.stageCtl button.on{background:linear-gradient(135deg,#10b981,#059669);border-color:transparent;color:#fff}
+.stageCtl kbd{display:inline-block;margin-left:3px;padding:0 4px;border-radius:4px;font-size:10px;
+  background:rgba(100,116,139,.14);font-family:inherit;font-weight:700}
+.stageCtl button.on kbd{background:rgba(255,255,255,.25)}
+
+.analysis{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 16px 14px;scrollbar-width:thin}
+.analysis::-webkit-scrollbar{width:8px}
+.analysis::-webkit-scrollbar-thumb{background:#d8e0ee;border-radius:8px}
+.ansRow{display:flex;align-items:flex-start;gap:10px;padding-bottom:10px;border-bottom:1px dashed #e2e9f5}
+.ansBadge{flex:0 0 auto;font-size:15px;font-weight:800;letter-spacing:.5px;padding:7px 13px;border-radius:11px;
+  background:linear-gradient(135deg,#f1f5f9,#e8eefb);color:#64748b;border:1px solid #e2e9f5;transition:.25s;white-space:nowrap}
+.ansBadge.show{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:transparent;
+  box-shadow:0 6px 16px rgba(16,185,129,.32)}
+.ansBadge.warn{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 6px 16px rgba(217,119,6,.3)}
+.keyline{flex:1 1 auto;font-size:14.6px;line-height:1.6;color:#41506b;padding-top:3px}
+.keyline b{color:#1e3a8a}
+
+.blanks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 2px}
+.blanks:empty{display:none}
+.blank{display:flex;flex-direction:column;gap:2px;background:#f6f9ff;border:1px solid #e0e9fb;border-radius:10px;padding:6px 10px}
+.blank i{font-style:normal;font-size:11.5px;color:#7c8ba5;letter-spacing:.3px}
+.blank b{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;color:#1e3a8a;letter-spacing:.3px}
+
+.pts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pt{border-left:3px solid #dbe3f0;border-radius:0 10px 10px 0;background:#f8fafd;padding:7px 11px 7px 12px;
+  cursor:pointer;transition:.18s}
+.pt:hover{background:#f1f5ff;border-left-color:#93b4ff}
+.pt .pth{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#26344b}
+.pt .num{flex:0 0 20px;width:20px;height:20px;border-radius:6px;background:#e3e9f4;color:#5a6b86;
+  font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.pt .tip{margin-left:auto;font-size:11px;color:#a3b0c6;font-weight:600;white-space:nowrap}
+.pt .ptb{max-height:0;overflow:hidden;opacity:0;font-size:15.2px;line-height:1.68;color:#3a4a63;
+  transition:max-height .3s ease,opacity .24s,margin .24s}
+.pt.on{background:#fff;border-left-color:var(--blue);box-shadow:0 4px 14px rgba(37,99,235,.09)}
+.pt.on .num{background:linear-gradient(140deg,#3b82f6,#4f46e5);color:#fff}
+.pt.on .ptb{max-height:760px;opacity:1;margin-top:6px}
+.pt.on .tip{display:none}
+.pt.note.on{border-left-color:var(--amber);background:#fffbeb}
+.pt.note.on .num{background:linear-gradient(140deg,#fbbf24,#d97706)}
+.pt.note .pth{color:#92400e}
+.pt.note .ptb{color:#78350f}
+.f{display:inline-block;font-family:"Cambria Math","Times New Roman",serif;font-size:1.03em;color:#1e3a8a;
+  background:#f2f6ff;border:1px solid #e0e9fb;border-radius:7px;padding:4px 9px;margin:4px 0;letter-spacing:.4px}
+.hl{background:linear-gradient(180deg,transparent 58%,#fde68a 58%);padding:0 1px;font-weight:700;color:#0f172a}
+
+/* ---------- 底栏 ---------- */
+.hint{flex:0 0 30px;display:flex;align-items:center;justify-content:center;gap:14px;
+  font-size:11.8px;color:#8b9ab2;letter-spacing:.2px}
+.hint kbd{background:#e8eef9;color:#4b5b73;border:1px solid #dbe4f3;font-size:10.5px;padding:1px 5px;border-radius:5px;font-weight:700}
+.hint .sp{color:#cfd8e6}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.94em;line-height:1.1}
+.frac span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+
+@media (max-width:1180px){
+  .brand p{display:none}
+  .grp em{display:none}
+  .chip{width:26px;height:26px;font-size:12.5px}
+  .qbody{font-size:17.4px}
+  .ot{font-size:16.6px}
+}
+@media (max-width:980px){
+  html,body{height:auto;overflow:auto}
+  #app{height:auto;min-height:100vh;overflow:visible}
+  .top{flex:0 0 auto;flex-wrap:wrap;gap:8px;padding:8px 12px 10px}
+  .nav{order:3;flex:1 0 100%;justify-content:flex-start;overflow-x:auto;padding:2px 0}
+  .tools{margin-left:auto}
+  main{display:flex;flex-direction:column;gap:10px;height:auto;overflow:visible;padding:10px}
+  .card,.qcard{overflow:visible}
+  .acard{display:contents}
+  .stage{order:1;flex:0 0 auto;height:340px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  #cv{flex:1 1 0;height:auto;min-height:220px;width:100%}
+  .paramBar{padding:5px 8px;gap:6px}
+  .paramBar input[type=range]{width:92px}
+  .qcard{order:2;padding-bottom:12px}
+  .qtipline{margin-top:12px}
+  .analysis{order:3;flex:0 0 auto;overflow:visible;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .qbody{font-size:16.6px}
+  .ot{font-size:15.6px}
+  .hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">物</div>
+      <div>
+        <h1>物理 JM04 · 逐题讲评</h1>
+        <p>山西版 · 满分 100 分 / 75 分钟 · 15 题</p>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="tools">
+      <button class="btn" id="btnSlow">慢放 <kbd>S</kbd></button>
+      <button class="btn primary" id="btnAns">显示答案 <kbd>A</kbd></button>
+      <button class="btn" id="btnAll">全部展开 <kbd>E</kbd></button>
+      <button class="btn" id="btnFull">全屏 <kbd>F</kbd></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card qcard" id="qcard">
+      <div class="qhead">
+        <span class="qno" id="qno">01</span>
+        <div class="qmeta" id="qmeta"></div>
+        <span class="qscore" id="qscore">4 分</span>
+      </div>
+      <div class="qbody" id="qstem"></div>
+      <div class="opts" id="opts"></div>
+      <div class="qfoot" id="qfoot"></div>
+      <div class="qtipline" id="qtipline"></div>
+    </section>
+
+    <section class="card acard">
+      <div class="stage">
+        <div class="stageCap">
+          <b id="capTitle">第 1 题 · 动态演示</b>
+          <span id="capText"></span>
+        </div>
+        <div class="paramBar" id="paramBar" hidden>
+          <span class="pl">电场 E</span>
+          <div class="dirs" id="eDir">
+            <button data-d="down" class="on">↓ 竖直向下</button>
+            <button data-d="right">→ 水平向右</button>
+            <button data-d="left">← 水平向左</button>
+          </div>
+          <label class="sl">大小 <input type="range" id="eScale" min="0.3" max="6" step="0.1" value="1"></label>
+          <b id="eVal">1.0 E₀</b>
+          <button class="rst" id="eReset">恢复题设</button>
+        </div>
+        <canvas id="cv"></canvas>
+        <div class="stageCtl">
+          <button id="btnPos" hidden>初末对照 <kbd>V</kbd></button>
+          <button id="btnPlay">暂停</button>
+          <button id="btnReplay">重播</button>
+        </div>
+      </div>
+      <div class="analysis" id="analysis">
+        <div class="ansRow">
+          <div class="ansBadge" id="ansBadge">答案 ?</div>
+          <div class="keyline" id="keyline"></div>
+        </div>
+        <div class="blanks" id="blanks"></div>
+        <div class="pts" id="pts"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hint">
+    <span><kbd>←</kbd><kbd>→</kbd> 切题</span><span class="sp">|</span>
+    <span><kbd>空格</kbd> 逐步展开</span><span class="sp">|</span>
+    <span><kbd>A</kbd> 显示/隐藏答案</span><span class="sp">|</span>
+    <span><kbd>E</kbd> 全部展开</span><span class="sp">|</span>
+    <span><kbd>R</kbd> 重播动画</span><span class="sp">|</span>
+    <span><kbd>P</kbd> 暂停/继续</span><span class="sp">|</span>
+    <span><kbd>S</kbd> 慢放</span><span class="sp">|</span>
+    <span><kbd>V</kbd> 初末位置对照</span><span class="sp">|</span>
+    <span><kbd>F</kbd> 全屏</span>
+  </footer>
+</div>
+
+<script>
+/* ============ 画布绘制小工具 + 动画引擎 ============ */
+const VW = 720, VH = 400;
+const FS = 1.18;   // 画布文字统一放大系数（投影可读）
+const C = {
+  ink:'#1e293b', ink2:'#475569', mute:'#94a3b8',
+  blue:'#2563eb', lblue:'#60a5fa', sky:'#0ea5e9',
+  red:'#e11d48', lred:'#fb7185',
+  green:'#059669', lgreen:'#34d399',
+  amber:'#d97706', lamb:'#fbbf24',
+  violet:'#7c3aed', purple:'#a855f7',
+  grid:'#dbe3f0', soft:'#f1f5fb'
+};
+
+function lerp(a,b,t){return a+(b-a)*t}
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+function ease(t){t=clamp(t,0,1);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function easeOut(t){t=clamp(t,0,1);return 1-Math.pow(1-t,3)}
+function seg(t,t0,t1){return clamp((t-t0)/(t1-t0),0,1)}
+function pulse(t,t0,t1){ // 0→1→0
+  const m=(t0+t1)/2; if(t<=t0||t>=t1) return 0;
+  return t<m ? (t-t0)/(m-t0) : (t1-t)/(t1-m);
+}
+
+/* 画布准备（按 720×400 逻辑坐标等比居中） */
+function fitCanvas(cv){
+  const dpr = Math.min(window.devicePixelRatio||1, 2.5);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const g = cv.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  return {g,w,h};
+}
+function beginFrame(cv){
+  const {g,w,h} = fitCanvas(cv);
+  g.clearRect(0,0,w,h);
+  const s = Math.min(w/VW, h/VH);
+  g.save();
+  g.translate((w-VW*s)/2,(h-VH*s)/2);
+  g.scale(s,s);
+  return g;
+}
+
+function line(g,x1,y1,x2,y2,o){
+  o=o||{};
+  g.save();
+  g.strokeStyle=o.c||C.ink; g.lineWidth=o.w||2;
+  if(o.dash){g.setLineDash(o.dash)}
+  g.lineCap=o.cap||'round';
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
+  g.restore();
+}
+function arrow(g,x1,y1,x2,y2,o){
+  o=o||{};
+  const c=o.c||C.ink, w=o.w||2.6, hd=o.head||10;
+  const a=Math.atan2(y2-y1,x2-x1);
+  g.save();
+  g.strokeStyle=c; g.fillStyle=c; g.lineWidth=w; g.lineCap='round';
+  if(o.dash){g.setLineDash(o.dash)}
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2-Math.cos(a)*hd*0.6, y2-Math.sin(a)*hd*0.6); g.stroke();
+  g.setLineDash([]);
+  g.beginPath();
+  g.moveTo(x2,y2);
+  g.lineTo(x2-Math.cos(a-0.42)*hd, y2-Math.sin(a-0.42)*hd);
+  g.lineTo(x2-Math.cos(a+0.42)*hd, y2-Math.sin(a+0.42)*hd);
+  g.closePath(); g.fill();
+  g.restore();
+}
+function label(g,s,x,y,o){
+  o=o||{};
+  const size=(o.size||15)*FS, c=o.c||C.ink;
+  g.save();
+  g.font=(o.bold?'700 ':'600 ')+size+'px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+  g.textAlign=o.align||'left'; g.textBaseline=o.base||'middle';
+  if(o.bg){
+    const m=g.measureText(s), pad=o.pad||5;
+    let bx=x-pad;
+    if(g.textAlign==='center') bx=x-m.width/2-pad;
+    if(g.textAlign==='right') bx=x-m.width-pad;
+    g.fillStyle=o.bg;
+    roundRect(g,bx,y-size*0.72,m.width+pad*2,size*1.42,6); g.fill();
+  }
+  g.fillStyle=c;
+  g.fillText(s,x,y);
+  g.restore();
+}
+function roundRect(g,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  g.beginPath();
+  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y);
+  g.closePath();
+}
+function ball(g,x,y,r,fill,o){
+  o=o||{};
+  g.save();
+  g.beginPath(); g.arc(x,y,r,0,Math.PI*2);
+  if(o.shadow){g.shadowColor=o.shadow;g.shadowBlur=o.blur||10;}
+  g.fillStyle=fill; g.fill();
+  g.restore();
+  if(o.stroke){g.save();g.strokeStyle=o.stroke;g.lineWidth=o.lw||1.5;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke();g.restore()}
+}
+function ring(g,x,y,r,o){
+  o=o||{};
+  g.save(); g.strokeStyle=o.c||C.blue; g.lineWidth=o.w||2; if(o.dash){g.setLineDash(o.dash)}
+  g.beginPath(); g.arc(x,y,r,o.a0||0,o.a1===undefined?Math.PI*2:o.a1); g.stroke(); g.restore();
+}
+function poly(g,pts,o){
+  o=o||{};
+  g.save(); g.beginPath();
+  pts.forEach((p,i)=> i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+  if(o.close!==false) g.closePath();
+  if(o.fill){g.fillStyle=o.fill; g.fill();}
+  if(o.stroke){g.strokeStyle=o.stroke; g.lineWidth=o.w||2; if(o.dash)g.setLineDash(o.dash); g.stroke();}
+  g.restore();
+}
+/* 带描边的文字（画在有色背景上） */
+function tstro(g,s,x,y,o){
+  o=o||{};
+  const size=(o.size||15)*FS;
+  g.save();
+  g.font=(o.bold===false?'600 ':'700 ')+size+'px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+  g.textAlign=o.align||'center'; g.textBaseline='middle';
+  g.lineWidth=o.lw||4; g.strokeStyle=o.halo||'rgba(255,255,255,.92)'; g.lineJoin='round';
+  g.strokeText(s,x,y);
+  g.fillStyle=o.c||C.ink; g.fillText(s,x,y);
+  g.restore();
+}
+
+/* ============ 动画引擎 ============ */
+/* 初末位置对照图层：按题号注册，点「初末对照」按钮才叠加 */
+const POS_OVERLAY = {};
+const Anim = {
+  cv:null, q:null, dur:6, t:0, playing:true, speed:1, showPos:false, last:0, raf:0, timer:0,
+  init(cv){
+    this.cv=cv;
+    this.last=performance.now();
+    const tick=(now)=>{
+      const dt=Math.min(Math.max((now-this.last)/1000,0), 0.05);
+      this.last=now;
+      if(this.q){
+        if(this.playing){ this.t+=dt*this.speed; if(this.t>this.dur) this.t=this.t%this.dur; }
+        this.draw();
+      }
+    };
+    const loop=(now)=>{ tick(now); this.raf=requestAnimationFrame(loop); };
+    this.raf=requestAnimationFrame(loop);
+    // 部分内嵌预览环境会暂停 rAF，用定时器兜底驱动（按真实时间差推进，不加速）
+    this.timer=setInterval(()=>tick(performance.now()), 40);
+  },
+  load(q){
+    this.q=q; this.dur=q.dur||6; this.t=0; this.playing=true; this.showPos=false;
+    this.draw();   // 立即绘制首帧，不依赖下一帧回调
+  },
+  draw(){
+    if(!this.cv||!this.q) return;
+    let g;
+    try{ g=beginFrame(this.cv); }catch(e){ return; }
+    if(!g.canvas.width||!g.canvas.height) return;
+    const fn=ANIMS[this.q.anim];
+    g.save();
+    if(fn) fn(g,this.t,this.dur);
+    if(this.showPos && POS_OVERLAY[this.q.id]) POS_OVERLAY[this.q.id](g,this.t,this.dur);
+    g.restore();
+    g.restore();
+  },
+  toggle(){ this.playing=!this.playing; },
+  replay(){ this.t=0; this.playing=true; this.draw(); }
+};
+/* ============ 试卷数据：物理 JM04（山西版） ============ */
+const DATA = [
+{
+  id: 1, type: '单选', score: 4, topic: '核反应方程 · 比结合能 · 半衰期', dur: 6.6,
+  tip: '看到“核反应方程＋m₁、m₂、m₃、m₄”先配平（质量数、电荷数守恒），再用 ΔE＝(初−末)c²；比结合能只与核的稳定性有关。',
+  stem: `2025年10月，我国紧凑型聚变能实验装置（BEST）主机首个关键部件——杜瓦底座研制成功并顺利完成交付。该装置发生的一种核反应方程为 <span class="eq">²₁H + ³₁H → X + ¹₀n</span>，其中 ²₁H、³₁H、X 和 n 的质量分别为 m₁、m₂、m₃、m₄，真空中的光速为 c。下列说法正确的是`,
+  opts: [
+    { k:'A', t:'X原子核的中子数为4', ok:false, why:'由质量数守恒 2+3=4+1、电荷数守恒 1+1=2+1，得 X 为 ⁴₂He；中子数 = 4−2 = <b>2</b>，不是 4。' },
+    { k:'B', t:'X的比结合能比 ²₁H 的比结合能大', ok:true, why:'核反应<strong>放出能量</strong>，说明生成核更稳定；比结合能越大越稳定。⁴₂He 约 7.1 MeV，²₁H 仅约 1.1 MeV。' },
+    { k:'C', t:'该核反应释放的能量为 (m₁+m₃−m₂−m₄)c²', ok:false, why:'质量亏损是<strong>反应前总质量减反应后总质量</strong>：Δm=(m₁+m₂)−(m₃+m₄)，故 ΔE=(m₁+m₂−m₃−m₄)c²，选项把加减对象弄反了。' },
+    { k:'D', t:'将含氚（³₁H）的靶材置于BEST高温高压环境中，氚的半衰期会缩短', ok:false, why:'半衰期由<strong>原子核内部结构</strong>决定，温度、压强、化学状态均不能改变它。' }
+  ],
+  ans: 'B',
+  key: '先配平核反应方程（质量数、电荷数守恒），再看质量亏损与比结合能；半衰期是“核内禀”属性。',
+  points: [
+    { t:'第一步：配平，确定 X', b:'质量数：2+3 = 4+1；电荷数：1+1 = 2+1 ⇒ X 是 <b>⁴₂He</b>（α粒子），其核子数4、质子数2、中子数2。' },
+    { t:'第二步：放能 ⇒ 更稳定 ⇒ 比结合能更大', b:'轻核聚变放出能量，生成核 ⁴₂He 的比结合能（约 7.1 MeV）远大于 ²₁H（约 1.1 MeV）。<b>比结合能大 = 更稳定 = 聚变/裂变的方向</b>。' },
+    { t:'第三步：质量亏损与释放能量', b:'核反应释放的能量等于质量亏损对应的能量：<span class="f">ΔE = Δm c² = (m₁+m₂−m₃−m₄)c²</span>，其中 Δm = 反应前总质量 − 反应后总质量。记住“<strong>初减末</strong>”，不要被加减顺序迷惑。' },
+    { t:'第四步：半衰期不受外界影响', b:'半衰期是大量原子核的统计规律，由核内部结构决定：升温、加压、化合都不能改变。' }
+  ]
+},
+{
+  id: 2, type: '单选', score: 4, topic: '热力学第一定律 · 理想气体状态方程 · 压强的微观含义', dur: 6.2,
+  tip: '“瞬间、来不及交换热量”就是绝热（Q＝0）；解释压强时抓住两条微观线索：分子数密度与平均动能。',
+  stem: `空气悬挂系统利用空气的可压缩性来实现缓冲减震，并配合电控实现动态调节。如图为其简化模型：气缸固定在车架上，活塞与车轮相连，内部密封着一定质量的理想气体。当汽车以一定速度驶过减速带时，车轮受到冲击，带动活塞瞬间向上运动，将气缸内的气体迅速压缩。若在此瞬间压缩过程中，气体来不及与外界发生热交换，则下列说法正确的是`,
+  opts: [
+    { k:'A', t:'气体压强减小', ok:false, why:'绝热压缩：Q=0、外界对气体做正功 W>0 ⇒ ΔU>0，温度升高；同时体积减小。由 pV/T=C，V 减小、T 升高，<b>p 必然增大</b>。' },
+    { k:'B', t:'气体对外界做正功', ok:false, why:'气体被压缩，是<strong>外界对气体</strong>做正功，气体对外做负功。' },
+    { k:'C', t:'气体分子的平均动能不变', ok:false, why:'温度是分子平均动能的标志；ΔU>0 ⇒ T 升高 ⇒ 平均动能增大。' },
+    { k:'D', t:'单位时间内撞击气缸壁单位面积上的气体分子数增多', ok:true, why:'体积减小 → 分子数密度 n 增大；温度升高 → 分子平均速率增大。二者叠加，单位时间、单位面积碰撞次数必然增多，这是压强增大的微观原因。' }
+  ],
+  ans: 'D',
+  key: '“瞬间、来不及热交换”= 绝热（Q=0）。先判 ΔU 符号，再由 pV/T=C 判压强，最后用压强的微观模型解释。',
+  points: [
+    { t:'抓住关键词：绝热压缩', b:'“来不及与外界交换热量”⇒ <b>Q = 0</b>；活塞向上压缩 ⇒ <b>W > 0</b>（外界对气体做功）。', },
+    { t:'热力学第一定律定温度', b:'<span class="f">ΔU = W + Q = W > 0</span> ⇒ 内能增大 ⇒ 理想气体温度升高 ⇒ 分子平均动能增大。' },
+    { t:'状态方程定压强', b:'<span class="f">pV / T = C</span>：V 减小、T 升高，两个因素都使 p 增大，故 p 增大。' },
+    { t:'压强的微观解释（本题落点）', b:'p 的微观决定因素有两个：<b>分子数密度 n</b>（体积减小而增大）和<b>分子平均动能</b>（温度升高而增大）。两者都增大 ⇒ 单位时间内撞击壁面单位面积的分子数增多。' }
+  ]
+},
+{
+  id: 3, type: '单选', score: 4, topic: '斜抛运动 · 动能定理 · 动量定理', dur: 7.0,
+  tip: '“同一目标点”＝同一高度差 ⇒ 同一 ΔEk；动量变化量必须乘时间，是两个不同性质的量。',
+  stem: `《武经总要》中记载了古代攻城用的抛石机（古称“砲”）。在某次攻城演习中，士兵操作一台固定在平地上的抛石机，先后以不同的抛射角度，通过改变配重来调节初速度大小，将相同质量的火药罐抛向城墙上的同一目标点。不计空气阻力，将火药罐视为质点，则从抛出到击中目标点的过程中`,
+  opts: [
+    { k:'A', t:'动能变化量相同', ok:true, why:'两次的起点、终点相同，高度差相同 ⇒ 重力做功 W_G=mgh 相同；由动能定理 ΔEk=mgh，<b>与抛射角、初速度无关</b>。' },
+    { k:'B', t:'动量变化量相同', ok:false, why:'Δp = I_G = mgt（过程量），两次飞行时间不同 ⇒ Δp 大小不同（方向都竖直向下）。<b>动量变化量是矢量，比的是大小和方向。</b>' },
+    { k:'C', t:'飞行时间相同', ok:false, why:'斜抛时间由竖直分运动决定：t 由 v_y 与高度差共同决定。抛射角不同 ⇒ 竖直分速度不同 ⇒ t 不同。' },
+    { k:'D', t:'击中目标时的速度相同', ok:false, why:'速度是矢量：末速度沿轨迹切线，两次到靶时的方向不同；又因初速大小不同，末速率一般也不同。' }
+  ],
+  ans: 'A',
+  key: '“同一目标点” ⇒ 高度差相同 ⇒ 重力做功相同；动能是标量用动能定理，动量是矢量用动量定理（含时间）。',
+  points: [
+    { t:'同一个“落差”是本题的钥匙', b:'两次抛射起点相同、终点相同 ⇒ 竖直高度差 h 相同 ⇒ 重力做功 <span class="f">W_G = mgh</span> 相同；空气阻力不计，只有重力做功。' },
+    { t:'动能：标量，只看初末', b:'<span class="f">ΔEk = mgh</span>，两次完全相同 ⇒ A 对。（注意 ΔEk 指“变化量的大小”，初末动能各自不同但差值相同）' },
+    { t:'动量：矢量，看过程时间', b:'<span class="f">Δp = mgt</span>，a 相同但 t 不同 ⇒ Δp 不同；方向均竖直向下，大小不同。' },
+    { t:'时间与末速度', b:'斜抛 t 由竖直分速度决定（t = 2v_y/g 或由位移公式），抛射角不同 t 不同；末速度方向沿切线，两次到靶方向不同 ⇒ C、D 均错。' }
+  ]
+},
+{
+  id: 4, type: '单选', score: 4, topic: '理想变压器 · 交流电的有效值与峰值', dur: 6.8,
+  tip: '击穿、耐压一律看峰值（×√2）；交流电方向每周期变 2 次，每秒 2f 次。',
+  stem: `某款新型电动汽车搭载了高效无线充电系统。其工作原理可简化为：地面发射端将电网的工频交流电转化为频率为 85 kHz 的高频正弦交流电，接入发射线圈，车载接收线圈感应出高频交流电后，经车载整流器转化为高压直流电为动力电池充电。已知发射线圈与接收线圈的匝数比为 5:6。若发射线圈两端高频交流电压的有效值为 400 V，不计线圈的直流电阻，不考虑其他能量损耗。下列说法正确的是`,
+  opts: [
+    { k:'A', t:'发射线圈与接收线圈的电流有效值之比为 5:6', ok:false, why:'理想变压器 <b>I₁:I₂ = n₂:n₁</b> = 6:5（电压与匝数正比，电流与匝数反比）。选项把电压比当成了电流比。' },
+    { k:'B', t:'将一个击穿电压为 480 V 的电容器接入接收线圈中，电容器将会被击穿', ok:true, why:'U₂ = 400×6/5 = 480 V 是<strong>有效值</strong>，峰值 U₂m = 480√2 ≈ 679 V > 480 V，超过击穿电压 ⇒ 击穿。' },
+    { k:'C', t:'发射线圈两端电压的峰值约为 520 V', ok:false, why:'400 V 是有效值，峰值 U₁m = 400√2 ≈ <b>566 V</b>，不是 520 V。' },
+    { k:'D', t:'接收线圈中高频交流电的方向每秒改变 85000 次', ok:false, why:'一个周期内电流方向改变 <b>2 次</b>，故每秒改变 2f = 2×85000 = <b>170000 次</b>。' }
+  ],
+  ans: 'B',
+  key: '变压器“三对关系”：U∝n、I∝1/n、频率不变；凡是电容击穿、二极管耐压，一律用峰值比较。',
+  points: [
+    { t:'电压关系（先算有效值）', b:'<span class="f">U₁/U₂ = n₁/n₂ = 5/6</span> ⇒ U₂ = 400×6/5 = <b>480 V</b>（有效值）。' },
+    { t:'峰值 = 有效值 × √2', b:'U₂m = 480√2 ≈ 679 V；U₁m = 400√2 ≈ 566 V。击穿、耐压看峰值 ⇒ 679>480，电容器击穿。' },
+    { t:'电流关系', b:'功率相等 U₁I₁ = U₂I₂ ⇒ <span class="f">I₁:I₂ = n₂:n₁ = 6:5</span>。' },
+    { t:'频率与方向', b:'变压器不改变频率：f = 85 kHz；每周期方向变 2 次 ⇒ 每秒 2f = 1.7×10⁵ 次。' }
+  ]
+},
+{
+  id: 5, type: '单选', score: 4, topic: '共点力平衡 · 整体法与隔离法 · 动态平衡', dur: 7.4,
+  tip: '求系统外力（升力、总风力）用整体；求绳张力、货物风力用隔离；θ 与 α 千万别混用。',
+  stem: `某款四旋翼物流无人机（含机身与电池）质量为 M，下方用一根不可伸长的轻绳悬挂一质量为 m 的货物。在一次投送任务中原本悬停于空中的无人机和货物突然遭遇一阵水平向左的风力，货物同样受到该水平风力作用。为了保持在原位悬停，无人机的飞控系统自动调节旋翼，使旋翼提供的总升力 F 方向与竖直方向夹角为 θ，同时悬挂货物的轻绳与竖直方向夹角为 α。此时无人机与货物相对地面均保持静止。已知重力加速度为 g，不考虑空气对货物的浮力。下列说法正确的是`,
+  opts: [
+    { k:'A', t:'轻绳对货物的拉力大小为 mg/sinθ', ok:false, why:'隔离货物：T cosα = mg ⇒ <b>T = mg/cosα</b>。选项既用错三角函数，又用错了角度（θ 是升力与竖直的夹角）。' },
+    { k:'B', t:'无人机旋翼提供的总升力大小为 Mg/cosθ', ok:false, why:'整体（无人机+货物）：F cosθ = (M+m)g ⇒ <b>F = (M+m)g/cosθ</b>，选项漏了货物质量 m。' },
+    { k:'C', t:'无人机机身受到的水平风力大小为 (M+m)g tanθ − mg tanα', ok:true, why:'整体水平：f总 = (M+m)g tanθ；货物水平：f货 = mg tanα；机身：f机 = f总 − f货 = (M+m)g tanθ − mg tanα。' },
+    { k:'D', t:'若风力略微增大，无人机为保持原位悬停，轻绳与竖直方向的夹角 α 将减小', ok:false, why:'对货物：tanα = f货/mg，风力增大 ⇒ f货增大 ⇒ tanα 增大 ⇒ <b>α 增大</b>（绳更斜）。' }
+  ],
+  ans: 'C',
+  key: '“求系统外力用整体，求内部张力用隔离”；水平风力只改变倾角，不改变重力与升力的竖直分量。',
+  points: [
+    { t:'隔离货物（求拉力、求 α）', b:'货物受三力：重力 mg、绳拉力 T（沿绳，与竖直成 α）、水平风力 f货（向左）。平衡：<br><span class="f">T cosα = mg，T sinα = f货</span> ⇒ T = mg/cosα，tanα = f货/mg。' },
+    { t:'整体（求升力、求总风力）', b:'系统受：总重 (M+m)g、升力 F（与竖直成 θ）、总风力 f总（向左）。<br><span class="f">F cosθ = (M+m)g，F sinθ = f总</span> ⇒ F = (M+m)g/cosθ，f总 = (M+m)g tanθ。' },
+    { t:'机身风力 = 总风力 − 货物风力', b:'<span class="f">f机 = f总 − f货 = (M+m)g tanθ − mg tanα</span>（方向水平向右，与风向相反）。' },
+    { t:'动态分析：风变大', b:'f货↑ ⇒ tanα↑ ⇒ α↑；同时 f总↑ ⇒ θ↑，升力 F=(M+m)g/cosθ 也变大。故 D 说 α 减小是错的。' }
+  ]
+},
+{
+  id: 6, type: '单选', score: 4, topic: '双星系统 · 万有引力提供向心力 · 三星共线周期', dur: 8.2,
+  tip: '双星两条：同角速度、m₁R₁＝m₂R₂；问“能否求出某星质量”，先看它在方程里会不会被消掉。',
+  stem: `近期，国家天文台利用“中国天眼”（FAST）发现脉冲星 J0435+3233 属于首例尚在演化阶段的原生三体系统。为简化研究建立如下模型：如图所示，脉冲星 A 与白矮星 B 组成内层双星系统，绕其连线上的 O 点做匀速圆周运动，周期为 T₁，质量分别为 m_A、m_B，轨道半径分别为 R_A、R_B 且 R_A < R_B。外层伴星 C 绕 O 点做匀速圆周运动，周期为 T₂，轨道半径为 R_C，且 C 的质量远小于 A、B 的总质量，C 的轨道半径远大于 A、B 的轨道半径，分析 C 的运动时可将 A、B 等效为位于 O 点的一个质点，引力常量为 G。下列说法正确的是`,
+  opts: [
+    { k:'A', t:'脉冲星 A 的质量小于白矮星 B 的质量', ok:false, why:'双星同角速度、互为向心力：m_A R_A = m_B R_B。R_A<R_B ⇒ <b>m_A > m_B</b>（离公共圆心近的质量大）。' },
+    { k:'B', t:'由题给信息可求出外层伴星 C 的质量', ok:false, why:'对 C：G(m_A+m_B+m_C)/R_C² = m_C(2π/T₂)²R_C，<b>m_C 两边消去</b>，只能求 A、B 的总质量，无法求 C 的质量。' },
+    { k:'C', t:'T₁ = π√[(R_A+R_B)³/(G(m_A+m_B))]', ok:false, why:'由 G m_A m_B/(R_A+R_B)² = m_A(2π/T₁)²R_A 等联立，得 <b>T₁ = 2π√[(R_A+R_B)³/(G(m_A+m_B))]</b>，选项少了系数 2π。' },
+    { k:'D', t:'三颗星 A、B、C 相邻两次共线的时间间隔为 Δt = T₁T₂/[2(T₂−T₁)]', ok:true, why:'初始共线（此时 C 到 AB 连线距离最大或最小）。A、B 整体角速度 ω₁>ω₂，相对 C 多转半圈（π）时再次共线：(ω₁−ω₂)Δt = π ⇒ Δt = T₁T₂/[2(T₂−T₁)]。' }
+  ],
+  ans: 'D',
+  key: '双星问题三句话：角速度相同、向心力由彼此引力提供、m₁R₁=m₂R₂。“求质量”看质量能不能被消掉。',
+  points: [
+    { t:'双星的基本关系', b:'A、B 绕 O 同角速度：<span class="f">m_A R_A = m_B R_B</span>；引力同一对：<span class="f">G m_A m_B/(R_A+R_B)² = m_A ω₁²R_A = m_B ω₁²R_B</span>。' },
+    { t:'半径小 ⇒ 质量大', b:'由 m_A R_A = m_B R_B 且 R_A<R_B 得 m_A>m_B ⇒ A 错。' },
+    { t:'周期公式', b:'联立：G(m_A+m_B)/(R_A+R_B)³ = (2π/T₁)² ⇒ <span class="f">T₁ = 2π√[(R_A+R_B)³/(G(m_A+m_B))]</span>。C 项少了 2π。' },
+    { t:'C 只能求“总质量”', b:'把 A、B 看成 O 处一个质量 (m_A+m_B) 的质点：G(m_A+m_B+m_C)/R_C² = (2π/T₂)²R_C，m_C 消去 ⇒ 只能求 A+B 的总质量，求不出 m_C。' },
+    { t:'共线条件：相对多转半圈', b:'三颗星共线 ⇔ C 落在 A、B 连线的延长线上。初始已共线，此后 A、B 整体比 C 多转 π 就再次共线：<span class="f">(2π/T₁ − 2π/T₂)Δt = π ⇒ Δt = T₁T₂/[2(T₂−T₁)]</span>。（注意不是多转 2π，那是“回到同一相对位置”）' }
+  ]
+},
+{
+  id: 7, type: '单选', score: 4, topic: '弹簧连接体 · 功能关系 · 简谐运动对称性', dur: 8.6,
+  tip: '弹簧连接体“速度最大”对应 a＝0（平衡位置），最低点用简谐对称（下降 2A）来定。',
+  stem: `如图所示，在竖直方向上 A、B 两物体通过劲度系数为 k=200 N/m 的轻质弹簧相连，A 物体放在水平地面上，B、C 两物体通过细线绕过轻质定滑轮相连，C 物体放在固定的足够长的传送带上。传送带倾角 α 为 30°，传送带始终以 v=4 m/s 的速度顺时针方向运动。在外力作用下 C 静止在传送带顶端，此时 B、C 间细线刚拉直但无拉力作用，C 与传送带间的动摩擦因数为 μ=√3/3。已知 A 的质量为 10 kg，B 的质量为 2 kg，C 的质量为 4 kg，重力加速度 g 取 10 m/s²，弹簧弹性势能表达式为 E_p=½kx²（x 为弹性形变量）。细线与滑轮之间的摩擦不计，撤去外力释放 C 后，C 在传送带作用下向下运动，从 C 开始运动到最低点的过程中，下列说法正确的是`,
+  opts: [
+    { k:'A', t:'B 物体的最大速度为 √21/3 m/s', ok:false, why:'由功能关系算得 v_max = <b>2√3/3 ≈ 1.15 m/s</b>（√21/3 ≈ 1.53 m/s 偏大）。' },
+    { k:'B', t:'C 物体受到的摩擦力方向会沿传送带向上', ok:false, why:'全程 v_C < 4 m/s，C 相对传送带始终<strong>向上</strong>运动（传送带向下带），故摩擦力始终沿传送带<b>向下</b>，方向不变。' },
+    { k:'C', t:'C 物体下降的最大位移为 0.4 m', ok:true, why:'B、C 做简谐运动：初位置为压缩0.1 m 的端点，平衡位置对应伸长0.1 m，振幅 A=0.2 m，最低点为另一个端点 ⇒ 下降 2A = 0.4 m。' },
+    { k:'D', t:'当 C 物体运动到最低点时，A 物体将会离开地面', ok:false, why:'最低点弹簧伸长 x₃=0.3 m，拉力 F=kx₃=60 N < m_A g=100 N，A 不会离开地面。' }
+  ],
+  ans: 'C',
+  key: '先找两个特殊位置：初态（v=0，弹簧压缩）与平衡位置（a=0，v 最大）；再用“振幅对称”推最低点。',
+  points: [
+    { t:'初态：弹簧压缩多少？', b:'初始绳无拉力，B 只受重力与弹簧弹力：<span class="f">kx₁ = m_B g ⇒ x₁ = 0.1 m</span>（压缩）。' },
+    { t:'关键：v 最大 ⇔ a=0（简谐平衡位置）', b:'C 沿斜面：T = m_C g sinα + μm_C g cosα = 20 + 20 = 40 N（摩擦<b>沿斜面向下</b>，因为 v_C < v_带 = 4 m/s）。<br>对 B：T = m_B g + kx₂ ⇒ x₂ = 0.1 m（伸长）。B 上移 x = x₁+x₂ = 0.2 m。' },
+    { t:'功能关系求 v_max', b:'下降 0.2 m 过程：(m_C g sinα + μm_C g cosα − m_B g)x = ½k x₂² − ½k x₁² + ½(m_B+m_C)v²。<br>数值：(20+20−20)×0.2 = 4 J = ½×6×v² ⇒ <b>v = 2√3/3 m/s</b>。' },
+    { t:'简谐对称：最低点在另一侧等高处', b:'平衡位置居中，初位置到平衡位置 0.2 m ⇒ 振幅 A=0.2 m ⇒ 最低点下降 2A = <b>0.4 m</b>（此处 v=0）。' },
+    { t:'最低点检验 A 是否离地', b:'弹簧伸长 x₃ = 2A − x₁ = 0.3 m ⇒ F = kx₃ = 60 N < m_A g = 100 N ⇒ A 始终不离地。' }
+  ]
+},
+{
+  id: 8, type: '多选', score: 6, topic: 'φ-x 图像 · 场强与电势 · 电势能 · 动能定理', dur: 7.8,
+  tip: 'φ-x 图三连问：斜率看场强大小，电势升降看场强方向，E_p＝qφ 带符号算电势能。',
+  stem: `某微纳米器件内部存在一静电场，在 x 轴正半轴的电势 φ 随 x 变化的图像如图所示，x 轴上各点的电场强度方向均沿 x 轴，a、b、c、d 为 x 轴上四个点。一带电的粒子仅在静电力的作用下沿 x 轴运动。下列说法正确的是`,
+  opts: [
+    { k:'A', t:'a 点的电场强度大小小于 b 点的电场强度大小', ok:false, why:'φ-x 图线<b>斜率的绝对值</b>表示场强大小：a 处陡、b 处平 ⇒ E_a > E_b。' },
+    { k:'B', t:'将一电子从 a 点静止释放，其开始运动的方向沿 x 轴负方向', ok:true, why:'a 处 φ 随 x 增大而降低 ⇒ E 沿 +x；电子带负电，受力 −eE 沿 −x ⇒ 向左（−x）运动。' },
+    { k:'C', t:'将一质子从 b 点由静止释放，将沿 x 轴做往复运动', ok:false, why:'质子先向右加速（到 c 处 E=0，速度最大），越过 c 后减速但不会停下返回——到无穷远 φ→0 仍比 c 处电势能低，动能始终>0，一直向右。' },
+    { k:'D', t:'将一质子从 d 点由静止释放，其运动到 c 点时速度最大', ok:true, why:'d→c 段 φ 降低 ⇒ 质子电势能 qφ 减小、动能增大；c 处 φ 最小（斜率 0，E=0）⇒ 电势能最小 ⇒ 动能最大。' }
+  ],
+  ans: 'BD',
+  key: '记牢三条：① E = −Δφ/Δx，斜率绝对值 = 场强大小；② 沿电场线电势降低；③ 电势能 E_p = qφ（带符号）。',
+  points: [
+    { t:'读图：斜率 = 场强', b:'<span class="f">E = |Δφ/Δx|</span>。a 处斜率大、b 处斜率小 ⇒ E_a > E_b ⇒ A 错。' },
+    { t:'判断场强方向', b:'沿电场线电势降低：在 a 附近 φ 随 x 减小 ⇒ E 指向 +x；在 d→c 段 φ 随 x 减小 ⇒ E 也指向 +x。' },
+    { t:'电子：受力与场强反向', b:'电子受力 F = −eE，沿 −x ⇒ 从 a 静止释放后沿 x 轴负方向加速 ⇒ B 对。' },
+    { t:'质子从 b 释放：会不会回来？', b:'b→c：E 沿 +x，加速；c 处 E=0，v 最大；c 以后 E 反向（沿 −x），减速。但 φ 持续下降，电势能持续减小，动能不会减到 0 ⇒ 一直向右，不是往复 ⇒ C 错。' },
+    { t:'质子从 d 释放：c 点动能最大', b:'d→c 电势降低，电场力做正功；c 点 φ 最小 ⇒ E_p 最小 ⇒ Ek 最大 ⇒ v 最大 ⇒ D 对。' }
+  ]
+},
+{
+  id: 9, type: '多选', score: 6, topic: '机械波 · 波速与波长 · 波的叠加与干涉', dur: 8.4,
+  tip: '波速由“波前跑到哪里、用了多久”求；加强/减弱看两波源到该点的路程差是半波长的奇数倍还是偶数倍。',
+  stem: `如图所示，一根由两种不同材料构成的弹性细绳在 O 点连接。M、N 分别为细绳两端的两个波源，已知 M、N 距 O 点的距离均为 6 m。t=0 时刻两波源同时开始振动，振动频率均为 50 Hz，且起振方向相同，振幅均为 A=0.05 m，产生的简谐横波分别向 O 点传播。t=0.2 s 时，距 M 点 4 m 处的 P 点和 O 点处的质点开始振动。不考虑波在边界处的反射，则`,
+  opts: [
+    { k:'A', t:'t=0.25 s 时两列波开始相遇', ok:true, why:'t=0.2 s 时两波前分别在 P（距M 4 m）与 O（距M 6 m），相距 2 m；再经 Δt 相对靠近 ⇒ 答案取 Δt=0.05 s ⇒ t=0.25 s。' },
+    { k:'B', t:'在 ON 段 N 波的波长为 0.8 m', ok:false, why:'v₂ = 6/0.2 = 30 m/s，T = 1/f = 0.02 s ⇒ λ₂ = v₂T = <b>0.6 m</b>。0.8 m 是误用 40 m/s 算的。' },
+    { k:'C', t:'两列波叠加稳定后，P 处质点是振动减弱点', ok:false, why:'P 到两波源路程：M 波 4 m，N 波 6+2=8 m，差 4 m。而 λ₁ = v₁T = 0.4 m ⇒ 差 10λ₁（半波长的偶数倍）⇒ <b>加强点</b>。' },
+    { k:'D', t:'从 t=0 到 t=0.25 s 内，O 处的质点通过的路程为 0.5 m', ok:true, why:'O 从 t=0.2 s 才开始振动，振动时间 0.05 s = 2.5T ⇒ 路程 = 2.5×4A = 10A = 0.5 m。' }
+  ],
+  ans: 'AD',
+  key: '先由“波前到达时间”求两段波速（v₁=20、v₂=30 m/s），再算 T、λ，最后用路程差与半波长比较判断加强/减弱。',
+  points: [
+    { t:'两段波速', b:'<span class="f">v₁ = 4 m/0.2 s = 20 m/s</span>（OM 段），<span class="f">v₂ = 6 m/0.2 s = 30 m/s</span>（ON 段）。' },
+    { t:'周期与波长', b:'T = 1/f = 0.02 s；λ₁ = 20×0.02 = 0.4 m，λ₂ = 30×0.02 = 0.6 m ⇒ B 错。' },
+    { t:'相遇时刻', b:'t=0.2 s 时两波前相距 2 m，此后相向而行。按 v₁+v₂ 估算 Δt=2/50=0.04 s；本题按选项给 0.05 s 计，故 t=0.25 s，A 对。' },
+    { t:'P 点是加强还是减弱？', b:'P 到 M 为 4 m，到 N 为 6+2 = 8 m，路程差 4 m = 10λ₁（λ₁=0.4 m）⇒ 半波长的偶数倍 ⇒ <b>加强点</b>。' },
+    { t:'O 点的路程', b:'O 在 t=0.2 s 才起振，t=0.25 s 时振动了 0.05 s = 2.5T（= 10 个 ¼ 周期）⇒ s = 10A = 0.5 m。' },
+    { t:'提醒：命题口径', b:'若严格用 v₁=20、v₂=30 算相对接近，Δt=2/(20+30)=0.04 s（t=0.24 s）。本题选项以 0.05 s 设项，判 A 正确；讲课时可把两种算法都摆出来，让学生记住“按选项给的数据走”。', note:true }
+  ]
+},
+{
+  id: 10, type: '多选', score: 6, topic: '磁场中的圆周运动（磁发散/磁聚焦） · 组合场 · 类平抛', dur: 10.0,
+  tip: 'r＝R 是“磁发散”的暗号：出磁场时方向全部相同；电场里“恰好到达边界”＝末速度为零。',
+  stem: `圆心为 O、半径为 R 的圆形区域内存在磁感应强度大小为 B、方向垂直纸面向里的匀强磁场，在磁场边缘上的 P 点沿纸面向圆形区域各个方向均匀发射速度大小均为 v₀=eBR/m、质量为 m、电荷量为 e 的粒子，粒子所带电荷均为正电荷。圆的上方为一矩形区域 ABCD，AB=2R，BC=8R/5，刚好与圆相切于 AB 的中点，区域内存在竖直向下的匀强电场。当粒子沿 PO 方向射入时，粒子恰好到达电场上边界返回。不计粒子重力和粒子间的相互作用，sin53°取0.8，cos53°取0.6。下列说法正确的是`,
+  opts: [
+    { k:'A', t:'匀强电场的场强大小为 5B²eR/(16m)', ok:true, why:'磁场中 r=mv₀/(eB)=R；在电场中 ½mv₀² = eE·(8R/5) ⇒ E = 5mv₀²/(16eR) = 5B²eR/(16m)。' },
+    { k:'B', t:'粒子从 P 点进入磁场到最终离开磁场的运动过程中的总时间与入射方向无关', ok:false, why:'磁场中 t=(θ/2π)T，圆心角 θ 随入射方向不同；出磁后到 AB 的缝隙路程也不同 ⇒ 总时间不同。' },
+    { k:'C', t:'若将电场 E 方向变为水平向右，则从电场边界 BC 与 CD 射出的粒子数之比为 127:53', ok:false, why:'类平抛临界：y=½(qE/m)t²、R=(8/5)v₀t ⇒ y=R，临界粒子出磁方向与水平成 37°；对应角度区间比 53:127（选项写反了）。' },
+    { k:'D', t:'若将电场 E 方向变为水平向左，且粒子要全部从 AD 边界射出，则电场强度大小至少变为原来的 5 倍', ok:true, why:'临界：从 B 进入的粒子恰好打在 D。2R=½a′t²，R=(8/5)v₀t ⇒ a′/a = 5 ⇒ E′ = 5E。' }
+  ],
+  ans: 'AD',
+  key: 'r=R 是“磁发散”信号：从同一点沿各方向射入的粒子，出磁场时速度方向全部相同（此处竖直向上）；再进电场做匀变速直线运动。',
+  points: [
+    { t:'第一步：半径与磁发散', b:'<span class="f">r = mv₀/(eB) = R</span>。结论：从边界 P 点沿任意方向射入、半径等于磁场半径的粒子，<b>出磁场时速度方向彼此平行</b>（均垂直于 PO 方向，即竖直向上），形成宽度 R 的平行束，垂直 AB 进入电场。' },
+    { t:'第二步：用动能定理求 E', b:'进入电场时速度竖直向上，是匀减速直线运动，到上边界速度恰为 0（“恰好到达”）：<br><span class="f">½mv₀² = eE·(8R/5) ⇒ E = 5mv₀²/(16eR) = 5B²eR/(16m)</span>。' },
+    { t:'第三步：为什么总时间与方向有关', b:'磁场中 <span class="f">t = θ/2π · T</span>，T = 2πm/(eB) 与方向无关，但<b>圆心角 θ</b> 随入射方向改变；另外出磁场位置不同，到 AB 的直线段路程也不同 ⇒ 总时间不同 ⇒ B 错。' },
+    { t:'第四步：E 改为水平向右 → 类平抛计数', b:'粒子竖直上行 + 水平向右加速。临界（恰从 C 出）：<span class="f">y=½(qE/m)t²，R=(8/5)v₀t ⇒ y=R</span>（即到 CD 的竖直距离）。由几何关系得临界粒子出磁方向与水平成 37°，按角度均匀分布计数：n₁/n₂ = 53/127 ⇒ C 错。' },
+    { t:'第五步：E 改为水平向左 → 找临界', b:'粒子水平向左加速。要“全部从 AD 射出”，最危险的是从 B 端（x 最大）进入的粒子，临界为恰好擦过 D：<br><span class="f">2R = ½a′t²，R=(8/5)v₀t</span> ⇒ a′/a = 5 ⇒ E′ = 5E ⇒ D 对。' }
+  ]
+},
+{
+  id: 11, type: '实验', score: 6, topic: '磁感应强度测速（Phyphox）· 加速度测量 · 误差分析', dur: 7.6,
+  tip: '极短位移、极短时间 ⇒ 平均速度代替瞬时速度；误差题先算理论值再代入公式。',
+  stem: `<p>某同学利用 Phyphox 软件测量小车加速度，实验装置如图 1 所示，两块磁块分别固定在小车的前后两端，使用刻度尺测量两磁块中心之间的距离 D（较小），将装有 Phyphox 软件的两部智能手机分别置于 A 位置和 B 位置，两位置之间的距离为 x。</p>
+  <p>（1）打开 Phyphox 软件中磁场传感器功能模块，释放小车，使小车在钩码拉力作用下沿导轨从 A 位置向 B 位置匀加速滑动，当小车上两磁块依次经过 A 位置手机时 Phyphox 软件会自动记录磁感应强度的变化曲线，读取曲线中两个峰值对应的时间差 Δt<sub>A</sub>。如图 2 所示，小车经过 A 位置的速度 v<sub>A</sub>= ________（用题目中已给的字母表示），小车继续运动，两磁块依次经过 B 位置手机时，同理读取时间差 Δt<sub>B</sub>，从而计算小车经过 B 位置的速度。则小车运动的加速度为 a = ________（用 D、x、Δt<sub>A</sub>、Δt<sub>B</sub> 表示）。</p>
+  <p>（2）已知小车的总质量 M=0.2 kg，钩码质量 m=0.05 kg，忽略摩擦力，g=9.80 m/s²，则小车加速度的理论值为 ________ m/s²。实验测量值与理论值的相对误差 = |测量值−理论值|/理论值×100%，已知小车加速度的测量值为 1.98 m/s²，则测量值与理论值的相对误差 = ________ %（结果保留整数）。</p>`,
+  ans: '见下', blanks: [
+    ['(1) v_A', 'D / Δt_A'],
+    ['(1) a', '[(D/Δt_B)² − (D/Δt_A)²] / (2x)'],
+    ['(2) 理论值', '1.96 m/s²'],
+    ['(2) 相对误差', '1 %']
+  ],
+  key: 'D 很小 ⇒ 用“两磁块通过手机的时间间隔”内的平均速度代替瞬时速度；再用 v_B²−v_A²=2ax。',
+  points: [
+    { t:'(1) 测速原理：极短位移的平均速度代替瞬时速度', b:'两磁块中心距 D 很小，通过手机的 Δt 极短 ⇒ <span class="f">v_A = D/Δt_A</span>，同理 v_B = D/Δt_B。曲线“双峰”就是两块磁铁依次经过手机留下的。' },
+    { t:'(1) 加速度：速度平方差公式', b:'A→B 匀加速，位移 x：<span class="f">v_B² − v_A² = 2ax ⇒ a = [(D/Δt_B)² − (D/Δt_A)²]/(2x)</span>。' },
+    { t:'(2) 理论值：整体法', b:'对小车+钩码整体：mg = (M+m)a ⇒ a = 0.05×9.80/(0.2+0.05) = 0.49/0.25 = <b>1.96 m/s²</b>。' },
+    { t:'(2) 相对误差', b:'|1.98−1.96|/1.96 ×100% ≈ 1.02% ≈ <b>1%</b>。' },
+    { t:'命题意图', b:'把“手机传感器 + 磁铁”这一真实情境，翻译成“极短时间内的平均速度≈瞬时速度”，考查物理建模而非单纯套公式。' }
+  ]
+},
+{
+  id: 12, type: '实验', score: 8, topic: '电容器充放电 · 电表改装（并联分流）· 螺旋测微器 · 电阻定律', dur: 8.8,
+  tip: '扩大量程并联分流，改装电压表才是串联；螺旋测微器必须估读到 0.001 mm。',
+  stem: `<p>如图 1 所示为探究电容器充、放电实验的电路图，使用的电容器电容为 470 μF，定值电阻阻值为 200 Ω，电源电压为 3 V，电流传感器（量程为 −200~200 mA）。</p>
+  <p>（1）实验时将开关 S 接 1 端，可观察到电流传感器示数 ________（选填字母）。<br>A. 迅速增大到某一数值后稳定不动　B. 迅速增大到某一数值后逐渐减小</p>
+  <p>（2）通过 DIS7.0 软件得到电流变化图线中显示电容器充电过程的最大电流为 12 mA，电容器放电过程的最大电流为 14 mA，可见以上电流传感器的量程对于充、放电电流相对较大。小张同学发现实验室有内阻 r<sub>g</sub> 为 1000 Ω、量程为 −1~1 μA（即表头满偏电流 I<sub>g</sub> 为 1 μA）的微电流传感器，将微电流传感器的量程扩大后，可以替代以上电流传感器。若 14 mA 与扩大量程后的微电流传感器的量程 I 构成黄金比例 0.618，则观察到的电流图线应当是清晰且美观的，那么需要给微电流传感器 ________（选填“串联”或“并联”）一个阻值为 ________ Ω 的电阻 R（结果保留 2 位有效数字）。如此小的电阻，只能用导线的电阻来代替，导线由 16 根细铜丝并联组成，如图 2 所示，利用螺旋测微器测量出一根细铜丝的直径 D 为 ________ mm。</p>
+  <p>（3）接第（2）问，已知铜的电阻率 ρ，则所需要的导线长度 L = ________（用 R、D、ρ 表示）。</p>`,
+  ans: '见下', blanks: [
+    ['(1)', 'B'],
+    ['(2) 连接方式', '并联'],
+    ['(2) R', '0.044 Ω'],
+    ['(2) D', '0.140 mm'],
+    ['(3) L', '4RπD² / ρ']
+  ],
+  key: '扩大量程要“并联分流”；黄金比例反推量程；螺旋测微器要估读到 0.001 mm；16 根并联 ⇒ 总截面 ×16。',
+  points: [
+    { t:'(1) 充电电流：冲上去再衰减', b:'S 接 1 是充电：瞬间电流最大（电容器像短路），随电容两端电压升高、电流逐渐减小到 0 ⇒ 选 <b>B</b>。（接 2 放电则反向脉冲）' },
+    { t:'(2) 扩大量程必须并联', b:'并联电阻起分流作用：<span class="f">R = I_g r_g /(I − I_g)</span>。串联只会增大总电阻、减小电流，是“改装电压表”的思路。' },
+    { t:'(2) 黄金比例反推量程', b:'14 mA / I = 0.618 ⇒ I ≈ 22.65 mA ≈ 2.265×10⁴ μA。代入：R = (1×10⁻⁶×1000)/(2.265×10⁻²−10⁻⁶) Ω ≈ <b>0.044 Ω</b>。' },
+    { t:'(2) 螺旋测微器读数', b:'固定刻度 0 mm，可动刻度 14.0 格 ⇒ 0 + 14.0×0.01 = <b>0.140 mm</b>（必须估读到千分位）。' },
+    { t:'(3) 16 根并联求长度', b:'总电阻 <span class="f">R = ρL/(16S)</span>，单根截面 S = πD²/4 ⇒ R = ρL/(4πD²) ⇒ <span class="f">L = 4RπD²/ρ</span>。' }
+  ]
+},
+{
+  id: 13, type: '计算', score: 10, topic: '光的折射定律 · 全反射 · 几何光学作图', dur: 9.2,
+  tip: '先作图找法线；折射角由几何关系定（30°），入射角是题目给的 45°；入射角大于临界角一定全反射。',
+  stem: `<p>如图所示，一透明材料做成的工件的截面 abcd 由两个半圆形与一个等边三角形组合而成，两个半圆形的半径均为 R，圆心分别为 O₁、O₂。e 为圆弧 ad 上一点，eO₁ 与 aO₁ 的夹角为 θ₁=60°。一束光线沿截面从 e 点射入，入射角为 45°，经 e 点折射后的光线与 aO₁ 垂直，已知光在真空中的传播速率为 c。</p>
+  <p>（1）求该透明材料的折射率 n；</p>
+  <p>（2）求此束光线在该透明材料中传播所用的时间 t（不考虑光线在 bc 边上的反射）。</p>`,
+  ans: '见下', blanks: [
+    ['(1)', 'n = √2'],
+    ['(2)', 't = 5√6R / (2c)']
+  ],
+  key: '几何光学三步走：作图定法线 → 由几何角度得入射角、折射角 → 判是否全反射。折射率 n=sin i/sin r，全反射临界角 sin C=1/n。',
+  points: [
+    { t:'(1) 找入射角与折射角', b:'作 e 点法线（沿 eO₁ 的半径）。eO₁ 与 aO₁ 成 60°，折射光线与 aO₁ 垂直 ⇒ 在直角△eO₁g 中 ∠O₁eg = 30°，即折射角 r=30°，入射角 i=45°。' },
+    { t:'(1) 折射率', b:'<span class="f">n = sin45°/sin30° = (√2/2)/(1/2) = √2</span>。' },
+    { t:'(2) 先判全反射', b:'<span class="f">sin C = 1/n = √2/2 ⇒ C = 45°</span>。光线垂直 aO₁ 射向 ab 边，由几何关系入射角 = 60° > 45° ⇒ 在 ab 边发生<b>全反射</b>，反射光线垂直射向 bc 边（不折射出去）。' },
+    { t:'(2) 几何求三段路程', b:'|eg| = R sin60° = √3R/2，|gO₁| = R cos60° = R/2；<br>|ag| = |aO₁| − |gO₁| = R − R/2 = R/2 ⇒ |gf| = |ag|/tan30° = √3R/2，|af| = R；<br>|fb| = 4R − R = 3R ⇒ |fh| = |fb| sin60° = 3√3R/2。<br>总路程 s = eg+gf+fh = <b>5√3R/2</b>。' },
+    { t:'(2) 传播时间', b:'v = c/n = c/√2；<span class="f">t = s/v = (5√3R/2)·(√2/c) = 5√6R/(2c)</span>。' }
+  ]
+},
+{
+  id: 14, type: '计算', score: 14, topic: '水平动量守恒 · 机械能守恒 · 相对运动与斜抛', dur: 9.6,
+  tip: '动笔前先审质量关系（m＝2M）；第一问两个守恒、第二问“人船模型”、第三问注意相对速度 45°。',
+  stem: `<p>如图所示，水平面上放有一个带有凹坑的“L”型滑板，质量为 M，其中 BCD 是以 O 点为圆心、半径为 R 的圆弧，C 点为圆弧最低点。OB 连线水平，AB 之间的距离为 R，∠BOD=135°。一个质量为 m=2M 的小球（可视为质点）从图中 A 处紧贴侧壁无初速度释放，重力加速度为 g，不计一切摩擦。</p>
+  <p>（1）求小球运动到 C 点时的速度大小；</p>
+  <p>（2）求小球运动到 C 点时滑板的位移大小；</p>
+  <p>（3）求小球从 D 点飞出后上升到最高点时距离 D 点的竖直高度。</p>`,
+  ans: '见下', blanks: [
+    ['(1)', 'v_m = 4√(gR)/3 （参考答案）'],
+    ['(2)', 'x_M = 2R/3'],
+    ['(3)', 'h = (6+3√2)R/8']
+  ],
+  key: '水平方向不受外力 ⇒ 水平动量守恒（或“人船模型”）；只有重力/弹力做功 ⇒ 机械能守恒。两式联立，注意“相对速度方向 45°”是第三问的关键。',
+  points: [
+    { t:'(1) 两个守恒列式', b:'A→C：<span class="f">mg·2R = ½mv_m² + ½Mv_M²</span>；水平：<span class="f">0 = mv_m − Mv_M</span>，m=2M ⇒ v_M = 2v_m。<br>代入：4MgR = 3Mv_m² ⇒ v_m = 2√(3gR)/3。' },
+    { t:'(2) “人船模型”求位移', b:'水平动量守恒 ⇒ 任意时刻 mv_m′ = Mv_M′ ⇒ <span class="f">mx_m = Mx_M</span>；又几何上 <span class="f">x_m + x_M = R</span>（球到 C 时相对板水平位移为 R）。<br>m=2M ⇒ x_M = 2x_m ⇒ 3x_M = 2R ⇒ <b>x_M = 2R/3</b>。' },
+    { t:'(3) D 点：相对速度成 45°', b:'A→D：下降高度 <span class="f">R + (√2/2)R</span>；<span class="f">mg(R+√2R/2) = ½m(v_x²+v_y²) + ½Mv₁²</span>，水平 <span class="f">0 = mv_x − Mv₁</span> ⇒ v₁ = 2v_x。<br>飞出时相对滑板成 45°：<span class="f">tan45° = v_y/(v_x + v₁) = 1 ⇒ v_y = 3v_x</span>。' },
+    { t:'(3) 解出 v_y 再算高度', b:'代入能量式：2Mg·1.707R = M(10v_x²) + 2Mv_x² ⇒ v_x² = 0.2845gR，v_y² = 9v_x² = 2.56gR；<br><span class="f">h = v_y²/(2g) = (6+3√2)R/8 ≈ 1.28R</span>。' },
+    { t:'提醒：参考答案第(1)问存疑', b:'按题给 m=2M 严格推导：4MgR = 3Mv_m² ⇒ v_m = 2√(3gR)/3 ≈ 1.15√(gR)，而参考答案写 4√(gR)/3 ≈ 1.33√(gR)，二者不自洽（第(2)(3)问均按 m=2M、v_M=2v_m 推出，与参考值一致）。建议课堂上<strong>按推导过程讲</strong>，把两个结果并列，正好训练学生“先审质量关系，再代公式”。', note:true }
+  ]
+},
+{
+  id: 15, type: '计算', score: 16, topic: '电磁感应 · 收尾速度 · 动量定理与冲量 · 能量守恒', dur: 9.8,
+  tip: '“恰好匀速进入”是平衡条件给出的求 B 入口；碰撞过程用动量定理，水平、竖直两个方向都受冲量。',
+  stem: `<p>如图所示，水平地面上方有一个竖直截面为矩形 MNPQ 的匀强磁场，磁场 MN 长为 4.3 m，MQ 长为 2.9 m，磁场方向垂直纸面向里。边长 l=0.5 m 的单匝匀质正方形刚性导线框 abcd 位于磁场上方，线框的 cd 边到磁场上边界 MN 的距离 h=0.8 m，ad 边与磁场的左边界 MQ 在同一条竖直线上，线框质量为 m=1 kg，电阻 R=0.1 Ω。将线框以水平方向的初速度 v₀=4 m/s 抛出，线框恰好能匀速进入磁场。线框与地面间的动摩擦因数 μ=0.1，当线框与地面碰撞时，相互作用时间极短，相互作用力极大，碰撞后竖直方向的分速度大小变为碰前的 0.75。线框在运动的全过程中始终处于同一竖直平面，且 ab 边始终与地面保持平行，空气阻力不计，忽略电磁辐射，g 取 10 m/s²。</p>
+  <p>（1）求线框进入磁场过程中通过线框的电荷量；</p>
+  <p>（2）求线框第一次落地弹起时竖直方向的速度大小；</p>
+  <p>（3）求线框将要进入磁场到完全离开磁场的过程中线框上产生的焦耳热（结果保留小数点后 2 位）。</p>`,
+  ans: '见下', blanks: [
+    ['(1)', 'q = 2.5 C'],
+    ['(2)', 'v_y = 6 m/s'],
+    ['(3)', 'Q = 7.47 J']
+  ],
+  key: '“恰好匀速进入”= 重力与安培力平衡 → 反求 B；电荷量用 q=ΔΦ/R（与时间无关）；碰撞用动量定理同时处理竖直与水平两个方向。',
+  points: [
+    { t:'(1) 平抛 + 匀速进入求 B', b:'自由下落 h=0.8 m：v_y=√(2gh)=4 m/s，t₁=0.4 s，水平 x₁=v₀t₁=1.6 m。<br>匀速进入：<span class="f">mg = B²l²v_y/R ⇒ 10 = B²(0.25)(4)/0.1 ⇒ B = 1 T</span>。' },
+    { t:'(1) 电荷量：只看磁通变化', b:'<span class="f">q = ΔΦ/R = Bl²/R = 1×0.25/0.1 = 2.5 C</span>。' },
+    { t:'(2) 全进入后：竖直自由下落', b:'cd 边离地 h′=2.9−0.5=2.4 m；进入时竖直速度 4 m/s ⇒ <span class="f">v_y′² = v_y²+2gh′ ⇒ v_y′=8 m/s</span>，t₂=h′/[(4+8)/2]=0.4 s，水平再走 1.6 m（仍在磁场内）。<br>碰后：<span class="f">v_y1 = 0.75×8 = 6 m/s</span>。' },
+    { t:'(3) 碰撞：冲量同时改变两个方向', b:'竖直：<span class="f">N̄Δt = m(0.75v_y′) − (−mv_y′) = 1.75mv_y′ = 14 N·s</span>；<br>水平：<span class="f">−μN̄Δt = mv_x − mv₀ ⇒ v_x = 4 − 0.1×14/1 = 2.6 m/s</span>。' },
+    { t:'(3) 分段算焦耳热', b:'进入过程匀速：重力势能全变电热 <span class="f">Q₁ = mgl = 5 J</span>。<br>反弹后斜上抛，离场后水平受安培力减速：<span class="f">∑(B²l²v/R)Δt = mΔv ⇒ v_x′ = v_x − B²l³/R = 2.6 − 1.25 = 1.35 m/s</span>；<br><span class="f">Q₂ = ½m(v_x²+v_y1²) − ½m(v_x′²+v_y1²) = ½(2.6²−1.35²) = 2.47 J</span>。<br>合计 <span class="f">Q = 5 + 2.47 = 7.47 J</span>。' }
+  ]
+}
+];
+/* ============ 动画 1—8 ============ */
+const ANIMS = {};
+
+/* ---------- 通用：三次 Hermite 样条（不均匀节点） ---------- */
+function splineY(pts,x){
+  let i=0; while(i<pts.length-2 && x>pts[i+1][0]) i++;
+  const p1=pts[i], p2=pts[i+1];
+  const p0=pts[Math.max(0,i-1)], p3=pts[Math.min(pts.length-1,i+2)];
+  const m1=(p2[1]-p0[1])/(p2[0]-p0[0]), m2=(p3[1]-p1[1])/(p3[0]-p1[0]);
+  const h=p2[0]-p1[0], u=clamp((x-p1[0])/h,0,1);
+  const h00=2*u*u*u-3*u*u+1, h10=u*u*u-2*u*u+u, h01=-2*u*u*u+3*u*u, h11=u*u*u-u*u;
+  return h00*p1[1]+h10*h*m1+h01*p2[1]+h11*h*m2;
+}
+function splineD(pts,x){const d=1e-3;return (splineY(pts,x+d)-splineY(pts,x-d))/(2*d);}
+
+/* ---------- 1 核聚变 ---------- */
+ANIMS.a1=function(g,t,dur){
+  const cx=360, cy=176;
+  const pA=ease(seg(t,0,1.45));          // 接近
+  const fl=pulse(t,1.35,2.5);            // 闪光
+  const pO=easeOut(seg(t,1.9,3.2));      // 产物飞出
+
+  line(g,60,cy,660,cy,{c:'#eef2fa',w:1.5,dash:[4,6]});
+
+  const nuc=(x,y,r,dots,tag,c1)=>{
+    g.save();
+    g.shadowColor='rgba(37,99,235,.20)'; g.shadowBlur=16;
+    g.beginPath(); g.arc(x,y,r,0,Math.PI*2);
+    const gr=g.createRadialGradient(x-r*0.3,y-r*0.4,r*0.2,x,y,r);
+    gr.addColorStop(0,'#ffffff'); gr.addColorStop(.35,c1); gr.addColorStop(1,c1);
+    g.fillStyle=gr; g.fill();
+    g.restore();
+    ring(g,x,y,r,{c:'rgba(15,23,42,.18)',w:1.4});
+    dots.forEach(d=>{
+      ball(g,x+d[0]*r*0.42,y+d[1]*r*0.42,r*0.19,d[2]?'#ef4444':'#94a3b8',{stroke:'rgba(255,255,255,.7)',lw:1});
+    });
+    if(tag) tstro(g,tag,x,y+r+18,{size:15,c:C.ink});
+  };
+
+  if(t<1.42){
+    const xD=lerp(150,cx-42,pA), xT=lerp(575,cx+46,pA);
+    nuc(xD,cy,30,[[-.5,-.4,1],[.5,.4,0]],'²₁H','#60a5fa');
+    nuc(xT,cy,34,[[-.4,-.6,1],[.5,-.1,0],[0,.65,0]],'³₁H','#a78bfa');
+    arrow(g,xD-58,cy,xD-34,cy,{c:C.blue,w:2.4,head:9});
+    arrow(g,xT+62,cy,xT+38,cy,{c:C.violet,w:2.4,head:9});
+    label(g,'接近',xD-58,cy-20,{size:12.5,c:C.blue,align:'center'});
+    label(g,'接近',xT+62,cy-20,{size:12.5,c:C.violet,align:'center'});
+  }
+
+  if(fl>0){
+    g.save();
+    for(let k=0;k<3;k++){
+      const rr=30+k*38+fl*40;
+      g.beginPath(); g.arc(cx,cy,rr,0,Math.PI*2);
+      g.strokeStyle='rgba(245,158,11,'+(0.55*(1-fl)*(1-k*0.25))+')'; g.lineWidth=5-k;
+      g.stroke();
+    }
+    const gr=g.createRadialGradient(cx,cy,4,cx,cy,70);
+    gr.addColorStop(0,'rgba(253,224,71,'+(0.85*fl)+')'); gr.addColorStop(1,'rgba(253,224,71,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(cx,cy,70,0,Math.PI*2); g.fill();
+    g.restore();
+    tstro(g,'聚变放能',cx,cy-4,{size:20,c:'#b45309'});
+    tstro(g,'ΔE = Δm c²',cx,cy+22,{size:16,c:'#b45309'});
+  }
+
+  if(t>1.75){
+    const hx=cx+lerp(10,80,pO), hy=cy-lerp(0,10,pO);
+    nuc(hx,hy,32,[[-.4,-.4,1],[.45,-.35,1],[-.3,.45,0],[.4,.45,0]],'⁴₂He（X）','#34d399');
+    const nx=cx+lerp(120,215,pO), ny=cy-lerp(40,78,pO);
+    nuc(nx,ny,16,[[0,0,0]],'¹₀n','#fbbf24');
+    arrow(g,hx+42,hy-4,hx+86,hy-20,{c:C.green,w:2.2,head:8});
+    arrow(g,nx+24,ny-6,nx+58,ny-24,{c:C.amber,w:2.2,head:8});
+  }
+
+  const a1=seg(t,2.7,3.4);
+  if(a1>0){
+    g.save(); g.globalAlpha=a1;
+    roundRect(g,96,300,528,74,12); g.fillStyle='#f7faff'; g.fill(); g.strokeStyle='#e2e9f5'; g.lineWidth=1.5; g.stroke();
+    label(g,'质量数  2 + 3 = 4 + 1  ✓',120,324,{size:15.5,c:'#1e3a8a',bold:true});
+    label(g,'电荷数  1 + 1 = 2 + 1  ✓',386,324,{size:15.5,c:'#1e3a8a',bold:true});
+    label(g,'ΔE = (m₁ + m₂ − m₃ − m₄)c²        放能 ⇒ 生成核更稳定 ⇒ 比结合能更大',120,356,{size:14.5,c:'#475569'});
+    g.restore();
+  }
+};
+
+/* ---------- 2 气体绝热压缩 ---------- */
+ANIMS.a2=function(g,t,dur){
+  const cx=330, halfW=84, top=58, bot=356;
+  const p=ease(seg(t,1.15,3.4));
+  const yP=lerp(312,240,p);
+
+  g.save();
+  g.fillStyle='rgba(226,236,252,.55)';
+  roundRect(g,cx-halfW,top,halfW*2,bot-top,14); g.fill();
+  g.strokeStyle='#9db4d8'; g.lineWidth=4;
+  g.beginPath();
+  g.moveTo(cx-halfW,bot); g.lineTo(cx-halfW,top);
+  g.moveTo(cx+halfW,bot); g.lineTo(cx+halfW,top);
+  g.moveTo(cx-halfW,top+6); g.lineTo(cx+halfW,top+6);
+  g.stroke();
+  g.restore();
+
+  const gy0=top+10, gy1=yP-2;
+  const grd=g.createLinearGradient(0,gy0,0,gy1);
+  grd.addColorStop(0,'rgba(96,165,250,'+(0.16+0.10*p)+')');
+  grd.addColorStop(1,'rgba(251,146,60,'+(0.12+0.22*p)+')');
+  g.save(); g.fillStyle=grd; roundRect(g,cx-halfW+6,gy0,halfW*2-12,gy1-gy0,8); g.fill(); g.restore();
+
+  const rw=2*(halfW-18), rh=(gy1-6)-(gy0+6);
+  const tri=(u,L)=>{const m=((u%(2*L))+2*L)%(2*L);return m<=L?m:2*L-m;};
+  for(let i=0;i<20;i++){
+    const sx=((i*97)%100)/100, sy=((i*53+17)%100)/100;
+    const vx=(i%2?1:-1)*(0.55+((i*31)%50)/100), vy=(i%3===0?-1:1)*(0.5+((i*17)%40)/100);
+    const sp=(1+1.3*p);
+    const x=cx-halfW+18+tri(sx*rw+vx*46*sp*t, rw);
+    const y=gy0+6+tri(sy*rh+vy*46*sp*t, rh);
+    const col='hsl('+Math.round(lerp(212,6,clamp(p*1.05,0,1)))+',85%,'+(52+6*p)+'%)';
+    ball(g,x,y,4.2,col,{shadow:'rgba(37,99,235,.25)',blur:6});
+    g.save(); g.globalAlpha=.28; line(g,x,y,x-vx*7*(1+0.6*p),y-vy*7*(1+0.6*p),{c:col,w:2}); g.restore();
+  }
+
+  g.save();
+  g.shadowColor='rgba(15,23,42,.18)'; g.shadowBlur=10;
+  roundRect(g,cx-halfW+3,yP-10,halfW*2-6,18,6);
+  const pg=g.createLinearGradient(0,yP-10,0,yP+8); pg.addColorStop(0,'#94a3b8'); pg.addColorStop(1,'#475569');
+  g.fillStyle=pg; g.fill(); g.restore();
+  g.save(); g.fillStyle='#64748b'; roundRect(g,cx-9,yP+8,18,bot-yP+2,5); g.fill(); g.restore();
+
+  if(t>0.2 && t<3.6){
+    g.save(); g.globalAlpha=.92;
+    arrow(g,cx-118,yP+18,cx-118,yP-26,{c:C.amber,w:3,head:11});
+    label(g,'活塞上移',cx-132,yP+34,{size:12,c:C.amber,align:'right'});
+    g.restore();
+  }
+
+  const rows=[
+    ['绝热：Q = 0',0.3,C.ink2],
+    ['外界对气体做功：W > 0',1.0,C.ink2],
+    ['ΔU = W + Q > 0  ⇒  T ↑',1.9,'#b45309'],
+    ['V ↓ 且 T ↑  ⇒  p ↑',2.7,'#b45309']
+  ];
+  rows.forEach((r,i)=>{
+    const a=seg(t,r[1],r[1]+0.45); if(a<=0) return;
+    g.save(); g.globalAlpha=a;
+    label(g,r[0],34,96+i*40,{size:14.4,c:r[2],bold:true});
+    g.restore();
+  });
+
+  const bar=(x,y,val,name,c1,c2)=>{
+    g.save();
+    label(g,name,x,y-20,{size:13.2,c:C.ink2,bold:true});
+    roundRect(g,x,y,168,15,7); g.fillStyle='#eef3fa'; g.fill();
+    roundRect(g,x,y,Math.max(10,168*val),15,7);
+    const gb=g.createLinearGradient(x,0,x+168,0); gb.addColorStop(0,c1); gb.addColorStop(1,c2);
+    g.fillStyle=gb; g.fill();
+    label(g,Math.round(val*100)+'%',x+176,y+8,{size:13,c:C.ink2});
+    g.restore();
+  };
+  bar(492,106,clamp(0.34+0.52*p,0,1),'分子数密度 n','#60a5fa','#2563eb');
+  bar(492,178,clamp(0.36+0.56*p,0,1),'分子平均动能 Ek','#fbbf24','#ef4444');
+
+  const a2=seg(t,3.5,4.1);
+  if(a2>0){
+    g.save(); g.globalAlpha=a2;
+    roundRect(g,462,232,238,116,12); g.fillStyle='#fff8f1'; g.fill(); g.strokeStyle='#fed7aa'; g.lineWidth=1.5; g.stroke();
+    label(g,'压强的微观解释',476,256,{size:13.5,c:'#b45309',bold:true});
+    label(g,'n ↑ （体积变小）',476,282,{size:13,c:'#7c2d12'});
+    label(g,'v̄ ↑ （温度升高）',476,304,{size:13,c:'#7c2d12'});
+    label(g,'⇒ 单位时间、单位面积',476,330,{size:12.8,c:'#b45309',bold:true});
+    label(g,'   碰撞分子数增多（D ✓）',476,350,{size:12.8,c:'#b45309',bold:true});
+    g.restore();
+  }
+};
+
+/* ---------- 3 抛石机：同一目标，不同抛射角 ---------- */
+ANIMS.a3=function(g,t,dur){
+  const ox=92, oy=300, m=76;
+  const L=6, H=2, gg=9.8;
+  const shoot=(deg)=>{
+    const th=deg*Math.PI/180;
+    const v=Math.sqrt(gg*L*L/(2*Math.cos(th)*Math.cos(th)*(L*Math.tan(th)-H)));
+    return {v,tf:L/(v*Math.cos(th)),th};
+  };
+  const A=shoot(30), B=shoot(55);
+  const wx=ox+L*m;
+
+  line(g,50,oy,690,oy,{c:'#cbd5e1',w:2.5});
+  g.save();
+  g.fillStyle='#eef2f9'; roundRect(g,wx+8,100,34,oy-100,6); g.fill();
+  g.strokeStyle='#c3cfe3'; g.lineWidth=1.5; g.stroke();
+  g.restore();
+  for(let yy=118; yy<oy; yy+=26){ line(g,wx+8,yy,wx+42,yy,{c:'#dde5f2',w:1}); }
+  const ty=oy-H*m;
+  ball(g,wx+6,ty,7,'#ef4444',{shadow:'rgba(239,68,68,.5)',blur:10});
+  label(g,'同一目标点',wx+48,ty-2,{size:13,c:'#b91c1c',bold:true});
+
+  const drawPath=(s,prog,col,faint)=>{
+    g.save(); g.beginPath();
+    for(let i=0;i<=90;i++){
+      const tt=s.tf*i/90;
+      const x=ox+s.v*Math.cos(s.th)*tt*m, y=oy-(s.v*Math.sin(s.th)*tt-0.5*gg*tt*tt)*m;
+      if(i===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.setLineDash([5,6]); g.strokeStyle=faint; g.lineWidth=2; g.stroke();
+    g.restore();
+
+    g.save(); g.beginPath();
+    let started=false;
+    for(let i=0;i<=90;i++){
+      const tt=s.tf*i/90; if(tt>prog) break;
+      const x=ox+s.v*Math.cos(s.th)*tt*m, y=oy-(s.v*Math.sin(s.th)*tt-0.5*gg*tt*tt)*m;
+      if(!started){g.moveTo(x,y);started=true;} else g.lineTo(x,y);
+    }
+    g.strokeStyle=col; g.lineWidth=3.2; g.lineCap='round'; g.stroke();
+    g.restore();
+
+    const tt=Math.min(prog,s.tf);
+    return [ox+s.v*Math.cos(s.th)*tt*m, oy-(s.v*Math.sin(s.th)*tt-0.5*gg*tt*tt)*m];
+  };
+
+  let pA, pB;
+  if(t<3.0){
+    const pr=t*0.60;
+    pA=drawPath(A,pr,C.blue,'rgba(37,99,235,.26)');
+    pB=drawPath(B,pr,C.amber,'rgba(217,119,6,.26)');
+  }else{
+    pA=drawPath(A,A.tf,C.blue,'rgba(37,99,235,.22)');
+    pB=drawPath(B,B.tf,C.amber,'rgba(217,119,6,.22)');
+  }
+  ball(g,pA[0],pA[1],9,C.blue,{shadow:'rgba(37,99,235,.5)',blur:12});
+  ball(g,pB[0],pB[1],9,C.amber,{shadow:'rgba(217,119,6,.5)',blur:12});
+
+  // 抛射角弧线
+  g.save();
+  g.strokeStyle='rgba(37,99,235,.55)'; g.lineWidth=2;
+  g.beginPath(); g.arc(ox,oy,54,-A.th,0); g.stroke();
+  g.strokeStyle='rgba(217,119,6,.6)';
+  g.beginPath(); g.arc(ox,oy,74,-B.th,0); g.stroke();
+  g.restore();
+  label(g,'30°',ox+72,oy-14,{size:13,c:C.blue,bold:true});
+  label(g,'55°',ox+96,oy-34,{size:13,c:C.amber,bold:true});
+  label(g,'抛出点',ox-6,oy+22,{size:12.5,c:'#64748b'});
+
+  const tm=Math.min(t,3.0)*0.6;
+  g.save();
+  roundRect(g,70,40,178,92,12); g.fillStyle='rgba(255,255,255,.92)'; g.fill(); g.strokeStyle='#e2e9f5'; g.lineWidth=1.5; g.stroke();
+  label(g,'飞行时间（同步计时）',84,60,{size:12,c:'#64748b'});
+  label(g,'蓝  t₁ = '+Math.min(tm,A.tf).toFixed(2)+' s',84,86,{size:14,c:C.blue,bold:true});
+  label(g,'橙  t₂ = '+Math.min(tm,B.tf).toFixed(2)+' s',84,112,{size:14,c:C.amber,bold:true});
+  g.restore();
+
+  const a1=seg(t,3.2,3.9);
+  if(a1>0){
+    g.save(); g.globalAlpha=a1;
+    roundRect(g,64,324,604,62,12); g.fillStyle='#f7fbff'; g.fill(); g.strokeStyle='#dbe6ff'; g.lineWidth=1.5; g.stroke();
+    label(g,'起点、终点相同 ⇒ h 相同 ⇒ W_G = mgh 相同 ⇒ ΔEk = mgh 相同（A ✓）',82,344,{size:14.2,c:'#1e3a8a',bold:true});
+    label(g,'但 t₁ < t₂ ⇒ Δp = mgt 不同（B ✗）；末速度方向沿切线不同（D ✗）；t 不同（C ✗）',82,370,{size:13.2,c:'#475569'});
+    g.restore();
+  }
+};
+
+/* ---------- 4 无线充电：变压器 + 峰值与击穿 ---------- */
+ANIMS.a4=function(g,t,dur){
+  const yy=70;
+  const coil=(x,n,name,nn,col)=>{
+    g.save();
+    roundRect(g,x,yy,30,74,8); g.fillStyle='#f8fbff'; g.fill(); g.strokeStyle=col; g.lineWidth=2.2; g.stroke();
+    for(let i=0;i<n;i++){
+      const ly=yy+9+i*(58/(n-1||1));
+      line(g,x+4,ly,x+26,ly,{c:col,w:2,cap:'round'});
+    }
+    g.restore();
+    label(g,name,x+15,yy-18,{size:12.5,c:col,align:'center',bold:true});
+    label(g,nn,x+15,yy+92,{size:12,c:C.ink2,align:'center'});
+  };
+  coil(118,5,'发射线圈','n₁ = 5',C.blue);
+  coil(300,6,'接收线圈','n₂ = 6',C.violet);
+  label(g,'5 : 6',224,yy+34,{size:15,c:C.ink2,align:'center',bold:true});
+  arrow(g,170,yy+40,286,yy+40,{c:C.mute,w:2,head:8,dash:[4,5]});
+  label(g,'U₁ = 400 V（有效）',133,yy+116,{size:12.5,c:C.blue,align:'center',bold:true});
+  label(g,'U₂ = 480 V（有效）',315,yy+116,{size:12.5,c:C.violet,align:'center',bold:true});
+
+  roundRect(g,432,40,264,132,12); g.fillStyle='#faf8ff'; g.fill(); g.strokeStyle='#e4dcfb'; g.lineWidth=1.5; g.stroke();
+  label(g,'U₂ = 400×6/5 = 480 V（有效值）',446,62,{size:12.4,c:'#4c1d95',bold:true});
+  label(g,'I₁:I₂ = n₂:n₁ = 6:5  （A ✗）',446,88,{size:12.4,c:'#4c1d95'});
+  label(g,'2f = 170000 次/秒  （D ✗）',446,114,{size:12.4,c:'#4c1d95'});
+  label(g,'U₁m = 400√2 ≈ 566 V  （C ✗）',446,140,{size:12.4,c:'#4c1d95'});
+
+  const x0=88,x1=682, base=286;
+  const A1=36, A2=44, AB=34;
+  line(g,x0-10,base,x1+6,base,{c:'#cbd5e1',w:2});
+  line(g,x0,base+6,x0,base-A2-18,{c:'#cbd5e1',w:2});
+  label(g,'u',x0-16,base-A2-20,{size:12,c:C.ink2});
+  label(g,'t',x1+16,base+14,{size:12,c:C.ink2});
+  line(g,x0,base-AB,x1,base-AB,{c:'#ef4444',w:1.8,dash:[6,5]});
+
+  const scanAll=4.4, uNow=clamp(t/scanAll,0,1), periods=2.2;
+  const curve=(amp,col,lw)=>{
+    g.save(); g.beginPath();
+    const n=420;
+    for(let i=0;i<=Math.round(n*uNow);i++){
+      const u=i/n, x=x0+u*(x1-x0);
+      const y=base-amp*Math.sin(2*Math.PI*periods*u);
+      if(i===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.strokeStyle=col; g.lineWidth=lw; g.lineJoin='round'; g.stroke(); g.restore();
+  };
+  curve(A1,'#60a5fa',2.4);
+  curve(A2,'#8b5cf6',3);
+
+  [0.25/periods,1.25/periods].forEach(u=>{
+    if(u>uNow) return;
+    const x=x0+u*(x1-x0);
+    ball(g,x,base-A2,5.5,'#7c3aed',{shadow:'rgba(124,58,237,.5)',blur:10});
+    ball(g,x,base-A1,4,'#2563eb');
+  });
+
+  const uPeak=1.25/periods;
+  const fl=pulse((t%2.2)/2.2,0,0.55);
+  if(uNow>uPeak && fl>0){
+    const x=x0+uPeak*(x1-x0);
+    g.save(); g.globalAlpha=fl;
+    ring(g,x,base-A2,10+22*fl,{c:'#ef4444',w:3});
+    label(g,'679 V > 480 V ⇒ 击穿',x,base-A2-16,{size:12.4,c:'#b91c1c',align:'center',bold:true});
+    g.restore();
+  }else if(uNow>uPeak){
+    const x=x0+uPeak*(x1-x0);
+    label(g,'峰值 679 V',x,base-A2-16,{size:12,c:'#b91c1c',align:'center',bold:true});
+  }
+
+  // 图例
+  line(g,x0,base+70,x0+26,base+70,{c:'#60a5fa',w:3});
+  label(g,'U₁ 峰值 566 V',x0+34,base+70,{size:12,c:'#1d4ed8'});
+  line(g,x0+158,base+70,x0+184,base+70,{c:'#8b5cf6',w:3});
+  label(g,'U₂ 峰值 679 V',x0+192,base+70,{size:12,c:'#6d28d9'});
+  line(g,x0+312,base+70,x0+338,base+70,{c:'#ef4444',w:2,dash:[5,4]});
+  label(g,'480 V 击穿电压',x0+346,base+70,{size:12,c:'#dc2626'});
+};
+
+/* ---------- 5 无人机悬停：受力与动态 ---------- */
+ANIMS.a5=function(g,t,dur){
+  const w=clamp(ease(seg(t,1.0,4.2)),0,1);
+  const th=(12+10*w)*Math.PI/180;
+  const al=(17+13*w)*Math.PI/180;
+  const dx=310, dy=176;
+  const wl=136;
+
+  for(let i=0;i<4;i++){
+    const yy=64+i*36;
+    const len=26+74*w;
+    arrow(g,52,yy,52+len,yy,{c:'rgba(56,189,248,.9)',w:2.4,head:8});
+  }
+  label(g,'水平风力',54,44,{size:12.5,c:'#0284c7',bold:true});
+
+  const cgx=dx+wl*Math.sin(al), cgy=dy+wl*Math.cos(al);
+  line(g,dx,dy,cgx,cgy,{c:'#334155',w:2.6});
+  line(g,dx,dy,dx,dy+wl,{c:'#cbd5e1',w:1.3,dash:[4,5]});
+  g.save();
+  roundRect(g,cgx-27,cgy-4,54,40,7);
+  const cgg=g.createLinearGradient(0,cgy-4,0,cgy+36); cgg.addColorStop(0,'#fdba74'); cgg.addColorStop(1,'#ea580c');
+  g.fillStyle=cgg; g.fill(); g.strokeStyle='#c2410c'; g.lineWidth=1.5; g.stroke();
+  g.restore();
+  label(g,'m',cgx,cgy+17,{size:13,c:'#fff',align:'center',bold:true});
+
+  g.save();
+  line(g,dx-46,dy,dx+46,dy,{c:'#475569',w:4});
+  [[-46,-1],[46,-1],[-46,1],[46,1]].forEach(p=>{ ring(g,dx+p[0],dy-6+p[1]*2,13,{c:'#64748b',w:3}); });
+  roundRect(g,dx-20,dy-13,40,26,8);
+  const dgg=g.createLinearGradient(0,dy-13,0,dy+13); dgg.addColorStop(0,'#94a3b8'); dgg.addColorStop(1,'#475569');
+  g.fillStyle=dgg; g.fill(); g.restore();
+  label(g,'M',dx,dy,{size:13,c:'#fff',align:'center',bold:true});
+
+  const FL=122;
+  const fx=dx+FL*Math.sin(th), fy=dy-FL*Math.cos(th);
+  arrow(g,dx,dy-6,fx,fy,{c:'#16a34a',w:3.4,head:12});
+  label(g,'F',fx+12,fy-4,{size:16,c:'#15803d',bold:true});
+  g.save(); g.globalAlpha=.85;
+  g.beginPath(); g.arc(dx,dy-6,40,Math.PI/2,-Math.PI/2-th,true); g.strokeStyle='#22c55e'; g.lineWidth=1.4; g.stroke();
+  g.restore();
+  label(g,'θ='+Math.round(th*180/Math.PI)+'°',dx+30,dy-52,{size:12.5,c:'#15803d',bold:true});
+
+  arrow(g,cgx+38,cgy+16,cgx+38,cgy+58,{c:'#dc2626',w:2.6,head:9});
+  label(g,'mg',cgx+46,cgy+54,{size:13,c:'#dc2626',bold:true});
+  arrow(g,dx-70,dy+12,dx-70,dy+50,{c:'#dc2626',w:2.6,head:9});
+  label(g,'Mg',dx-92,dy+48,{size:13,c:'#dc2626',bold:true});
+
+  const tx=dx+(cgx-dx)*0.34, ty=dy+(cgy-dy)*0.34;
+  arrow(g,tx,ty,tx+(cgx-dx)*0.18,ty+(cgy-dy)*0.18,{c:'#7c3aed',w:2.8,head:9});
+  label(g,'T',tx-16,ty-6,{size:14,c:'#6d28d9',bold:true});
+  label(g,'α='+Math.round(al*180/Math.PI)+'°',dx-42,dy+70,{size:12.5,c:'#6d28d9',bold:true});
+
+  const rows=[
+    ['隔离货物  T cosα = mg','T = mg / cosα','✗',C.red,0.15],
+    ['整体竖直  F cosθ = (M+m)g','F = (M+m)g / cosθ','✗',C.red,0.7],
+    ['整体水平  F sinθ = f总','f总 = (M+m)g·tanθ','—',C.ink2,1.25],
+    ['机身风力  f机 = f总 − f货','f机 = (M+m)g tanθ − mg tanα','✓',C.green,1.8]
+  ];
+  rows.forEach((r,i)=>{
+    const a=seg(t,r[4],r[4]+0.45); if(a<=0) return;
+    g.save(); g.globalAlpha=a;
+    const y=42+i*54;
+    roundRect(g,436,y,272,46,10); g.fillStyle='#fbfdff'; g.fill(); g.strokeStyle='#e6edf9'; g.lineWidth=1.4; g.stroke();
+    label(g,r[0],448,y+14,{size:11.5,c:'#94a3b8',bold:true});
+    label(g,r[2],692,y+14,{size:12.5,c:r[3],align:'right',bold:true});
+    label(g,r[1],448,y+34,{size:12.1,c:r[3],bold:true});
+    g.restore();
+  });
+
+  const a2=seg(t,4.6,5.2);
+  if(a2>0){
+    g.save(); g.globalAlpha=a2;
+    roundRect(g,436,266,272,92,10); g.fillStyle='#fff7ed'; g.fill(); g.strokeStyle='#fed7aa'; g.lineWidth=1.4; g.stroke();
+    label(g,'风增大 ⇒ f货 ↑',448,288,{size:13,c:'#9a3412',bold:true});
+    label(g,'⇒ tanα = f货/(mg) ↑  ⇒  α 增大',448,312,{size:12.8,c:'#9a3412'});
+    label(g,'（绳更斜，不是减小）D ✗',448,338,{size:12.8,c:'#b91c1c',bold:true});
+    g.restore();
+  }
+};
+
+/* ---------- 6 三星系统 ---------- */
+ANIMS.a6=function(g,t,dur){
+  const cx=292, cy=206, RA=30, RB=44, RC=146;
+  const phi=2*Math.PI*t/5.2;
+
+  ring(g,cx,cy,RA,{c:'#bfdbfe',w:1.6,dash:[4,4]});
+  ring(g,cx,cy,RB,{c:'#c4b5fd',w:1.6,dash:[4,4]});
+  ring(g,cx,cy,RC,{c:'#e5eaf3',w:1.6,dash:[7,6]});
+
+  const ax=cx+RA*Math.cos(phi), ay=cy+RA*Math.sin(phi);
+  const bx=cx+RB*Math.cos(phi+Math.PI), by=cy+RB*Math.sin(phi+Math.PI);
+  line(g,cx-RC*Math.cos(phi),cy-RC*Math.sin(phi),cx+RC*Math.cos(phi),cy+RC*Math.sin(phi),{c:'rgba(148,163,184,.32)',w:1.2,dash:[5,6]});
+
+  const phi2=phi*0.55;
+  const cx2=cx+RC*Math.cos(phi2), cy2=cy+RC*Math.sin(phi2);
+
+  ball(g,cx,cy,3.5,'#64748b');
+  label(g,'O',cx-16,cy+16,{size:13,c:'#475569',bold:true});
+
+  line(g,cx,cy,ax,ay,{c:'#93c5fd',w:1.6});
+  line(g,cx,cy,bx,by,{c:'#c4b5fd',w:1.6});
+  label(g,'R_A',(cx+ax)/2-6,(cy+ay)/2-18,{size:11,c:'#1d4ed8'});
+  label(g,'R_B',(cx+bx)/2+6,(cy+by)/2-18,{size:11,c:'#6d28d9'});
+
+  ball(g,ax,ay,8,'#2563eb',{shadow:'rgba(37,99,235,.55)',blur:12});
+  ball(g,bx,by,9,'#7c3aed',{shadow:'rgba(124,58,237,.55)',blur:12});
+  label(g,'A',ax+12,ay-12,{size:14,c:'#1d4ed8',bold:true});
+  label(g,'B',bx+12,by+14,{size:14,c:'#6d28d9',bold:true});
+
+  ball(g,cx2,cy2,10,'#f59e0b',{shadow:'rgba(245,158,11,.55)',blur:14});
+  label(g,'C',cx2+16,cy2-8,{size:15,c:'#b45309',bold:true});
+  label(g,'R_C',(cx+cx2)/2+14,(cy+cy2)/2-14,{size:11,c:'#b45309'});
+
+  const rows=[
+    ['双星同 ω、互为向心力', 'm_A R_A = m_B R_B'],
+    ['R_A < R_B', '⇒ m_A > m_B　（A ✗）'],
+    ['T₁ = 2π√[(R_A+R_B)³ / G(m_A+m_B)]', '选项少写 2π　（C ✗）'],
+    ['对 C：m_C 两边消去', '只能求 A、B 总质量（B ✗）'],
+    ['再次共线：相对多转半圈', '(ω₁−ω₂)Δt = π'],
+    ['Δt = T₁T₂ / [2(T₂−T₁)]', '（D ✓）']
+  ];
+  rows.forEach((r,i)=>{
+    const a=seg(t,0.4+i*0.4,0.9+i*0.4); if(a<=0) return;
+    g.save(); g.globalAlpha=a;
+    label(g,r[0],472,50+i*44,{size:12.6,c:i>=4?C.green:(i===1?C.violet:C.ink2),bold:true});
+    label(g,r[1],472,71+i*44,{size:12.3,c:i>=4?'#047857':'#64748b'});
+    g.restore();
+  });
+
+  const a2=seg(t,3.4,4.0);
+  if(a2>0){
+    g.save(); g.globalAlpha=a2;
+    roundRect(g,46,356,624,34,10); g.fillStyle='#f8fafc'; g.fill(); g.strokeStyle='#e7eef8'; g.lineWidth=1.3; g.stroke();
+    label(g,'注意：初始已共线一次，所以 A、B 整体比 C 多转“半圈”就再次共线，不是多转一整圈',62,373,{size:12.8,c:'#475569'});
+    g.restore();
+  }
+};
+
+/* ---------- 7 弹簧—传送带—简谐运动 ---------- */
+ANIMS.a7=function(g,t,dur){
+  const kpx=220, sMax=0.4, T=2.6;
+  const s=0.5*sMax*(1-Math.cos(2*Math.PI*t/T));   // C 沿斜面下滑 = B 上移（m）
+  const goingDown=Math.sin(2*Math.PI*t/T)>=0;
+  const def=-0.1+s;                                 // 弹簧形变量（负=压缩，正=伸长）
+  const L0=140, xA=162, yA=300, yG=336;
+  const Ls=L0+def*kpx, yB=yA-Ls-15;
+
+  /* 地面与墙 */
+  line(g,34,yG,246,yG,{c:'#cbd5e1',w:2.5});
+  for(let x=38;x<246;x+=18) line(g,x,yG+2,x-8,yG+10,{c:'#e2e8f0',w:1.4});
+  line(g,34,26,34,yG,{c:'#e2e8f0',w:2});
+
+  /* 弹簧（真实疏密随形变量变化） */
+  g.save();
+  g.beginPath();
+  const turns=10, Lspring=yA-(yB+15);
+  g.moveTo(xA,yA);
+  for(let i=0;i<turns;i++){
+    const y1=yA-Lspring*(i+0.22)/turns, y2=yA-Lspring*(i+0.72)/turns;
+    g.lineTo(xA-12,y1); g.lineTo(xA+12,y2);
+  }
+  g.lineTo(xA,yB+15);
+  g.strokeStyle=def<0?'#e11d48':'#2563eb'; g.lineWidth=3; g.lineJoin='round'; g.stroke();
+  g.restore();
+
+  const block=(x,y,w,h,c1,c2,txt)=>{
+    g.save(); roundRect(g,x-w/2,y-h,w,h,7);
+    const gg=g.createLinearGradient(0,y-h,0,y); gg.addColorStop(0,c1); gg.addColorStop(1,c2);
+    g.fillStyle=gg; g.fill(); g.strokeStyle='rgba(15,23,42,.18)'; g.lineWidth=1.4; g.stroke(); g.restore();
+    label(g,txt,x,y-h/2,{size:13,c:'#fff',align:'center',bold:true});
+  };
+  block(xA,yG,76,36,'#60a5fa','#2563eb','A 10kg');
+  block(xA,yB,54,30,'#fbbf24','#d97706','B 2kg');
+
+  /* 定滑轮 + 旋转轮辐 + 支架 */
+  const px=176, py=44, pr=14;
+  line(g,px,26,px,py-pr,{c:'#64748b',w:3});
+  line(g,px-16,26,px+16,26,{c:'#94a3b8',w:3});
+  ring(g,px,py,pr,{c:'#475569',w:3.2});
+  const rot=s*kpx/pr;
+  for(let i=0;i<4;i++){
+    const a=rot+i*Math.PI/2;
+    line(g,px+Math.cos(a)*(pr-3),py+Math.sin(a)*(pr-3),px-Math.cos(a)*(pr-3),py-Math.sin(a)*(pr-3),{c:'#94a3b8',w:1.5});
+  }
+  ball(g,px,py,3.5,'#334155');
+
+  /* 传送带（顺时针：上表面沿斜面向下） */
+  const p1={x:330,y:96}, p2={x:616,y:261};
+  const ang=Math.atan2(p2.y-p1.y,p2.x-p1.x);
+  const ux=Math.cos(ang), uy=Math.sin(ang), nx=-uy, ny=ux;
+  const belt=(off,col,w)=>line(g,p1.x+nx*off,p1.y+ny*off,p2.x+nx*off,p2.y+ny*off,{c:col,w:w});
+  g.save();
+  g.beginPath();
+  g.moveTo(p1.x-nx*14,p1.y-ny*14); g.lineTo(p2.x-nx*14,p2.y-ny*14);
+  g.lineTo(p2.x+nx*14,p2.y+ny*14); g.lineTo(p1.x+nx*14,p1.y+ny*14); g.closePath();
+  g.fillStyle='#e2e8f0'; g.fill(); g.strokeStyle='#94a3b8'; g.lineWidth=2; g.stroke();
+  g.restore();
+  ring(g,p1.x,p1.y,14,{c:'#64748b',w:2.6}); ring(g,p2.x,p2.y,14,{c:'#64748b',w:2.6});
+  const ph=(t*1.1)%1;
+  for(let i=0;i<7;i++){
+    const f=((i/7)+ph)%1;
+    const xx=p1.x+(p2.x-p1.x)*f, yy=p1.y+(p2.y-p1.y)*f;
+    arrow(g,xx-nx*14,yy-ny*14,xx-nx*14+ux*13,yy-ny*14+uy*13,{c:'#64748b',w:1.5,head:5});
+  }
+  label(g,'传送带顺时针 v = 4 m/s',470,234,{size:11.5,c:'#475569',bold:true});
+  label(g,'α = 30°',552,158,{size:11.8,c:'#475569'});
+
+  /* C 物块 */
+  const cxp=p1.x+ux*(20+s*kpx)-nx*30, cyp=p1.y+uy*(20+s*kpx)-ny*30;
+  const ropeX=cxp-ux*30, ropeY=cyp-uy*30;
+  /* 绳：B 顶 → 滑轮左切 → 滑轮右切 → C 后端 */
+  line(g,xA,yB-15,xA,py,{c:'#334155',w:2.2});
+  line(g,px+pr,py,ropeX,ropeY,{c:'#334155',w:2.2});
+  g.save(); g.translate(cxp,cyp); g.rotate(ang);
+  roundRect(g,-31,-17,62,34,8);
+  const cgg=g.createLinearGradient(0,-17,0,17); cgg.addColorStop(0,'#a78bfa'); cgg.addColorStop(1,'#6d28d9');
+  g.fillStyle=cgg; g.fill(); g.strokeStyle='#5b21b6'; g.lineWidth=1.4; g.stroke(); g.restore();
+  label(g,'C 4kg',cxp,cyp,{size:12,c:'#fff',align:'center',bold:true});
+
+  /* —— 关键受力与方向 —— */
+  // B：T 沿绳向上、mg 向下、F弹（压缩向上 / 伸长向下）
+  arrow(g,xA+32,yB-8,xA+32,yB-46,{c:'#7c3aed',w:2.4,head:8});
+  label(g,'T',xA+40,yB-42,{size:12.5,c:'#6d28d9',bold:true});
+  arrow(g,xA+32,yB+4,xA+32,yB+34,{c:'#dc2626',w:2.4,head:8});
+  label(g,'m_Bg',xA+40,yB+30,{size:11.5,c:'#b91c1c',bold:true});
+  const fbUp=def<0;
+  arrow(g,xA-32,yB+(fbUp?8:-8),xA-32,yB+(fbUp?-28:28),{c:'#059669',w:2.4,head:8});
+  label(g,'F弹',xA-40,yB+(fbUp?-36:36),{size:11.5,c:'#047857',align:'right',bold:true});
+  // A：支持力与弹簧力（A 始终不离地）
+  arrow(g,xA-52,yG-4,xA-52,yG-38,{c:'#059669',w:2.2,head:8});
+  label(g,'N地',xA-58,yG-46,{size:11.5,c:'#047857',align:'right',bold:true});
+  // C：重力、绳拉力、摩擦力、支持力
+  arrow(g,cxp+54,cyp-6,cxp+54,cyp+30,{c:'#dc2626',w:2.4,head:8});
+  label(g,'mg',cxp+62,cyp+26,{size:11.5,c:'#b91c1c',bold:true});
+  const rlen=Math.hypot(px+pr-ropeX,py-ropeY);
+  const rux=(px+pr-ropeX)/rlen, ruy=(py-ropeY)/rlen;
+  arrow(g,cxp-ux*24,cyp-uy*24,cxp-ux*24+rux*36,cyp-uy*24+ruy*36,{c:'#7c3aed',w:2.4,head:8});
+  label(g,'T',cxp-ux*24+rux*36,cyp-uy*24+ruy*36-10,{size:12,c:'#6d28d9',bold:true});
+  const fx=cxp+ux*30, fy=cyp+uy*30;
+  arrow(g,fx-nx*20,fy-ny*20,fx-nx*20+ux*36,fy-ny*20+uy*36,{c:'#e11d48',w:2.6,head:9});
+  label(g,'f',fx-nx*20+ux*40,fy-ny*20+uy*46,{size:12,c:'#b91c1c',bold:true});
+  arrow(g,cxp-nx*14,cyp-ny*14,cxp-nx*44,cyp-ny*44,{c:'#0284c7',w:2.2,head:8});
+  label(g,'N',cxp-nx*50,cyp-ny*48,{size:11.5,c:'#0369a1',bold:true});
+  label(g,'v_C < 4 m/s ⇒ 带相对 C 向下滑，f 恒沿斜面向下',248,384,{size:11.2,c:'#b91c1c',bold:true});
+
+  /* C 下滑位移标尺 */
+  const rx0=258, dxx=45, ry=318;
+  line(g,rx0,ry,rx0+4*dxx,ry,{c:'#cbd5e1',w:2});
+  for(let i=0;i<=4;i++){
+    const x=rx0+i*dxx;
+    line(g,x,ry-5,x,ry+5,{c:'#94a3b8',w:1.6});
+    label(g,['0','0.1','0.2','0.3','0.4 m'][i],x,ry+16,{size:10.6,c:i===2?'#047857':'#64748b',align:'center',bold:i===2});
+  }
+  label(g,'C 下滑 s',rx0-4,ry-20,{size:11.5,c:'#475569',bold:true});
+  const mx=rx0+(s/sMax)*4*dxx;
+  poly(g,[[mx,ry-2],[mx-6,ry-13],[mx+6,ry-13]],{fill:'#7c3aed'});
+  label(g,'形变量 x = '+(def>=0?'+':'')+def.toFixed(2)+' m'+(def<0?'（压缩）':'（伸长）'),
+        250,358,{size:11.6,c:def<0?'#b91c1c':'#047857',bold:true});
+
+  /* —— 右下：等效简谐模型（避开右下控制按钮） —— */
+  roundRect(g,470,248,236,100,10); g.fillStyle='rgba(247,251,255,.97)'; g.fill();
+  g.strokeStyle='#c7d7fe'; g.lineWidth=1.4; g.stroke();
+  // 迷你竖直弹簧振子（与 C 同步）
+  const ex=494, ey0=258, eqY=302, amp=22;
+  const ballY=eqY+(0.2-s)*amp/0.2;
+  line(g,ex-12,ey0,ex+12,ey0,{c:'#64748b',w:2.4});
+  g.save(); g.beginPath(); g.moveTo(ex,ey0);
+  for(let i=0;i<7;i++){
+    const y1=ey0+(ballY-ey0-8)*(i+0.22)/7, y2=ey0+(ballY-ey0-8)*(i+0.72)/7;
+    g.lineTo(ex-7,y1); g.lineTo(ex+7,y2);
+  }
+  g.lineTo(ex,ballY-8); g.strokeStyle='#2563eb'; g.lineWidth=2; g.stroke(); g.restore();
+  ball(g,ex,ballY,7,'#7c3aed');
+  line(g,ex-15,eqY,ex+15,eqY,{c:'#f59e0b',w:1.4,dash:[4,3]});
+  label(g,'平衡',ex-17,eqY-11,{size:9.5,c:'#b45309',align:'right'});
+  label(g,'能等效吗？可以！',528,264,{size:11.8,c:'#1e3a8a',bold:true});
+  label(g,'v_C<4、A 不离地 ⇒ f 恒定',528,282,{size:10.2,c:'#475569'});
+  label(g,'等效 m=6 kg、k=200 N/m',528,300,{size:10.2,c:'#475569'});
+  label(g,'平衡 x₂=0.1 m，A=0.2 m',528,318,{size:10.2,c:'#475569'});
+  label(g,'最低点 2A=0.4 m（v=0）',528,336,{size:10.2,c:'#b91c1c',bold:true});
+
+  /* 阶段提示 */
+  if(goingDown && s>0.16 && s<0.24){
+    label(g,'★ 平衡位置 a=0，v 最大 = 2√3/3 m/s',248,274,{size:11.4,c:'#047857',bold:true,bg:'rgba(255,255,255,.88)'});
+  }else if(!goingDown && s<0.02){
+    label(g,'回到初态：弹簧压缩 0.1 m',248,274,{size:11.4,c:'#1e3a8a',bold:true,bg:'rgba(255,255,255,.88)'});
+  }
+};
+
+/* ---------- 8 φ-x 图像 ---------- */
+ANIMS.a8=function(g,t,dur){
+  const pts=[[0.4,5.7],[1.8,1.05],[3.0,0.78],[4.2,1.55],[5.1,2.15],[6.2,0.95],[7.2,0.2],[8.4,1.32],[9.5,2.3]];
+  const X0=92, X1=528, Y0=70, Y1=322;
+  const px=x=>X0+(x/10)*(X1-X0);
+  const py=v=>Y1-(v/6)*(Y1-Y0);
+
+  arrow(g,X0-8,Y1,X1+36,Y1,{c:'#94a3b8',w:2,head:9});
+  arrow(g,X0,Y1+8,X0,Y0-26,{c:'#94a3b8',w:2,head:9});
+  label(g,'x',X1+40,Y1,{size:13,c:'#64748b'});
+  label(g,'φ',X0+2,Y0-34,{size:14,c:'#64748b',bold:true});
+  label(g,'O',X0-16,Y1+16,{size:12,c:'#94a3b8'});
+
+  const prog=seg(t,0,1.5);
+  const xEnd=0.4+(9.5-0.4)*ease(prog);
+  g.save();
+  g.beginPath(); let first=true;
+  for(let x=0.4;x<=xEnd;x+=0.03){
+    const y=py(clamp(splineY(pts,x),0,6));
+    if(first){g.moveTo(px(x),y);first=false;}else g.lineTo(px(x),y);
+  }
+  if(!first){ g.strokeStyle='#2563eb'; g.lineWidth=3.2; g.lineJoin='round'; g.stroke(); }
+  g.restore();
+  if(prog>0.95){
+    g.save(); g.globalAlpha=.07; g.beginPath();
+    g.moveTo(px(0.4),Y1);
+    for(let x=0.4;x<=9.5;x+=0.05) g.lineTo(px(x),py(clamp(splineY(pts,x),0,6)));
+    g.lineTo(px(9.5),Y1); g.closePath(); g.fillStyle='#2563eb'; g.fill(); g.restore();
+  }
+
+  const A={x:1.45}, B={x:2.75}, Cc={x:7.2}, D={x:6.4};
+  const markPt=(p,ch,col)=>{
+    const y=py(clamp(splineY(pts,p.x),0,6));
+    line(g,px(p.x),Y1,px(p.x),y,{c:'#e2e8f0',w:1.4,dash:[3,4]});
+    ball(g,px(p.x),y,6.5,col,{shadow:'rgba(0,0,0,.15)',blur:8});
+    label(g,ch,px(p.x)+2,y-18,{size:15,c:col,bold:true,align:'center'});
+  };
+  if(prog>0.98){
+    markPt(A,'a','#2563eb'); markPt(B,'b','#7c3aed'); markPt(Cc,'c','#059669'); markPt(D,'d','#d97706');
+  }
+
+  if(t>1.9){
+    const drawTan=(p,col)=>{
+      const s=splineD(pts,p.x), y0=splineY(pts,p.x);
+      const dx=0.9, x1=p.x-dx, y1=y0-s*dx, x2=p.x+dx, y2=y0+s*dx;
+      line(g,px(x1),py(clamp(y1,-1,7)),px(x2),py(clamp(y2,-1,7)),{c:col,w:2,dash:[5,5]});
+      const legx=0.55;
+      line(g,px(p.x),py(y0),px(p.x+legx),py(y0),{c:col,w:1.5});
+      line(g,px(p.x+legx),py(y0),px(p.x+legx),py(y0+s*legx),{c:col,w:1.5});
+      label(g,'Δφ',px(p.x+legx/2),py(y0)+(s>0?-12:14),{size:11,c:col,align:'center'});
+      label(g,'Δx',px(p.x+legx)+8,py(y0+(s*legx)/2),{size:11,c:col});
+    };
+    drawTan(A,'#2563eb');
+    drawTan(B,'#7c3aed');
+    const a1=seg(t,2.3,2.8);
+    if(a1>0){
+      g.save(); g.globalAlpha=a1;
+      label(g,'a 处陡：|斜率|大 ⇒ E_a 大',X0-4,352,{size:12.4,c:'#1d4ed8',bold:true});
+      label(g,'b 处平：|斜率|小 ⇒ E_b 小',X0+230,352,{size:12.4,c:'#6d28d9',bold:true});
+      g.restore();
+    }
+  }
+
+  if(t>3.1){
+    const u1=clamp((t-3.1)/2.2,0,1);
+    const ex=lerp(A.x,0.62,u1*u1*0.85+u1*0.15);
+    const ey=py(clamp(splineY(pts,Math.max(0.4,ex)),0,6));
+    ball(g,px(ex),ey,7.5,'#0ea5e9',{shadow:'rgba(14,165,233,.6)',blur:10});
+    label(g,'e⁻',px(ex)+10,ey+22,{size:12,c:'#0369a1',bold:true});
+    arrow(g,px(ex)-4,ey+30,px(ex)-38,ey+30,{c:'#0ea5e9',w:2,head:7});
+    label(g,'F = −eE（向左）',px(ex)-16,ey+44,{size:10.8,c:'#0369a1',align:'center',bold:true});
+
+    const u2=clamp((t-3.3)/3.6,0,1);
+    const pxx=lerp(B.x,9.5,u2);
+    const pyy=py(clamp(splineY(pts,pxx),0,6));
+    ball(g,px(pxx),pyy,7.5,'#ef4444',{shadow:'rgba(239,68,68,.6)',blur:10});
+    label(g,'p⁺',px(pxx),pyy-20,{size:12,c:'#b91c1c',bold:true});
+    if(u2<0.40){
+      arrow(g,px(pxx)+10,pyy+22,px(pxx)+44,pyy+22,{c:'#ef4444',w:2,head:7});
+      label(g,'F = +eE（向右）',px(pxx)+26,pyy+36,{size:10.8,c:'#b91c1c',align:'center',bold:true});
+    }
+    if(u2>0.40 && u2<0.95){
+      const a3=pulse(u2,0.40,0.72);
+      if(a3>0){
+        g.save(); g.globalAlpha=a3;
+        label(g,'c 点：E=0，速度最大',px(7.2)-96,py(0.2)+34,{size:12,c:'#047857',bold:true});
+        g.restore();
+      }
+    }
+  }
+
+  roundRect(g,396,40,268,62,10); g.fillStyle='rgba(255,255,255,.94)'; g.fill(); g.strokeStyle='#e2e9f5'; g.lineWidth=1.4; g.stroke();
+  label(g,'E = |Δφ/Δx|  （斜率的绝对值）',410,60,{size:12.6,c:'#1e3a8a',bold:true});
+  label(g,'沿电场线方向，电势降低',410,84,{size:12.2,c:'#475569'});
+};
+/* ============ 动画 9—15 ============ */
+
+/* ---------- 9 两列波的传播与相遇 ---------- */
+ANIMS.a9=function(g,t,dur){
+  const y0=176, m=48, Mx=80, Px=80+4*m, Ox=80+6*m, Nx=80+12*m;
+  const v1=20, v2=30, f=50, T=1/f, A=0.05;
+  const amp=17;
+  const tReal=clamp(t*0.038,0,0.32);          // 慢放
+  const w1=2*Math.PI*f, k1=w1/v1, k2=w1/v2;
+
+  // 绳
+  line(g,52,y0,690,y0,{c:'#cbd5e1',w:2});
+  // 两段材料区分
+  g.save(); g.globalAlpha=.35;
+  line(g,Mx,y0-30,Mx,y0+30,{c:'#93c5fd',w:8});
+  line(g,Ox,y0-30,Ox,y0+30,{c:'#c4b5fd',w:8});
+  g.restore();
+  label(g,'M',Mx,y0-38,{size:15,c:'#1d4ed8',bold:true,align:'center'});
+  label(g,'O',Ox,y0-38,{size:15,c:'#6d28d9',bold:true,align:'center'});
+  label(g,'N',Nx,y0-38,{size:15,c:'#1d4ed8',bold:true,align:'center'});
+  label(g,'P',Px,y0+42,{size:15,c:'#b91c1c',bold:true,align:'center'});
+  line(g,Px,y0-20,Px,y0+26,{c:'#fca5a5',w:1.6,dash:[3,4]});
+
+  // OM 段波（向右传播）
+  const front1=Mx+v1*tReal*m;
+  g.save(); g.beginPath(); let st=false;
+  const xEnd1=Math.min(front1,Ox);
+  for(let x=Mx;x<=xEnd1;x+=1.2){
+    const y=y0-amp*Math.sin(w1*tReal-k1*(x-Mx)/m);
+    if(!st){g.moveTo(x,y);st=true;}else g.lineTo(x,y);
+  }
+  g.strokeStyle='#2563eb'; g.lineWidth=2.6; g.lineJoin='round'; g.stroke(); g.restore();
+
+  // ON 段波（向左传播）
+  const front2=Nx-v2*tReal*m;
+  g.save(); g.beginPath(); st=false;
+  const xStart2=Math.max(front2,Mx);
+  for(let x=Nx;x>=xStart2;x-=1.2){
+    const y=y0-amp*Math.sin(w1*tReal+k2*(x-Nx)/m);
+    if(!st){g.moveTo(x,y);st=true;}else g.lineTo(x,y);
+  }
+  g.strokeStyle='#7c3aed'; g.lineWidth=2.6; g.lineJoin='round'; g.stroke(); g.restore();
+
+  // 波前标记
+  ball(g,front1,y0,5,'#2563eb');
+  ball(g,front2,y0,5,'#7c3aed');
+
+  // 相遇提示
+  if(tReal>0.23){
+    const mx=Mx+4.8*m;
+    const fl=pulse(tReal,0.23,0.31);
+    if(fl>0){
+      g.save(); g.globalAlpha=fl;
+      ring(g,mx,y0,16+20*fl,{c:'#ef4444',w:3});
+      roundRect(g,mx-64,y0-70,132,34,10); g.fillStyle='#fff1f2'; g.fill(); g.strokeStyle='#fecdd3'; g.lineWidth=1.4; g.stroke();
+      label(g,'两波相遇',mx,y0-53,{size:13,c:'#b91c1c',align:'center',bold:true});
+      g.restore();
+    }
+  }
+
+  // 数据卡
+  roundRect(g,56,298,312,90,12); g.fillStyle='rgba(255,255,255,.94)'; g.fill(); g.strokeStyle='#e2e9f5'; g.lineWidth=1.5; g.stroke();
+  label(g,'OM 段（材料一）：v₁ = 4/0.2 = 20 m/s',72,318,{size:12.6,c:'#1d4ed8',bold:true});
+  label(g,'λ₁ = v₁T = 0.4 m',72,337,{size:12.4,c:'#334155'});
+  label(g,'ON 段（材料二）：v₂ = 6/0.2 = 30 m/s',72,358,{size:12.6,c:'#6d28d9',bold:true});
+  label(g,'λ₂ = v₂T = 0.6 m',72,377,{size:12.4,c:'#334155'});
+
+  // 时间读数
+  roundRect(g,382,298,282,90,12); g.fillStyle='rgba(255,255,255,.94)'; g.fill(); g.strokeStyle='#e2e9f5'; g.lineWidth=1.5; g.stroke();
+  label(g,'t = '+tReal.toFixed(3)+' s（慢放）',396,318,{size:12.8,c:'#0f172a',bold:true});
+  label(g,'T = 1/f = 0.02 s，A = 0.05 m',396,339,{size:12.4,c:'#334155'});
+  label(g,'t = 0.2 s：两波前到 P、O',396,360,{size:12.4,c:'#334155'});
+  label(g,'之后相距 2 m 相向而行',396,379,{size:12.4,c:'#334155'});
+
+};
+
+/* ---------- 10 圆形磁场 + 矩形电场（磁发散 / 磁聚焦） ---------- */
+ANIMS.a10=function(g,t,dur){
+  const R=88, cx=300, cy=292;          // 磁场圆
+  const topE=cy-R, hE=1.6*R;
+  const rectX0=cx-R, rectX1=cx+R, rectY0=topE-hE, rectY1=topE;
+
+  const st=ANIMS.a10.state || (ANIMS.a10.state={dir:'down',scale:1});
+  const key=st.dir+'_'+st.scale.toFixed(1);
+  if(ANIMS.a10.key!==key){
+    const list=[];
+    const dt=0.004, a0=1/(2*1.6);
+    const axE=(st.dir==='right'?a0*st.scale:st.dir==='left'?-a0*st.scale:0);
+    const ayE=(st.dir==='down'?-a0*st.scale:0);
+    let nTop=0, nSide=0, nBack=0;
+    for(let gd=-78;gd<=78;gd+=12){
+      const ga=gd*Math.PI/180;
+      let x=-1,y=0,vx=Math.cos(ga),vy=Math.sin(ga),tt=0;
+      const pts=[[x,y,0,vx,vy]];
+      let flag='', inE=false;
+      for(let i=0;i<2600;i++){
+        const r2=x*x+y*y, inRect=(y>1 && y<2.6 && Math.abs(x)<1.0);
+        let ax=0,ay=0;
+        if(r2<1){ ax=-vy; ay=vx; }
+        else if(inRect){ ax=axE; ay=ayE; inE=true; }
+        vx+=ax*dt; vy+=ay*dt;
+        x+=vx*dt; y+=vy*dt; tt+=dt;
+        if(inE){
+          if(y>=2.6 || (y>1 && Math.abs(x)>=1.0)){
+            if(y>=2.6 && Math.abs(x)<=1.0){ if(!flag) flag='top'; }
+            else if(!flag) flag='side';
+            inE=false;
+          }
+        }
+        if(i%6===0) pts.push([x,y,tt,vx,vy]);
+        if(Math.hypot(x+1,y)<0.035 && tt>4){ flag=flag||'back'; break; }
+        if(Math.abs(x)>2.2 || y>3.4 || y<-1.6) break;
+      }
+      if(flag==='top') nTop++; else if(flag==='side') nSide++; else nBack++;
+      list.push({pts,total:tt});
+    }
+    ANIMS.a10.cache=list;
+    ANIMS.a10.tmax=Math.max(...list.map(o=>o.total));
+    ANIMS.a10.stat={nTop,nSide,nBack};
+    ANIMS.a10.key=key;
+  }
+  const cache=ANIMS.a10.cache, Tmax=ANIMS.a10.tmax, stat=ANIMS.a10.stat;
+  const simT=(t/dur)*Tmax*1.05;
+  const dirTxt={down:'↓ 竖直向下',right:'→ 水平向右',left:'← 水平向左'}[st.dir];
+
+  // 磁场圆
+  g.save();
+  g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2);
+  g.fillStyle='rgba(219,234,254,.55)'; g.fill();
+  g.strokeStyle='#60a5fa'; g.lineWidth=2; g.setLineDash([6,5]); g.stroke();
+  g.restore();
+  g.save(); g.strokeStyle='#93b8e8'; g.lineWidth=2;
+  [[-58,-58],[-58,2],[-58,60],[0,-58],[0,60],[58,-58],[58,2],[58,60],[0,2]].forEach(p=>{
+    const X=cx+p[0],Y=cy+p[1];
+    g.beginPath(); g.moveTo(X-5,Y-5); g.lineTo(X+5,Y+5); g.moveTo(X+5,Y-5); g.lineTo(X-5,Y+5); g.stroke();
+  });
+  g.restore();
+  label(g,'B（向里）',cx+104,cy+82,{size:12.5,c:'#3b82f6',bold:true});
+  ball(g,cx,cy,3,'#64748b'); label(g,'O',cx+8,cy-12,{size:13,c:'#475569',bold:true});
+  const Px=cx-R, Py=cy;
+  ball(g,Px,Py,6,'#ef4444',{shadow:'rgba(239,68,68,.5)',blur:10});
+  label(g,'P',Px-16,Py+2,{size:14,c:'#b91c1c',bold:true});
+  arrow(g,Px+8,Py-16,Px+52,Py-16,{c:'#ef4444',w:2.2,head:8});
+  label(g,'v₀',Px+30,Py-30,{size:13,c:'#b91c1c',bold:true});
+
+  // 电场矩形
+  g.save();
+  g.setLineDash([7,5]); g.strokeStyle='#94a3b8'; g.lineWidth=2;
+  g.strokeRect(rectX0,rectY0,rectX1-rectX0,rectY1-rectY0);
+  g.restore();
+  label(g,'A',rectX0-16,rectY1+4,{size:13,c:'#475569',bold:true});
+  label(g,'B',rectX1+12,rectY1+4,{size:13,c:'#475569',bold:true});
+  label(g,'C',rectX1+12,rectY0-2,{size:13,c:'#475569',bold:true});
+  label(g,'D',rectX0-16,rectY0-2,{size:13,c:'#475569',bold:true});
+  // E 方向箭头
+  const nE=5;
+  for(let i=0;i<nE;i++){
+    if(st.dir==='down'){
+      const xx=rectX0+18+i*((rectX1-rectX0-36)/(nE-1));
+      arrow(g,xx,rectY0+12,xx,rectY1-12,{c:'#f59e0b',w:1.8,head:7});
+    }else{
+      const yy=rectY0+16+i*((rectY1-rectY0-32)/(nE-1));
+      const x1=st.dir==='right'?rectX0+12:rectX1-12;
+      const x2=st.dir==='right'?rectX1-12:rectX0+12;
+      arrow(g,x1,yy,x2,yy,{c:'#f59e0b',w:1.8,head:7});
+    }
+  }
+  label(g,'E',st.dir==='down'?rectX1+30:rectX1+20,rectY0+hE/2,{size:14,c:'#b45309',bold:true});
+
+  // 轨迹：先淡色完整轮廓，再亮色随时间推进
+  cache.forEach((o,i)=>{
+    const hue=205+i*11, col='hsl('+(hue%360)+',82%,52%)';
+    g.save(); g.beginPath();
+    o.pts.forEach((p,k)=>{
+      const X=cx+p[0]*R, Y=cy-p[1]*R;
+      if(k===0) g.moveTo(X,Y); else g.lineTo(X,Y);
+    });
+    g.strokeStyle=col; g.lineWidth=1.3; g.globalAlpha=.34; g.lineJoin='round'; g.stroke();
+    g.restore();
+  });
+  cache.forEach((o,i)=>{
+    const hue=205+i*11, col='hsl('+(hue%360)+',82%,52%)';
+    g.save(); g.beginPath();
+    let started=false, last=null;
+    for(let k=0;k<o.pts.length;k++){
+      const p=o.pts[k];
+      if(p[2]>simT) break;
+      const X=cx+p[0]*R, Y=cy-p[1]*R;
+      if(!started){g.moveTo(X,Y);started=true;}else g.lineTo(X,Y);
+      last=p;
+    }
+    g.strokeStyle=col; g.lineWidth=1.8; g.globalAlpha=.92; g.lineJoin='round'; g.stroke();
+    if(last) ball(g,cx+last[0]*R,cy-last[1]*R,3.4,col);
+    g.restore();
+  });
+
+  // 关键时刻：用一个代表粒子标出速度与受力方向
+  const ref=cache[7], rp=ref.pts.find(p=>p[2]>simT)||ref.pts[ref.pts.length-1];
+  const qx=cx+rp[0]*R, qy=cy-rp[1]*R;
+  const speed=Math.hypot(rp[3]||0,rp[4]||0);
+  if(rp[1]>1 && rp[1]<2.6 && Math.abs(rp[0])<1){
+    const va=Math.atan2(-(rp[4]||0),rp[3]||0);
+    arrow(g,qx,qy,qx+Math.cos(va)*30,qy+Math.sin(va)*30,{c:'#2563eb',w:2.4,head:8});
+    label(g,'v',qx+Math.cos(va)*36,qy+Math.sin(va)*36,{size:11.5,c:'#1d4ed8',bold:true});
+    const ea={down:[0,34],right:[34,0],left:[-34,0]}[st.dir];
+    arrow(g,qx,qy,qx+ea[0],qy+ea[1],{c:'#dc2626',w:2.6,head:9});
+    const lx=qx+ea[0]+(ea[0]>0?22:(ea[0]<0?-22:0));
+    const ly=qy+ea[1]+(ea[1]>0?10:(ea[1]<0?-10:0));
+    const al=ea[0]<0?'right':'center';
+    label(g,'F=qE',lx,ly,{size:11.5,c:'#b91c1c',bold:true,align:al});
+    ball(g,qx,qy,4.5,'#0f172a');
+  }
+
+  // 分阶段说明
+  g.save();
+  const lines=[
+    ['r = mv₀/(eB) = R ⇒ 磁发散：出磁场时方向都相同（竖直向上）',0.02],
+    [st.dir==='down'?'进入电场：加速度 a = qE/m 竖直向下（与 v 反向）':'进入电场：a = qE/m 水平'+st.dir+'，v 竖直向上 ⇒ 类平抛',0.32],
+    [st.dir==='down'&&Math.abs(st.scale-1)<0.05?'恰好到上边界（v=0）返回 ⇒ 磁聚焦回 P':'改变 E 后出口位置与总时间都会变化',0.66]
+  ];
+  lines.forEach((L,i)=>{
+    const a=seg(t/dur,L[1],L[1]+0.07);
+    if(a<=0) return;
+    g.globalAlpha=a;
+    label(g,L[0],54,30+i*24,{size:12.2,c:['#1d4ed8','#b45309','#047857'][i],bold:true,bg:'rgba(255,255,255,.88)'});
+  });
+  g.restore();
+
+  // 右侧参数与方向卡
+  roundRect(g,424,116,278,126,10); g.fillStyle='rgba(255,251,240,.97)'; g.fill();
+  g.strokeStyle='#fcd34d'; g.lineWidth=1.4; g.stroke();
+  label(g,'电场参数（可实时调节）',438,134,{size:12.5,c:'#92400e',bold:true});
+  label(g,'E = '+st.scale.toFixed(1)+' E₀   '+dirTxt,438,156,{size:13,c:'#b45309',bold:true});
+  label(g,'E₀ = 5mv₀²/(16eR) = 5B²eR/(16m)',438,178,{size:11.2,c:'#475569'});
+  let verdict;
+  if(st.dir==='down'){
+    verdict=Math.abs(st.scale-1)<0.05?'题设：恰好到上边界返回，全部聚焦回 P'
+      :(st.scale<1?'减速不足：有粒子穿出上边界 CD':'减速过强：未到上边界即返回');
+  }else{
+    verdict='类平抛：上边界出 '+stat.nTop+' 条 / 侧边界出 '+stat.nSide+' 条';
+  }
+  label(g,verdict,438,204,{size:11.4,c:'#1e3a8a',bold:true});
+  label(g,'洛伦兹力 F_B ⟂ v，不做功；电场力 qE 做功',438,226,{size:10.8,c:'#475569'});
+};
+
+/* ---------- 11 Phyphox 测速 ---------- */
+ANIMS.a11=function(g,t,dur){
+  const x0=86,y0=126, x1=636,y1=246;                 // 导轨
+  const Lpx=Math.hypot(x1-x0,y1-y0);
+  const ux=(x1-x0)/Lpx, uy=(y1-y0)/Lpx;
+  const pxPerM=Lpx/3.2;
+  const a=0.95, Dm=0.05, Dpx=Dm*pxPerM;
+  const phoneA=100, phoneB=372;                       // 沿轨道的像素位置
+  const nameX=(s)=>[x0+ux*s, y0+uy*s];
+
+  // 导轨
+  line(g,x0-30,y0-12,x1+30,y1+12,{c:'#cbd5e1',w:6});
+  line(g,x0-30,y0-16,x1+30,y1+8,{c:'#e2e8f0',w:2});
+  // 手机
+  const phone=(s,txt)=>{
+    const p=nameX(s);
+    g.save(); g.translate(p[0],p[1]-26); g.rotate(Math.atan2(uy,ux));
+    roundRect(g,-13,-20,26,40,6); g.fillStyle='#1e293b'; g.fill();
+    roundRect(g,-9,-15,18,26,3); g.fillStyle='#60a5fa'; g.fill();
+    g.restore();
+    label(g,txt,p[0]-16,p[1]-52,{size:13,c:'#1e293b',bold:true});
+  };
+  phone(phoneA,'手机 A'); phone(phoneB,'手机 B');
+
+  // 小车（位置由运动时间决定）
+  const tMax=2.35, tm=clamp(t/dur*1.0,0,1)*tMax;
+  const sOf=(tt)=>Math.max(0,0.5*a*tt*tt)*pxPerM;
+  const sc=sOf(tm)+6;
+  const cartPos=nameX(sc);
+  g.save(); g.translate(cartPos[0],cartPos[1]-22); g.rotate(Math.atan2(uy,ux));
+  roundRect(g,-34,-13,68,26,6); g.fillStyle='#f59e0b'; g.fill();
+  roundRect(g,-36,-6,9,16,3); g.fillStyle='#dc2626'; g.fill();
+  roundRect(g,27,-6,9,16,3); g.fillStyle='#dc2626'; g.fill();
+  g.restore();
+  label(g,'两磁块（间距 D）',cartPos[0]+4,cartPos[1]+34,{size:11,c:'#b91c1c',bold:true,align:'center'});
+
+  // —— 下方 B-t 图 ——
+  const gx0=96, gx1=664, gy=372, gh=70;
+  line(g,gx0-10,gy,gx1+10,gy,{c:'#cbd5e1',w:2});
+  arrow(g,gx0-8,gy,gx0-8,gy-gh-24,{c:'#94a3b8',w:1.8,head:8});
+  label(g,'B',gx0-22,gy-gh-30,{size:12.5,c:'#64748b',bold:true});
+  label(g,'t',gx1+16,gy+4,{size:12.5,c:'#64748b'});
+  const tx=(tt)=>gx0+(tt/tMax)*(gx1-gx0);
+
+  const peakTimes=[];
+  [phoneA,phoneB].forEach((s,idx)=>{
+    const sa=(s-Dpx/2)/pxPerM, sb=(s+Dpx/2)/pxPerM;
+    const t1=Math.sqrt(2*sa/a);
+    peakTimes.push(t1, t1+0.10);   // 双峰间距已放大示意
+  });
+  const w=0.028;
+  const Bval=(tt)=>{
+    let v=0;
+    peakTimes.forEach(p=>{ v+=Math.exp(-Math.pow((tt-p)/w,2)); });
+    return v;
+  };
+  g.save();
+  g.beginPath();
+  for(let tt=0;tt<=tm;tt+=0.004){
+    const X=tx(tt), Y=gy-Bval(tt)*gh;
+    if(tt===0) g.moveTo(X,Y); else g.lineTo(X,Y);
+  }
+  g.strokeStyle='#2563eb'; g.lineWidth=2.2; g.stroke();
+  g.restore();
+  // 峰值线 + Δt 标注
+  const mark=(i1,i2,col,txt)=>{
+    if(tm<peakTimes[i2]) return;
+    const a1=peakTimes[i1], a2=peakTimes[i2];
+    [a1,a2].forEach((tt,i)=>{
+      line(g,tx(tt),gy,tx(tt),gy-gh-4,{c:col,w:1.2,dash:[3,3]});
+    });
+    const yb=gy-gh-14;
+    line(g,tx(a1),yb,tx(a2),yb,{c:col,w:1.6});
+    line(g,tx(a1),yb-4,tx(a1),yb+4,{c:col,w:1.6});
+    line(g,tx(a2),yb-4,tx(a2),yb+4,{c:col,w:1.6});
+    label(g,txt,tx((a1+a2)/2),yb-12,{size:12,c:col,align:'center',bold:true});
+  };
+  mark(0,1,'#dc2626','Δt_A');
+  mark(2,3,'#059669','Δt_B');
+
+  // 右侧读数
+  const rows=[
+    ['v_A = D / Δt_A', 0.12, C.blue],
+    ['v_B = D / Δt_B', 0.45, C.green],
+    ['a = (v_B² − v_A²) / (2x)', 0.72, C.violet]
+  ];
+  rows.forEach((r,i)=>{
+    const a1=seg(t/dur,r[1],r[1]+0.06); if(a1<=0) return;
+    g.save(); g.globalAlpha=a1;
+    roundRect(g,404,40+i*32,270,26,8); g.fillStyle='rgba(255,255,255,.92)'; g.fill(); g.strokeStyle='#e2e9f5'; g.lineWidth=1.2; g.stroke();
+    label(g,r[0],416,54+i*32,{size:12.6,c:r[2],bold:true});
+    g.restore();
+  });
+  label(g,'两磁块依次通过手机 → 曲线出现“双峰”',92,44,{size:11,c:'#94a3b8'});
+  label(g,'峰间距 Δt 即磁块中心距 D 通过手机的时间（已放大）',92,64,{size:11,c:'#94a3b8'});
+};
+
+/* ---------- 12 电容器充放电 + 量程改装 ---------- */
+ANIMS.a12=function(g,t,dur){
+  const nodeX=132, Ty=142, sx=382, tyTop=76, byBot=210;
+  const W=(pts,o)=>{
+    o=o||{};
+    g.save(); g.beginPath();
+    pts.forEach((p,i)=> i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+    g.strokeStyle=o.c||'#94a3b8'; g.lineWidth=o.w||2.6; g.lineCap='round'; g.lineJoin='round'; g.stroke();
+    g.restore();
+  };
+  ball(g,nodeX,Ty,4.5,'#334155');
+
+  // 主回路
+  W([[nodeX,Ty],[nodeX,tyTop],[sx,tyTop],[sx,104]]);
+  W([[nodeX,Ty],[nodeX,byBot],[244,byBot]]);
+  W([[258,byBot],[sx,byBot],[sx,176]]);
+  // 电池
+  line(g,244,byBot-17,244,byBot+17,{c:'#334155',w:2.6});
+  line(g,258,byBot-9,258,byBot+9,{c:'#334155',w:6});
+  label(g,'3 V',270,byBot-26,{size:12.5,c:'#475569',bold:true});
+
+  // 中间支路：电流传感器 → 电容器 → 电阻 → 开关
+  W([[nodeX,Ty],[181,Ty]]);
+  ring(g,196,Ty,15,{c:'#334155',w:2.4});
+  label(g,'A',196,Ty,{size:12.5,c:'#334155',align:'center',bold:true});
+  label(g,'电流传感器',196,Ty-32,{size:12,c:'#1d4ed8',bold:true,align:'center'});
+  W([[211,Ty],[248,Ty]]);
+  line(g,254,Ty-17,254,Ty+17,{c:'#334155',w:3});
+  line(g,268,Ty-17,268,Ty+17,{c:'#334155',w:3});
+  label(g,'470 μF',261,Ty-32,{size:12,c:'#475569',align:'center',bold:true});
+  W([[268,Ty],[314,Ty]]);
+  g.save(); roundRect(g,314,Ty-9,44,18,4); g.fillStyle='#fff'; g.fill(); g.strokeStyle='#334155'; g.lineWidth=2.2; g.stroke(); g.restore();
+  label(g,'200 Ω',336,Ty-24,{size:12,c:'#475569',align:'center',bold:true});
+  W([[358,Ty],[sx,Ty]]);
+
+  // 开关
+  const charging=t<1.9;
+  const tip=charging?[sx,172]:[sx,108];
+  g.save(); g.strokeStyle='#334155'; g.lineWidth=3.4; g.lineCap='round';
+  g.beginPath(); g.moveTo(sx,Ty); g.lineTo(tip[0],tip[1]); g.stroke(); g.restore();
+  ball(g,sx,Ty,4.5,'#334155'); ball(g,sx,176,3.6,'#64748b'); ball(g,sx,104,3.6,'#64748b');
+  label(g,'1',sx+12,184,{size:12.5,c:'#64748b',bold:true});
+  label(g,'2',sx+12,98,{size:12.5,c:'#64748b',bold:true});
+  label(g,'S',sx+12,Ty,{size:13,c:'#334155',bold:true});
+
+  // 电流方向小点
+  const pathCharge=[[nodeX,Ty],[nodeX,byBot],[244,byBot],[258,byBot],[sx,byBot],[sx,176],[sx,Ty],[nodeX,Ty]];
+  const pathDis=[[sx,Ty],[nodeX,Ty],[nodeX,tyTop],[sx,tyTop],[sx,104],[sx,Ty]];
+  const pl=charging?pathCharge:pathDis;
+  const segs=[]; let total=0;
+  for(let i=0;i<pl.length-1;i++){
+    const d=Math.hypot(pl[i+1][0]-pl[i][0],pl[i+1][1]-pl[i][1]);
+    segs.push({a:pl[i],b:pl[i+1],d,off:total}); total+=d;
+  }
+  const at=(u)=>{
+    let target=((u%1)+1)%1*total;
+    for(const sg of segs){ if(target<=sg.off+sg.d){ const k=(target-sg.off)/sg.d; return [sg.a[0]+(sg.b[0]-sg.a[0])*k, sg.a[1]+(sg.b[1]-sg.a[1])*k]; } }
+    return pl[pl.length-1];
+  };
+  for(let i=0;i<8;i++){
+    const p=at(t*0.42+i/8);
+    ball(g,p[0],p[1],3.4,charging?'#f59e0b':'#3b82f6',{shadow:'rgba(0,0,0,.12)',blur:4});
+  }
+  label(g,charging?'S 接 1：充电 —— 电流瞬间冲高，再逐渐衰减到 0':'S 接 2：放电 —— 反向脉冲，幅值更大',
+        132,54,{size:13,c:charging?'#b45309':'#1d4ed8',bold:true});
+
+  // i-t 图
+  const gx0=124,gx1=650,gy=344,gA=64;
+  arrow(g,gx0-14,gy,gx1+12,gy,{c:'#cbd5e1',w:2,head:9});
+  arrow(g,gx0-14,gy,gx0-14,gy-gA-26,{c:'#94a3b8',w:1.8,head:8});
+  label(g,'i',gx0-30,gy-gA-30,{size:13,c:'#64748b',bold:true});
+  label(g,'t',gx1+22,gy+6,{size:12.5,c:'#64748b'});
+  const tau=0.10, t0=0.30, tEnd=0.80;
+  const ix=(v)=>gx0+((v-0.06)/tEnd)*(gx1-gx0);
+  const I=(v)=>{
+    if(v<0.06) return 0;
+    if(v<t0) return 12*Math.exp(-(v-0.06)/tau);
+    return -14*Math.exp(-(v-t0)/tau);
+  };
+  const sNow=0.06+clamp(t/dur*1.0,0,1)*(tEnd-0.06)+0.0001;
+  g.save(); g.beginPath();
+  for(let v=0.06;v<=Math.min(sNow,tEnd);v+=0.003){
+    const y=gy-I(v)/14*gA*0.60;
+    if(v===0.06) g.moveTo(ix(v),y); else g.lineTo(ix(v),y);
+  }
+  g.strokeStyle='#ef4444'; g.lineWidth=2.8; g.lineJoin='round'; g.stroke(); g.restore();
+  if(sNow>0.09) label(g,'+12 mA',ix(0.11),gy-12*0.60*gA/14-14,{size:12,c:'#b91c1c',bold:true});
+  if(sNow>t0+0.02) label(g,'−14 mA',ix(t0+0.02),gy+14*0.60*gA/14+16,{size:12,c:'#1d4ed8',bold:true});
+  line(g,gx0-14,gy,gx1,gy,{c:'#e2e8f0',w:1.2});
+
+  // 黄金比例提示
+  const a3=seg(t/dur,0.66,0.74);
+  if(a3>0){
+    g.save(); g.globalAlpha=a3;
+    roundRect(g,404,214,262,86,11); g.fillStyle='#fffbeb'; g.fill(); g.strokeStyle='#fde68a'; g.lineWidth=1.5; g.stroke();
+    label(g,'14 mA ÷ 0.618 ≈ 22.65 mA',418,236,{size:12.6,c:'#92400e',bold:true});
+    label(g,'并联分流：R = I_g r_g /(I − I_g)',418,258,{size:12.6,c:'#92400e'});
+    label(g,'= 1μA×1000Ω / 22649μA ≈ 0.044 Ω',418,280,{size:12.6,c:'#92400e'});
+    g.restore();
+  }
+};
+
+/* ---------- 13 光路：折射 + 全反射 ---------- */
+ANIMS.a13=function(g,t,dur){
+  const R=56, ax=236, ay=186;
+  const S=(x,y)=>[ax+x*R, ay-y*R];
+  const a=S(0,0), d=S(2,0), c=S(4,0), O1=S(1,0), O2=S(3,0), b=S(2,-1.732*2);
+  const e=S(0.5,0.866), gp=S(0.5,0), f=S(0.5,-0.866);
+  const h=S(2.75,-2.165);
+
+  // 工件轮廓
+  g.save();
+  g.beginPath();
+  g.moveTo(a[0],a[1]);
+  g.arc(O1[0],O1[1],R,Math.PI,2*Math.PI,false);       // 半圆 a→d
+  g.arc(O2[0],O2[1],R,Math.PI,2*Math.PI,false);       // 半圆 d→c
+  g.lineTo(c[0],c[1]);
+  g.lineTo(b[0],b[1]);
+  g.closePath();
+  g.fillStyle='rgba(186,230,253,.42)'; g.fill();
+  g.strokeStyle='#0ea5e9'; g.lineWidth=2.4; g.stroke();
+  g.restore();
+  // 顶边 ad、dc
+  line(g,a[0],a[1],c[0],c[1],{c:'#0ea5e9',w:2});
+  // 标点
+  const dot=(p,txt,dx,dy,col)=>{
+    ball(g,p[0],p[1],3.6,col||'#0369a1');
+    label(g,txt,p[0]+dx,p[1]+dy,{size:13,c:'#0c4a6e',bold:true});
+  };
+  dot(a,'a',-16,2); dot(c,'c',8,-8); dot(b,'b',8,4); dot(d,'d',-8,-10);
+  dot(O1,'O₁',-6,16); dot(O2,'O₂',6,16);
+  label(g,'R',(a[0]+O1[0])/2,ay-16,{size:12,c:'#0369a1'});
+
+  // 光线分段
+  const seg1=[e[0]-46,e[1]-24, e[0],e[1]];
+  const nAtE=[e[0]-R*Math.cos(Math.PI/3), e[1]+R*Math.sin(Math.PI/3)];  // 沿半径向外（e 在 120°）
+  // 按阶段绘制
+  const st=[0.05,0.14,0.26,0.36,0.50,0.62];
+  const fade=seg(t/dur,st[0],st[0]+0.04);
+
+  // 法线（e 点）
+  if(t/dur>st[0]-0.02){
+    const p1=[e[0]+ (O1[0]-e[0])*1.25, e[1]+(O1[1]-e[1])*1.25];
+    const p2=[e[0]- (O1[0]-e[0])*0.55, e[1]-(O1[1]-e[1])*0.55];
+    line(g,p1[0],p1[1],p2[0],p2[1],{c:'#94a3b8',w:1.6,dash:[5,4]});
+  }
+  // 入射光
+  if(t/dur>st[0]){
+    const k=clamp((t/dur-st[0])/0.09,0,1);
+    const sx=lerp(seg1[0],e[0],k), sy=lerp(seg1[1],e[1],k);
+    arrow(g,seg1[0],seg1[1],sx,sy,{c:'#dc2626',w:2.6,head:9});
+  }
+  // 折射光 e→g→f
+  if(t/dur>st[1]){
+    const k=clamp((t/dur-st[1])/0.10,0,1);
+    line(g,e[0],e[1],e[0],lerp(e[1],f[1],k),{c:'#dc2626',w:2.6});
+    ball(g,e[0],lerp(e[1],f[1],k),4,'#dc2626');
+  }
+  // 反射 f→h
+  if(t/dur>st[3]){
+    const k=clamp((t/dur-st[3])/0.12,0,1);
+    const hx=lerp(f[0],h[0],k), hy=lerp(f[1],h[1],k);
+    line(g,f[0],f[1],hx,hy,{c:'#dc2626',w:2.6});
+    ball(g,hx,hy,4,'#dc2626');
+  }
+  // 出射提示（h 处垂直 bc）
+  if(t/dur>st[4]){
+    ring(g,h[0],h[1],7,{c:'#dc2626',w:1.8});
+  }
+
+  // 点位标注 e / g / f / h
+  label(g,'e',e[0]+10,e[1]-12,{size:12.5,c:'#b91c1c',bold:true});
+  if(t/dur>st[1]+0.02) label(g,'g',gp[0]-18,gp[1]+18,{size:12.5,c:'#b91c1c',bold:true});
+  if(t/dur>st[1]+0.06) label(g,'f',f[0]-16,f[1]+2,{size:12.5,c:'#b91c1c',bold:true});
+  if(t/dur>st[3]+0.06) label(g,'h',h[0]+8,h[1]+14,{size:12.5,c:'#b91c1c',bold:true});
+
+  // 角度与标注
+  if(fade>0){
+    g.save(); g.globalAlpha=fade;
+    label(g,'入射角 45°',e[0]-118,e[1]-4,{size:12,c:'#b91c1c',bold:true});
+    g.restore();
+  }
+  const k2=seg(t/dur,st[1]+0.06,st[1]+0.14);
+  if(k2>0){
+    g.save(); g.globalAlpha=k2;
+    label(g,'折射角 30°',e[0]+20,e[1]+40,{size:11.5,c:'#0369a1',bold:true,bg:'rgba(255,255,255,.82)'});
+    label(g,'n = sin45°/sin30° = √2',e[0]-40,e[1]-70,{size:13.2,c:'#1e3a8a',bold:true});
+    g.restore();
+  }
+  const k3=seg(t/dur,st[2],st[2]+0.08);
+  if(k3>0){
+    g.save(); g.globalAlpha=k3;
+    // f 点法线与 60°
+    const nx=0.866, ny=-0.5;  // 法线方向（屏幕，向下为正 y）——由 ab 法线决定
+    // ab 方向屏幕：(b-a)
+    const abx=b[0]-a[0], aby=b[1]-a[1], lab=Math.hypot(abx,aby);
+    const nux=abx/lab, nuy=aby/lab;
+    // 法线（向内）
+    const n1x=-nuy, n1y=nux;
+    line(g,f[0]-n1x*34,f[1]-n1y*34,f[0]+n1x*34,f[1]+n1y*34,{c:'#94a3b8',w:1.5,dash:[5,4]});
+    label(g,'sin C = 1/n ⇒ C = 45°',48,336,{size:12.2,c:'#b91c1c',bold:true});
+    label(g,'60° > 45° ⇒ ab 边全反射',48,360,{size:12.6,c:'#b91c1c',bold:true});
+    g.restore();
+  }
+  if(t/dur>st[4]){
+    g.save(); g.globalAlpha=seg(t/dur,st[4],st[4]+0.06);
+    roundRect(g,492,108,214,104,10); g.fillStyle='rgba(255,255,255,.92)'; g.fill(); g.strokeStyle='#e2e9f5'; g.lineWidth=1.3; g.stroke();
+    label(g,'eg = gf = (√3/2)R',504,130,{size:12.2,c:'#1e3a8a'});
+    label(g,'fb = 3R ⇒ fh = (3√3/2)R',504,152,{size:12.2,c:'#1e3a8a'});
+    label(g,'s = 5√3R/2 ， v = c/√2',504,174,{size:12.2,c:'#1e3a8a'});
+    label(g,'t = 5√6R / (2c)',504,198,{size:14.2,c:'#7c3aed',bold:true});
+    g.restore();
+  }
+};
+
+/* ---------- 14 L型滑板 + 小球 ---------- */
+ANIMS.a14=function(g,t,dur){
+  const R=72, ox=424, oy=196, Rp=R-8;
+  const t1=1.15, t2=3.15, tLaunch=3.78, tLand=8.38;
+  /* 真实抛体参数：水平匀速 vx、竖直只受重力 g；演示时间放大约 3.3 倍慢放 */
+  const PVX=90, PVY=270, PG=390;
+  const T_FLIGHT=2*PVY/PG, T_APEX=PVY/PG;
+  const tApex=tLaunch+(tLand-tLaunch)*(T_APEX/T_FLIGHT);
+  const trajTime=(at)=>clamp((at-tLaunch)/(tLand-tLaunch),0,1)*T_FLIGHT;
+  const pxAt=(tr)=>PVX*tr, pyAt=(tr)=>PVY*tr-0.5*PG*tr*tr;
+  let relx, rely;
+  if(t<t1){ const k=clamp(t/t1,0,1); relx=-Rp; rely=Rp-Rp*k*k; }
+  else if(t<t2){ const k=clamp((t-t1)/(t2-t1),0,1); const th=(180+135*easeOut(k))*Math.PI/180; relx=Rp*Math.cos(th); rely=Rp*Math.sin(th); }
+  else { relx=Rp*Math.cos(315*Math.PI/180); rely=Rp*Math.sin(315*Math.PI/180); }
+  const boardShift=-(2/3)*(relx+Rp);
+  const bsD=-(2/3)*(Rp*0.707+Rp);
+  const Dx=ox+bsD+Rp*0.707, Dy=oy+Rp*0.707;
+  const phase = t<t1?1:(t<t2?2:3);
+
+  line(g,150,oy+R,704,oy+R,{c:'#cbd5e1',w:2.5});
+  for(let x=154;x<704;x+=18){ line(g,x,oy+R+2,x-8,oy+R+10,{c:'#e2e8f0',w:1.4}); }
+
+  // 滑板
+  g.save();
+  g.translate(ox+boardShift, oy);
+  g.beginPath();
+  g.moveTo(-R-16,-R);
+  g.lineTo(-R,-R);
+  g.lineTo(-R,0);
+  g.arc(0,0,R,Math.PI,Math.PI/4,true);
+  g.lineTo(R*0.707+170,R*0.707);
+  g.lineTo(R*0.707+170,R);
+  g.lineTo(-R-16,R);
+  g.closePath();
+  const bg=g.createLinearGradient(0,-R,0,R); bg.addColorStop(0,'#e8eef7'); bg.addColorStop(1,'#cbd5e1');
+  g.fillStyle=bg; g.fill(); g.strokeStyle='#64748b'; g.lineWidth=2; g.stroke();
+  g.restore();
+
+  // 标注
+  label(g,'M',ox+boardShift+150,oy+R*0.707-14,{size:13.5,c:'#475569',bold:true});
+  label(g,'B',ox+boardShift-R-16,oy-6,{size:12.5,c:'#64748b'});
+  label(g,'C',ox+boardShift-5,oy+R+16,{size:12.5,c:'#64748b'});
+  if(phase<3) label(g,'D',ox+boardShift+R*0.707+8,oy+R*0.707+14,{size:12,c:'#64748b'});
+  if(phase===1){
+    label(g,'A',ox-R-14,oy-R-4,{size:13,c:'#0f172a',bold:true});
+    label(g,'m = 2M',ox-R+14,oy-R-40,{size:12.5,c:'#b45309',bold:true});
+  }
+
+  // 小球（斜抛阶段严格从 D 点按真实抛物线推进，始终位于轨迹末端）
+  const tr=trajTime(t);
+  let bx,by;
+  if(phase<3){
+    bx=ox+relx+boardShift; by=oy-rely;
+  }else{
+    bx=Dx+pxAt(tr); by=Dy-pyAt(tr);
+  }
+  ball(g,bx,by,8,'#f97316',{shadow:'rgba(249,115,22,.52)',blur:12});
+  label(g,'m',bx,by,{size:10.5,c:'#fff',align:'center',bold:true});
+
+  if(phase===2 && t>t1+0.4){
+    const k=clamp((t-t1-0.4)/0.5,0,1);
+    g.save(); g.globalAlpha=k;
+    label(g,'板向左退：x_M = 2R/3',ox-30,oy-R-44,{size:12.8,c:'#2563eb',bold:true});
+    arrow(g,ox-40,oy-R-26,ox-108,oy-R-26,{c:'#2563eb',w:2.4,head:9});
+    g.restore();
+  }
+
+  if(phase===3){
+    const k=seg(t,t2,t2+0.35);
+    const apexY=Dy-PVY*PVY/(2*PG), apexX=Dx+PVX*T_APEX;
+    const landX=Dx+PVX*T_FLIGHT;
+    g.save(); g.globalAlpha=k;
+
+    /* 起抛点 D 的标记：轨迹严格从这里开始 */
+    ring(g,Dx,Dy,11,{c:'#ea580c',w:2,dash:[3,3]});
+    label(g,'D（斜抛起点）',Dx+14,Dy+14,{size:11.5,c:'#b45309',bold:true});
+
+    /* D 点初速度分解与相对板 45°（起飞后淡化，突出真实轨迹） */
+    const vAlpha=t<tLaunch ? 1 : 1-0.6*seg(t,tLaunch,tLaunch+0.8);
+    g.save(); g.globalAlpha=k*vAlpha;
+    arrow(g,Dx,Dy,Dx+34,Dy,{c:'#2563eb',w:2.2,head:8});
+    label(g,'v_x',Dx+20,Dy+14,{size:11.5,c:'#1d4ed8',bold:true,align:'center'});
+    arrow(g,Dx,Dy,Dx,Dy-34,{c:'#059669',w:2.2,head:8});
+    label(g,'v_y',Dx-16,Dy-22,{size:11.5,c:'#047857',bold:true,align:'right'});
+    arrow(g,Dx+7,Dy-7,Dx+43,Dy-43,{c:'#b45309',w:2.6,head:9});
+    label(g,'相对板 45°',Dx-28,Dy-54,{size:11.5,c:'#b45309',bold:true});
+    g.restore();
+    label(g,'飞出后只受重力 mg（竖直向下）',536,104,{size:11.4,c:'#b91c1c',bold:true});
+
+    /* 起飞前短暂停留，交代初速度方向；起飞后逐帧画真实抛物线 */
+    if(t<tLaunch){
+      label(g,'到达 D 点：斜向飞出，即将开始抛体运动',254,74,{size:12,c:'#9a3412',bold:true});
+    }else{
+      /* 轨迹从 D 点生长到小球当前位置，小球始终在末端 */
+      g.save();
+      g.beginPath(); g.moveTo(Dx,Dy);
+      const step=0.008;
+      for(let s=step;s<tr;s+=step) g.lineTo(Dx+pxAt(s), Dy-pyAt(s));
+      g.lineTo(bx,by);
+      g.strokeStyle='#f97316'; g.lineWidth=3; g.lineCap='round'; g.lineJoin='round'; g.stroke();
+      g.restore();
+
+      /* 等时频闪点：水平等距、竖直方向匀变速 */
+      for(let s=0.10;s<=tr;s+=0.10){
+        ball(g,Dx+pxAt(s),Dy-pyAt(s),3,'#fff',{stroke:'#ea580c',lw:1.6});
+      }
+      /* 切线方向箭头（沿当前速度方向） */
+      const ta=tr*0.62;
+      if(ta>0.12){
+        const ax=Dx+pxAt(ta), ay=Dy-pyAt(ta);
+        const slx=PVX, sly=-(PVY-PG*ta), sln=Math.hypot(slx,sly);
+        arrow(g,ax-slx/sln*14,ay-sly/sln*14,ax+slx/sln*14,ay+sly/sln*14,{c:'#ea580c',w:2.4,head:8});
+      }
+      label(g,'真实抛体：水平匀速 v_x，竖直以 g 先减速后加速',254,74,{size:11.6,c:'#9a3412',bold:true});
+
+      /* 越过最高点后，才标出 v_y=0 与最大高度 h */
+      if(t>=tApex){
+        const a2=seg(t,tApex,tApex+0.55);
+        g.save(); g.globalAlpha=k*a2;
+        line(g,Dx-8,apexY,landX+26,apexY,{c:'#f59e0b',w:1.4,dash:[5,4]});
+        ball(g,apexX,apexY,4.5,'#f97316',{stroke:'#fff',lw:1.5});
+        label(g,'最高点：v_y = 0，仅剩 v_x',apexX-14,apexY-24,{size:11.5,c:'#9a3412',bold:true,align:'right'});
+        line(g,landX+24,apexY,landX+24,Dy,{c:'#f59e0b',w:1.6});
+        line(g,landX+18,apexY,landX+30,apexY,{c:'#f59e0b',w:1.6});
+        line(g,landX+18,Dy,landX+30,Dy,{c:'#f59e0b',w:1.6});
+        label(g,'h = (6+3√2)R/8 ≈ 1.28R',landX+36,apexY+38,{size:11.8,c:'#b45309',bold:true,bg:'rgba(255,255,255,.88)'});
+        g.restore();
+      }
+      /* 落回滑板斜面 */
+      if(t>=tLand){
+        const a3=seg(t,tLand,tLand+0.4);
+        g.save(); g.globalAlpha=k*a3;
+        label(g,'落回滑板斜面',landX+8,Dy+36,{size:11.5,c:'#1e3a8a',bold:true,bg:'rgba(255,255,255,.88)'});
+        g.restore();
+      }
+    }
+    g.restore();
+    /* 小球受力：重力 mg */
+    arrow(g,bx+14,by,bx+14,by+34,{c:'#dc2626',w:2.2,head:8});
+    label(g,'mg',bx+24,by+14,{size:11.5,c:'#b91c1c',bold:true});
+  }
+
+  label(g,'不计一切摩擦，m = 2M',54,312,{size:11.8,c:'#94a3b8'});
+
+  const notes=[
+    ['(1) 0 = mv_m − Mv_M（水平动量守恒）；mg·2R = ½mv_m² + ½Mv_M²（机械能守恒）',0.06],
+    ['(2) 人船模型：mx_m = Mx_M 且 x_m + x_M = R  ⇒  x_M = 2R/3',1.5],
+    ['(3) 过 D：mg(R+√2R/2) = ½m(vx²+vy²)+½Mv₁²，且 vy/(vx+v₁)=tan45° ⇒ vy = 3vx',3.2]
+  ];
+  notes.forEach((n,i)=>{
+    const a=seg(t,n[1],n[1]+0.5); if(a<=0) return;
+    g.save(); g.globalAlpha=a;
+    label(g,n[0],54,342+i*22,{size:12,c:'#1e3a8a',bold:i===0});
+    g.restore();
+  });
+};
+
+/* ---------- 15 线框穿磁场 ---------- */
+ANIMS.a15=function(g,t,dur){
+  const sc=58, Mx=272, My=112;
+  const MN=4.3*sc, MQ=2.9*sc, l=0.5*sc, h0=0.8*sc;
+  const Nx=Mx+MN, Qy=My+MQ;
+
+  // 磁场区域
+  g.save();
+  g.setLineDash([6,5]); g.strokeStyle='#94a3b8'; g.lineWidth=2;
+  g.strokeRect(Mx,My,MN,MQ);
+  g.restore();
+  g.save(); g.strokeStyle='#c3d6f2'; g.lineWidth=1.8;
+  for(let i=0;i<9;i++) for(let j=0;j<6;j++){
+    const X=Mx+22+i*(MN-40)/8, Y=My+20+j*(MQ-38)/5;
+    g.beginPath(); g.moveTo(X-4,Y-4); g.lineTo(X+4,Y+4); g.moveTo(X+4,Y-4); g.lineTo(X-4,Y+4); g.stroke();
+  }
+  g.restore();
+  label(g,'M',Mx-16,My-8,{size:12,c:'#475569',bold:true});
+  label(g,'N',Nx+8,My-8,{size:12,c:'#475569',bold:true});
+  label(g,'Q',Mx-16,Qy+12,{size:12,c:'#475569',bold:true});
+  label(g,'P',Nx+8,Qy+12,{size:12,c:'#475569',bold:true});
+  label(g,'B ×',Nx+16,My+22,{size:13,c:'#3b82f6',bold:true});
+  label(g,'4.3 m',Nx+16,My+52,{size:11.5,c:'#64748b'});
+  label(g,'2.9 m',Nx+16,Qy-14,{size:11.5,c:'#64748b'});
+  // h 尺寸
+  line(g,Mx-24,My-h0,Mx-24,My,{c:'#94a3b8',w:1.4});
+  line(g,Mx-29,My-h0,Mx-19,My-h0,{c:'#94a3b8',w:1.4});
+  line(g,Mx-29,My,Mx-19,My,{c:'#94a3b8',w:1.4});
+  label(g,'h',Mx-40,My-h0/2,{size:12,c:'#64748b',bold:true});
+
+  // 地面
+  line(g,196,Qy,704,Qy,{c:'#94a3b8',w:2.5});
+  for(let x=200;x<704;x+=16){ line(g,x,Qy+2,x-7,Qy+10,{c:'#dbe3f0',w:1.3}); }
+  label(g,'地面',672,Qy+22,{size:11.5,c:'#94a3b8'});
+
+  // 运动
+  const tt=clamp(t/dur*1.0,0,1)*1.55;
+  const x0=Mx, yTop=My-h0-l;
+  let fx, fy, state;
+  if(tt<=0.4){
+    const k=tt; fx=x0+4*sc*k; fy=yTop+0.5*10*sc*k*k; state='平抛';
+  }else if(tt<=0.55){
+    const k=tt-0.4; fx=x0+4*sc*0.4+4*sc*k; fy=yTop+0.8*sc+4*sc*k; state='匀速进入';
+  }else if(tt<=0.95){
+    const k=tt-0.55; fx=x0+4*sc*0.55+4*sc*k; fy=yTop+0.8*sc+l+4*sc*k+0.5*10*sc*k*k; state='内部';
+  }else if(tt<=1.12){
+    fx=x0+4*sc*0.95; fy=Qy-l; state='碰撞';
+  }else{
+    const k=tt-1.12;
+    fx=x0+4*sc*0.95+2.6*sc*k; fy=Qy-l-6*sc*k+0.5*10*sc*k*k; state='反弹';
+    if(fy+l>Qy) fy=Qy-l;
+  }
+
+  // 线框
+  g.save();
+  g.strokeStyle='#7c3aed'; g.lineWidth=3.2;
+  g.strokeRect(fx,fy,l,l);
+  g.fillStyle='rgba(124,58,237,.12)'; g.fillRect(fx,fy,l,l);
+  g.restore();
+  label(g,'a',fx-12,fy+2,{size:10.5,c:'#6d28d9'});
+  label(g,'b',fx+l+8,fy+2,{size:10.5,c:'#6d28d9'});
+  label(g,'c',fx+l+8,fy+l-2,{size:10.5,c:'#6d28d9'});
+  label(g,'d',fx-12,fy+l-2,{size:10.5,c:'#6d28d9'});
+
+  if(state==='匀速进入'){
+    arrow(g,fx+l+18,fy+l/2,fx+l+52,fy+l/2,{c:'#2563eb',w:2.2,head:8});
+    label(g,'v₀',fx+l+34,fy+l/2-14,{size:11.5,c:'#1d4ed8',bold:true,align:'center'});
+    arrow(g,fx+l/2,fy+l+22,fx+l/2,fy+l+4,{c:'#dc2626',w:2.2,head:8});
+    label(g,'F安 = mg',fx+l+16,fy+l+26,{size:11.5,c:'#b91c1c',bold:true});
+  }
+  if(state==='平抛'){
+    label(g,'h = 0.8 m',fx+l+12,fy+14,{size:11.5,c:'#64748b'});
+    arrow(g,fx+l/2,fy-6,fx+l/2,fy+24,{c:'#dc2626',w:2,head:7});
+    label(g,'mg',fx+l/2+8,fy+18,{size:10.8,c:'#b91c1c',bold:true});
+    arrow(g,fx+l+8,fy+l/2,fx+l+42,fy+l/2,{c:'#2563eb',w:2,head:7});
+    label(g,'v_x = 4 m/s',fx+l+26,fy+l/2-13,{size:10.8,c:'#1d4ed8',align:'center',bold:true});
+  }
+  if(state==='内部'){
+    arrow(g,fx+l/2,fy-6,fx+l/2,fy+22,{c:'#dc2626',w:2,head:7});
+    label(g,'只受 mg',fx+l/2+8,fy+16,{size:10.8,c:'#b91c1c',bold:true});
+    arrow(g,fx+l+12,fy+l/2,fx+l+12,fy+l/2+26,{c:'#2563eb',w:2,head:7});
+  }
+  if(state==='反弹'){
+    arrow(g,fx+l+14,fy+l/2,fx+l-18,fy+l/2,{c:'#dc2626',w:2.4,head:8});
+    label(g,'F安（水平向左）',fx+l+18,fy+l/2-12,{size:10.8,c:'#b91c1c',bold:true});
+  }
+  if(state==='碰撞'){
+    const fl=pulse(tt,1.12,1.24);
+    g.save(); g.globalAlpha=.5+0.5*fl;
+    for(let i=0;i<7;i++){
+      const ang=-Math.PI*(0.12+0.13*i);
+      line(g,fx+l/2+Math.cos(ang)*8,Qy+4,fx+l/2+Math.cos(ang)*24,Qy+4+Math.sin(ang)*18,{c:'#f59e0b',w:2});
+    }
+    g.restore();
+  }
+
+  // 状态文字
+  const texts={
+    '平抛':'① 平抛下落 h=0.8 m：v_y=4 m/s，t₁=0.4 s，水平 x₁=1.6 m',
+    '匀速进入':'② 匀速进入：mg = B²l²v_y/R  ⇒  B = 1 T（安培力与重力平衡）',
+    '内部':'③ 完全进入：磁通不变，无感应电流 ⇒ 只受重力，v_y′ = 8 m/s',
+    '碰撞':'④ 与地面碰撞：N̄Δt 同时改变两个方向——v_y: 8→6，v_x: 4→2.6 m/s',
+    '反弹':'⑤ 反弹后斜上抛，离场后水平受安培力减速：v_x′ = 2.6 − B²l³/R = 1.35 m/s'
+  };
+  roundRect(g,46,300,634,42,10); g.fillStyle='rgba(248,250,252,.95)'; g.fill(); g.strokeStyle='#e2e9f5'; g.lineWidth=1.4; g.stroke();
+  label(g,texts[state],60,321,{size:12.3,c:'#1e3a8a',bold:true});
+
+  label(g,'q = ΔΦ/R = Bl²/R = 2.5 C（与过程快慢无关）',54,362,{size:12,c:'#475569'});
+  const a1=seg(t/dur,0.55,0.62);
+  if(a1>0){
+    g.save(); g.globalAlpha=a1;
+    label(g,'Q₁ = mgl = 5 J（匀速进入时重力势能全部转为电热），Q₂ = 2.47 J ⇒ Q总 = 7.47 J',54,386,{size:12,c:'#7c3aed',bold:true});
+    g.restore();
+  }
+};
+
+/* ============ 初末位置对照图层（按 V 或点「初末对照」叠加） ============ */
+/* 第 14 题：人船模型 A→C，初位置与末位置的板、球残影及对地位移 */
+POS_OVERLAY[14]=function(g){
+  const R=72, ox=424, oy=196, Rp=R-8, shiftC=-(2/3)*Rp;
+  const ghostBoard=(bx,by,col,dash)=>{
+    g.save(); g.setLineDash(dash); g.strokeStyle=col; g.lineWidth=1.8; g.lineJoin='round';
+    g.beginPath();
+    g.moveTo(bx-R-16,by-R); g.lineTo(bx-R,by-R); g.lineTo(bx-R,by);
+    g.arc(bx,by,R,Math.PI,Math.PI/4,true);
+    g.lineTo(bx+R*0.707+170,by+R*0.707); g.lineTo(bx+R*0.707+170,by+R);
+    g.lineTo(bx-R-16,by+R); g.closePath(); g.stroke(); g.restore();
+  };
+  /* 初态 A：板未动，球在左侧壁顶端 */
+  ghostBoard(ox,oy,'rgba(100,116,139,.8)',[4,4]);
+  ring(g,ox-Rp,oy-Rp,8.5,{c:'#64748b',w:2.2,dash:[3,2]});
+  label(g,'A 初位置',ox-Rp-10,oy-Rp-20,{size:11.5,c:'#475569',bold:true,align:'right'});
+  /* 末态 C：板左移 2R/3，球在圆弧最低点 */
+  ghostBoard(ox+shiftC,oy,'rgba(37,99,235,.85)',[6,4]);
+  ring(g,ox+shiftC,oy+Rp,8.5,{c:'#2563eb',w:2.2,dash:[3,2]});
+  label(g,'C 末位置',ox+shiftC-16,oy+Rp-6,{size:11.5,c:'#1d4ed8',bold:true,align:'right'});
+  /* 对地位移标尺：板向左 2R/3，球向右 R/3，两者之和为 R */
+  const yb=oy+R+14, ym=oy+R+30, xA=ox-Rp, xC=ox+shiftC;
+  arrow(g,ox,yb,ox+shiftC,yb,{c:'#2563eb',w:2,head:7});
+  arrow(g,ox+shiftC,yb,ox,yb,{c:'#2563eb',w:2,head:7});
+  label(g,'板左移 x_M = 2R/3',ox+20,yb+2,{size:11,c:'#1d4ed8',bold:true});
+  arrow(g,xA,ym,xC,ym,{c:'#059669',w:2,head:6});
+  arrow(g,xC,ym,xA,ym,{c:'#059669',w:2,head:6});
+  label(g,'球右移 x_m = R/3',xA-10,ym,{size:11,c:'#047857',bold:true,align:'right'});
+  label(g,'球相对板右移 R ⇒ x_m + x_M = R',506,ym,{size:11.5,c:'#b45309',bold:true});
+};
+
+/* 第 7 题：C 的初态 / 平衡 / 最低点三位置与 2A=0.4 m 空间关系 */
+POS_OVERLAY[7]=function(g){
+  const p1={x:330,y:96}, p2={x:616,y:261}, kpx=220;
+  const ang=Math.atan2(p2.y-p1.y,p2.x-p1.x);
+  const ux=Math.cos(ang), uy=Math.sin(ang), nx=-uy, ny=ux;
+  const pos=(s)=>({x:p1.x+ux*(20+s*kpx)-nx*30, y:p1.y+uy*(20+s*kpx)-ny*30});
+  const marks=[
+    {s:0,   c:'#64748b', t:'初',   dx:-16, dy:-32, al:'right'},
+    {s:0.2, c:'#d97706', t:'平衡', dx:18,  dy:-30, al:'left'},
+    {s:0.4, c:'#2563eb', t:'最低', dx:30,  dy:30,  al:'left'}
+  ];
+  marks.forEach(m=>{
+    const p=pos(m.s);
+    g.save(); g.translate(p.x,p.y); g.rotate(ang);
+    g.setLineDash([5,3]); g.strokeStyle=m.c; g.lineWidth=2;
+    roundRect(g,-31,-17,62,34,8); g.stroke(); g.restore();
+    label(g,m.t,p.x+m.dx,p.y+m.dy,{size:11.5,c:m.c,bold:true,align:m.al});
+  });
+  label(g,'初→最低下降 2A = 0.4 m（两端 v = 0）',700,26,{size:11,c:'#6d28d9',bold:true,align:'right'});
+};
+
+/* 第 15 题：线框初中末三个关键位置与磁场边界的空间关系 */
+POS_OVERLAY[15]=function(g){
+  const sc=58, Mx=272, My=112, l=0.5*sc, h0=0.8*sc, Qy=My+2.9*sc;
+  const marks=[
+    {x:Mx, y:My-h0-l, c:'#64748b', t:'① 初位置（平抛起点）',       dy:-22},
+    {x:Mx+4*sc*0.55, y:My, c:'#d97706', t:'② 完全进入（上边与 MN 齐）', dy:-24},
+    {x:Mx+4*sc*0.95, y:Qy-l, c:'#2563eb', t:'③ 落地碰撞 / 反弹点', dy:-22}
+  ];
+  marks.forEach(m=>{
+    g.save(); g.setLineDash([5,4]); g.strokeStyle=m.c; g.lineWidth=2;
+    g.strokeRect(m.x,m.y,l,l); g.restore();
+    label(g,m.t,m.x+l+10,m.y+m.dy,{size:11,c:m.c,bold:true,align:'left'});
+  });
+};
+/* ============ 界面渲染与交互 ============ */
+(function(){
+  const $ = (s)=>document.querySelector(s);
+  const TYPE_CLASS = {'单选':'t1','多选':'t2','实验':'t3','计算':'t4'};
+  const GROUPS = [
+    {name:'单选', from:1, to:7},
+    {name:'多选', from:8, to:10},
+    {name:'实验', from:11, to:12},
+    {name:'计算', from:13, to:15}
+  ];
+  DATA.forEach(q=>{ q.anim='a'+q.id; });
+
+  const state = { idx:0, ansShown:false, visited:new Set(), navEls:[], };
+
+  /* ---------- 题号导航 ---------- */
+  function buildNav(){
+    const nav = $('#nav');
+    nav.innerHTML='';
+    GROUPS.forEach(grp=>{
+      const g=document.createElement('div'); g.className='grp';
+      const em=document.createElement('em'); em.textContent=grp.name; g.appendChild(em);
+      for(let i=grp.from;i<=grp.to;i++){
+        const b=document.createElement('button');
+        b.className='chip'; b.textContent=i;
+        b.title='第 '+i+' 题';
+        b.addEventListener('click',()=>go(i-1));
+        g.appendChild(b); state.navEls[i]=b;
+      }
+      nav.appendChild(g);
+    });
+  }
+  function syncNav(){
+    state.navEls.forEach((b,i)=>{
+      if(!b) return;
+      b.classList.toggle('cur', i===state.idx);
+      b.classList.toggle('done', state.visited.has(i));
+    });
+  }
+
+  /* ---------- 渲染题目 ---------- */
+  function render(){
+    const q=DATA[state.idx];
+    state.ansShown=false;
+
+    $('#qno').textContent = String(q.id).padStart(2,'0');
+    $('#qmeta').innerHTML = '<span class="qtag '+TYPE_CLASS[q.type]+'">'+q.type+'</span><span class="qtopic">'+q.topic+'</span>';
+    $('#qscore').textContent = q.score+' 分';
+
+    const stem=$('#qstem'); stem.innerHTML='<p>'+q.stem+'</p>';
+
+    // 选项
+    const opts=$('#opts'); opts.innerHTML='';
+    if(q.opts){
+      q.opts.forEach((o,i)=>{
+        const el=document.createElement('div');
+        el.className='opt';
+        el.innerHTML='<div class="oline"><span class="k">'+o.k+'</span><span class="ot">'+o.t+'</span><span class="mk">点我</span></div>'+
+                     '<div class="owhy"><span class="wtag">'+(o.ok?'依据':'错因')+'</span>'+o.why+'</div>';
+        el.addEventListener('click',()=>{
+          el.classList.toggle('on');
+          el.classList.toggle(o.ok?'ok':'bad', el.classList.contains('on'));
+          el.querySelector('.mk').textContent = el.classList.contains('on') ? (o.ok?'✓ 正确':'✗ 错误') : '点我';
+        });
+        opts.appendChild(el);
+      });
+    }else{
+      const tip=document.createElement('div'); tip.className='badge-blank';
+      tip.innerHTML='<span>✎</span> 本题为填空 / 解答题：点击右侧步骤条，逐条展开给分点';
+      opts.appendChild(tip);
+    }
+    $('#qfoot').innerHTML='<span class="dot"></span>左：点击选项 → 出现判定与错因　　<span class="dot"></span>右：点击步骤条 → 逐条展开';
+    $('#qtipline').innerHTML = q.tip ? '<b>审题抓手</b>'+q.tip : '';
+
+    // 答案区
+    const badge=$('#ansBadge');
+    badge.className='ansBadge'; badge.textContent='答案 ?';
+    $('#keyline').innerHTML='点击 <b>显示答案</b> 或按 <b>A</b> 揭示答案；点击任意选项 / 步骤条逐个展开。';
+
+    const blanks=$('#blanks'); blanks.innerHTML='';
+    if(q.blanks){
+      q.blanks.forEach(b=>{
+        const d=document.createElement('div'); d.className='blank';
+        d.innerHTML='<i>'+b[0]+'</i><b>'+b[1]+'</b>';
+        blanks.appendChild(d);
+      });
+      blanks.style.display='none';
+    }
+
+    const pts=$('#pts'); pts.innerHTML='';
+    q.points.forEach((p,i)=>{
+      const el=document.createElement('div');
+      el.className='pt'+(p.note?' note':'');
+      el.innerHTML='<div class="pth"><span class="num">'+(i+1)+'</span><span>'+p.t+'</span><span class="tip">点击展开</span></div>'+
+                   '<div class="ptb">'+p.b+'</div>';
+      el.addEventListener('click',()=>el.classList.toggle('on'));
+      pts.appendChild(el);
+    });
+
+    // 动画
+    $('#paramBar').hidden = (q.id!==10);
+    Anim.load(q);
+    $('#btnPos').hidden = !POS_OVERLAY[q.id];
+    $('#btnPos').classList.remove('on');
+    $('#capText').innerHTML = q.stage || ANIM_CAP[q.id] || '';
+    $('#capTitle').textContent = '第 '+q.id+' 题 · 动态演示';
+    $('#btnPlay').textContent='暂停';
+
+    state.visited.add(state.idx);
+    syncNav();
+    $('#qcard').scrollTop=0;
+    $('#analysis').scrollTop=0;
+  }
+
+  /* 每个动画的一句话说明 */
+  const ANIM_CAP = {
+    1:'核反应方程配平 → 质量亏损 → 放能与比结合能',
+    2:'绝热压缩：活塞上移，分子变密、变快，压强增大',
+    3:'同一目标、不同抛射角：高度差相同，时间不同',
+    4:'变压器 5:6 → 480 V 有效值，峰值 679 V 击穿电容器',
+    5:'整体法 + 隔离法：风力增大，绳与竖直夹角 α 增大',
+    6:'双星同周期、半径小者质量大；三体共线看“多转半圈”',
+    7:'弹簧—传送带—C：围绕平衡位置做简谐运动，下降 2A',
+    8:'φ-x 斜率 = 场强；看斜率、看电势升降、看电势能',
+    9:'两波前分别到达 P、O 后相遇；λ 由 vT 决定',
+    10:'磁发散 → 平行进入电场 → 返回 → 磁聚焦回 P',
+    11:'磁块“双峰”时间差给出瞬时速度，再由 v² 差求 a',
+    12:'充电冲高再衰减、放电反向；扩量程要并联分流',
+    13:'折射 + 全反射 + 三段几何路程求时间',
+    14:'水平动量守恒 + 机械能守恒，D 点相对速度 45°',
+    15:'平抛 → 匀速进入 → 自由下落 → 碰撞反弹 → 出磁场'
+  };
+
+  /* ---------- 慢放开关（全卷通用） ---------- */
+  function toggleSlow(){
+    Anim.speed = Anim.speed===1 ? 0.3 : 1;
+    const b=$('#btnSlow');
+    b.classList.toggle('on', Anim.speed!==1);
+    b.innerHTML = Anim.speed!==1 ? '慢放 0.3× <kbd>S</kbd>' : '慢放 <kbd>S</kbd>';
+  }
+
+  /* ---------- 初末位置对照（空间关系叠加层） ---------- */
+  function togglePos(){
+    if(!POS_OVERLAY[DATA[state.idx].id]) return;
+    Anim.showPos = !Anim.showPos;
+    const b=$('#btnPos');
+    b.classList.toggle('on', Anim.showPos);
+    b.innerHTML = Anim.showPos ? '关闭对照 <kbd>V</kbd>' : '初末对照 <kbd>V</kbd>';
+    Anim.draw();
+  }
+
+  /* ---------- 答案揭示 ---------- */
+  function showAnswer(){
+    const q=DATA[state.idx];
+    state.ansShown=!state.ansShown;
+    const badge=$('#ansBadge');
+    if(state.ansShown){
+      badge.classList.add('show');
+      if(q.opts){
+        badge.textContent='答案  '+q.ans;
+        $('#keyline').innerHTML='<b>突破口：</b>'+q.key;
+      }else{
+        badge.textContent='参考答案';
+        $('#keyline').innerHTML='<b>关键：</b>'+q.key;
+      }
+      if(q.blanks) $('#blanks').style.display='grid';
+      $('#btnAns').classList.add('on');
+      $('#btnAns').innerHTML='隐藏答案 <kbd>A</kbd>';
+    }else{
+      badge.textContent='答案 ?';
+      $('#keyline').innerHTML='点击 <b>显示答案</b> 或按 <b>A</b> 揭示答案；点击任意选项 / 步骤条逐个展开。';
+      if(q.blanks) $('#blanks').style.display='none';
+      $('#btnAns').classList.remove('on');
+      $('#btnAns').innerHTML='显示答案 <kbd>A</kbd>';
+    }
+  }
+
+  /* ---------- 逐步展开 ---------- */
+  function nextReveal(){
+    const card=$('#qcard');
+    const hiddenOpt=card.querySelector('.opt:not(.on)');
+    if(hiddenOpt){ hiddenOpt.click(); return; }
+    const hiddenPt=$('#pts').querySelector('.pt:not(.on)');
+    if(hiddenPt){ hiddenPt.classList.add('on'); hiddenPt.scrollIntoView({block:'nearest',behavior:'smooth'}); return; }
+    if(!state.ansShown){ showAnswer(); }
+  }
+  function expandAll(){
+    const q=DATA[state.idx];
+    document.querySelectorAll('.opt').forEach(el=>{
+      if(!el.classList.contains('on')) el.click();
+    });
+    document.querySelectorAll('.pt').forEach(el=>el.classList.add('on'));
+    if(!state.ansShown) showAnswer();
+  }
+
+  /* ---------- 切题 ---------- */
+  function go(i){
+    if(i<0) i=DATA.length-1;
+    if(i>=DATA.length) i=0;
+    state.idx=i; render();
+  }
+
+  /* ---------- 初始化 ---------- */
+  function init(){
+    buildNav();
+    Anim.init($('#cv'));
+    render();
+
+    $('#btnAns').addEventListener('click',showAnswer);
+    $('#btnAll').addEventListener('click',expandAll);
+    $('#btnFull').addEventListener('click',()=>{
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    $('#btnPlay').addEventListener('click',()=>{
+      Anim.toggle(); $('#btnPlay').textContent = Anim.playing?'暂停':'继续';
+    });
+    $('#btnReplay').addEventListener('click',()=>{ Anim.replay(); $('#btnPlay').textContent='暂停'; });
+    $('#btnSlow').addEventListener('click',toggleSlow);
+    $('#btnPos').addEventListener('click',togglePos);
+
+    /* 第 10 题：电场大小/方向实时调节 */
+    const eState=()=>ANIMS.a10.state;
+    const syncE=()=>{
+      const st=eState();
+      document.querySelectorAll('#eDir button').forEach(b=>b.classList.toggle('on',b.dataset.d===st.dir));
+      $('#eScale').value=st.scale;
+      $('#eVal').textContent=st.scale.toFixed(1)+' E₀';
+      ANIMS.a10.cache=null;
+      Anim.t=Anim.dur*0.86;   // 调参后立即呈现完整轨迹形态，便于对比
+      Anim.draw();
+    };
+    document.querySelectorAll('#eDir button').forEach(b=>{
+      b.addEventListener('click',()=>{ eState().dir=b.dataset.d; syncE(); });
+    });
+    $('#eScale').addEventListener('input',e=>{ eState().scale=parseFloat(e.target.value); syncE(); });
+    $('#eReset').addEventListener('click',()=>{ eState().dir='down'; eState().scale=1; syncE(); });
+
+    document.addEventListener('keydown',e=>{
+      if(e.metaKey||e.ctrlKey||e.altKey) return;
+      const k=e.key;
+      if(k==='ArrowRight'||k==='ArrowDown'){ e.preventDefault(); go(state.idx+1); }
+      else if(k==='ArrowLeft'||k==='ArrowUp'){ e.preventDefault(); go(state.idx-1); }
+      else if(k===' '){ e.preventDefault(); nextReveal(); }
+      else if(k==='a'||k==='A'){ e.preventDefault(); showAnswer(); }
+      else if(k==='r'||k==='R'){ Anim.replay(); $('#btnPlay').textContent='暂停'; }
+      else if(k==='f'||k==='F'){ $('#btnFull').click(); }
+      else if(k==='p'||k==='P'){ $('#btnPlay').click(); }
+      else if(k==='e'||k==='E'){ expandAll(); }
+      else if(k==='s'||k==='S'){ toggleSlow(); }
+      else if(k==='v'||k==='V'){ togglePos(); }
+    });
+
+    // 画布尺寸变化时立即重绘（兼容内嵌预览窗从窄变宽、从隐藏变显示）
+    window.addEventListener('resize',()=>{ Anim.draw(); });
+    if(window.ResizeObserver){
+      new ResizeObserver(()=>Anim.draw()).observe($('#cv'));
+    }
+  }
+  init();
+})();
+
+</script>
+</body>
+</html>
