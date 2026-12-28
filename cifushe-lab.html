@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html data-page-node-id="qr5CoyfF2LWRSxHiJfMF5W" lang="zh-CN">
+<head data-page-node-id="FM10qTvexCioCXJ1t0JWO4">
+
+<meta data-page-node-id="IoxNq0N5Nd6KpvLH7w7C20" charset="UTF-8">
+<meta data-page-node-id="Etv96h5fm6hpW5HBlUNufY" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="qnnRW3RKJAEFuiomAmgZmL" data-pnid-children="YWZFrlcDHFMc1bP1MSJCW5">磁聚焦动态对比实验台 · 四种聚焦方案</title>
+<style data-page-node-id="nmAOffO6casmGALDH3XtqX" data-pnid-children="0ejgf6TYrcDCrNaCQOECxn">
+:root{
+  --bg:#070d1c; --bg2:#0c1529; --card:#101c36; --line:#23375c;
+  --txt:#eaf3ff; --dim:#8fa9d0; --cyan:#00e5ff; --amber:#ffb01f;
+  --pink:#ff4d9d; --green:#38f29b; --purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;font-size:14px}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;
+  background:linear-gradient(90deg,#0b1730,#132449 60%,#0b1730);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.brand h1{font-size:20px;letter-spacing:.5px}
+.brand small{color:var(--dim);font-size:12px;margin-left:6px}
+.header-actions{display:flex;gap:8px;align-items:center}
+.btn{background:#16294c;color:var(--txt);border:1px solid var(--line);border-radius:8px;
+  padding:7px 13px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
+.btn:hover{border-color:var(--cyan);background:#1d3766}
+.btn.primary{background:linear-gradient(135deg,#007c99,#00b8d4);border-color:#00d4f0;color:#fff}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.pause{background:linear-gradient(135deg,#b05600,#e07b00);border-color:#ffb01f;color:#fff}
+.btn.green{background:linear-gradient(135deg,#0b6b48,#12a86c);border-color:#38f29b;color:#fff}
+.btn.green:hover{filter:brightness(1.16)}
+.btn.flash{box-shadow:0 0 0 2px #38f29b,0 0 18px rgba(56,242,155,.65);transform:scale(1.03)}
+.card-btn{position:absolute;top:35px;right:11px;z-index:3;padding:5px 10px;font-size:11.5px;
+  pointer-events:auto;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.layout{display:grid;grid-template-columns:306px 1fr 326px;height:calc(100vh - 64px)}
+.panel{background:var(--bg2);overflow-y:auto;padding:14px 15px 24px;scrollbar-width:thin;scrollbar-color:#2c4776 transparent}
+.panel.left{border-right:1px solid var(--line)}
+.panel.right{border-left:1px solid var(--line)}
+.panel::-webkit-scrollbar{width:6px}.panel::-webkit-scrollbar-thumb{background:#2c4776;border-radius:3px}
+.sec-title{font-size:13px;font-weight:700;color:var(--cyan);letter-spacing:.6px;
+  padding:8px 0 7px;margin-top:10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.sec-title:first-child{margin-top:0}
+.sec-title span{font-size:11px;color:var(--dim);font-weight:500}
+.ctl{margin:10px 0 8px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#cfe0f8;margin-bottom:4px}
+.ctl label b{color:var(--amber);font-size:13.5px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:6px;appearance:none;border-radius:4px;background:#21365c;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;
+  background:var(--cyan);border:2px solid #fff;box-shadow:0 0 8px var(--cyan);cursor:pointer}
+select{width:100%;background:#16294c;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.row .btn{flex:1;padding:6px 8px;font-size:12px;min-width:70px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:#16294c;border:1px solid var(--line);border-radius:20px;padding:5px 11px;
+  cursor:pointer;font-size:12px;color:#cfe0f8}
+.chip.on{background:#005e73;border-color:var(--cyan);color:#fff;box-shadow:0 0 10px rgba(0,229,255,.25)}
+.stage{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;
+  background:#0a1428;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs{display:flex;gap:6px}
+.tab{padding:7px 14px;border-radius:8px;background:#142543;border:1px solid var(--line);
+  cursor:pointer;font-size:13px;font-weight:700;color:#bcd2f0}
+.tab.on{background:linear-gradient(135deg,#006d88,#00a6c4);color:#fff;border-color:var(--cyan)}
+.canvases{flex:1;display:grid;gap:8px;padding:8px;min-height:0}
+.canvases.duo{grid-template-columns:1fr 1fr}
+.canvases.solo{grid-template-columns:1fr}
+.canvases.quad{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.canvases.triple{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.canvases.triple .viewcard:first-child{grid-column:1 / -1}
+.viewcard{position:relative;background:radial-gradient(ellipse at 50% 45%,#0e1c38,#060b18 75%);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0}
+.viewcard canvas{width:100%;height:100%;display:block;cursor:grab}
+.viewcard canvas:active{cursor:grabbing}
+.tag{position:absolute;top:9px;left:11px;padding:5px 10px;border-radius:7px;font-size:12.5px;font-weight:700;
+  background:rgba(8,18,38,.82);border:1px solid var(--line);pointer-events:none}
+.tag.a{color:var(--cyan);border-color:rgba(0,229,255,.45)}
+.tag.b{color:var(--amber);border-color:rgba(255,176,31,.45)}
+.tag.c{color:var(--green);border-color:rgba(56,242,155,.45)}
+.tag.d{color:var(--purple);border-color:rgba(167,139,250,.45)}
+.hud{position:absolute;bottom:9px;left:11px;right:11px;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}
+.badge{background:rgba(8,18,38,.85);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:11.5px;color:#cfe0f8}
+.badge b{color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+.hint{position:absolute;top:10px;right:11px;font-size:11px;color:var(--dim);pointer-events:none}
+.metric{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #1d3052;font-size:12.5px}
+.metric b{font-size:14px;font-variant-numeric:tabular-nums}
+.formula{background:#0b1730;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin:8px 0;font-size:12px;line-height:1.7;color:#c8dcf7}
+.formula .ttl{color:var(--amber);font-weight:700;margin-bottom:3px;font-size:12.5px}
+.formula code{color:var(--cyan);font-family:"Cambria Math",Georgia,serif;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:left}
+th{background:#152747;color:#9fd8ef}
+td.a{color:var(--cyan)}td.b{color:var(--amber)}
+.note{background:linear-gradient(135deg,#122545,#0e1c36);border-left:3px solid var(--green);
+  border-radius:6px;padding:9px 10px;font-size:12px;line-height:1.65;color:#d3e6ff;margin-top:8px}
+#cvScan{width:100%;height:168px;display:block;background:#0a1326;border:1px solid var(--line);border-radius:8px;margin-top:7px}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--dim);margin-top:5px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+</style>
+</head>
+<body data-page-node-id="pGeExXXy1wbyA0OzMB0jkr">
+<header data-page-node-id="M2z5xrepUYhJfI5sgahOT0">
+  <div data-page-node-id="zc8CZYphvQEbVnQzcP9bQC" class="brand"><div data-page-node-id="hN2PSNUokJexCwUC6OFlIM" class="dot"></div><h1 data-page-node-id="8It6Vyt2zmOoOOH4w9JkI4"><!--pnid:m5grxTOhmTMfWjZ5w2VZsq-->磁聚焦 · 动态对比实验台<small data-page-node-id="QgC0rDLYyAKeOocxndk68T"><!--pnid:eH1KKsR2U6dTIhtTB6rI5U-->匀强轴向场 / 短磁透镜 / 圆形有界磁场 / 双磁透镜 · 四方案同屏</small></h1></div>
+  <div data-page-node-id="INkDXYPJIK1RjPsQ74y0FY" class="header-actions">
+    <button data-page-node-id="XvP1kjCtWY3VVnSUYWymj9" class="btn" id="btnFull"><!--pnid:4izkrhFeTFuLS7Xfx0az5F-->全屏演示</button>
+    <button data-page-node-id="w9A6jQvmIq4TTuxpjdTArC" class="btn" id="btnReset"><!--pnid:G3dJeoLhXhrISWvqJYiM5W-->恢复默认</button>
+  </div>
+</header>
+
+<div data-page-node-id="1xSmxAIiLlqk3LsW2api2r" class="layout">
+  <!--pnid:9GDXcz0vftByEAuDnVnqzi--><!-- 左侧参数面板 -->
+  <aside data-page-node-id="9qpeCtyEyyhldmMf8OIytz" class="panel left">
+    <div data-page-node-id="CgrObsIiW8vFyVJhrPcHup" class="sec-title"><!--pnid:UfQwJ7IYUdS0hN2xUurPec-->选择显示方案 <span data-page-node-id="L0SNktwvtdG3fTcWVUsgu2"><!--pnid:PaigUfjhEehT24kf5OKNbp-->可多选 1–4 个</span></div>
+    <div data-page-node-id="4GCgjilgVpuc0KEydkS7d0" class="chips" id="schemeChips">
+      <div data-page-node-id="xpQqO9r6U6QBYCySDBXmOy" class="chip on" data-scheme="A"><!--pnid:U9bpKc6Fyn6fY27eu0bFHf-->A 匀强轴向场</div>
+      <div data-page-node-id="TT0CvUE9RfnbSyuLvDEChZ" class="chip on" data-scheme="B"><!--pnid:znUiNMHQMm10Jv1py087GE-->B 短磁透镜</div>
+      <div data-page-node-id="ScTZ432sihhZpeVhuTzwoz" class="chip on" data-scheme="C"><!--pnid:zxwKJcRuo8Ycn7QSmNF1Zo-->C 圆形磁场</div>
+      <div data-page-node-id="8vGtrWTc7XZ51nJIojVK0h" class="chip on" data-scheme="D"><!--pnid:hzYW10Vsd7hYYqVnM3xGAR-->D 双磁透镜</div>
+      <div data-page-node-id="IR6nOHg7HAnJva56LdNyA9" class="chip on" data-scheme="ALL"><!--pnid:XwGZDlNIKI1C6IbIVL9JvB-->✨ 全部显示</div>
+    </div>
+    <div data-page-node-id="CMeYFKIeVGrZaLXsegTLwb" class="sec-title"><!--pnid:jL1IcTNpIxsDcczrSlDrJa-->画面与播放 <span data-page-node-id="qLTS8ODrUlOxL0lYES1ATg"><!--pnid:Q2lA4LpKMbjYgL4R9EHlbF-->拖拽旋转 · 滚轮缩放</span></div>
+    <div data-page-node-id="sKrMPkjlpbMwiSlmRA4UjU" class="row">
+      <button data-page-node-id="wCpOJ590XEfEg2umk6DfP1" class="btn primary" id="btnPlay"><!--pnid:MUCfCNmDn4ueMpe5UwHb1z-->⏸ 暂停</button>
+      <button data-page-node-id="Ba10tcg0d2trAeqwiKoxCb" class="btn" id="btnPulse"><!--pnid:miuRHNItey8RcTMZwgv4PO-->⚡ 脉冲发射</button>
+    </div>
+    <div data-page-node-id="xDoPoWgCgnvPHZUg3EgxzK" class="row">
+      <button data-page-node-id="uUsUVulyeOSunRYJrDwdqO" class="btn" id="btnAlignA"><!--pnid:gYtEBJhUjqeKFLv6yuz5o1-->🎯 对准 A 焦点</button>
+      <button data-page-node-id="H6YNpbikdn9Ru9qI6FndrS" class="btn" id="btnAlignB"><!--pnid:riLGtgZh29c5KwmBqPiaXN-->🎯 对准 B 焦点</button>
+    </div>
+    <div data-page-node-id="sj2MX4Vc5N5HuIympGahUb" class="row">
+      <button data-page-node-id="y9WFVWaQxkfZlWK6c6gJOI" class="btn green btnAlignC" id="btnAlignC"><!--pnid:Dnv6ggOjS7yZE9jrbcPN1m-->🎯 自动满足 r=R 聚焦（C）</button>
+    </div>
+    <div data-page-node-id="FCxpkIQs0TMosMEFSbuV4v" class="ctl"><label data-page-node-id="oxGN7bMAGhz1kfjAFjQxNY"><!--pnid:FQXq5XAi5A1qOX21xD3zNL-->动画速度 <b data-page-node-id="dTuFEPJyi2oGCiPL4lWFlp" id="vSpeed"><!--pnid:yFa6JDJgcih1ChFXxXnvVs-->1.0×</b></label><input data-page-node-id="svbT0qNBQhEWVS53RxQOxM" id="sSpeed" max="3" min="0.1" step="0.1" type="range" value="1"></div>
+    <div data-page-node-id="uPKR1kt1hdIkhig2SxlOkd" class="ctl"><label data-page-node-id="pfjw0Ib0mvjtDVffUQGY7G"><!--pnid:HkxMB44VSVpwYbDEsJ75Vv-->径向视觉放大 <b data-page-node-id="sEVPjl8xqG5aIOEVAF9DSc" id="vZoom"><!--pnid:YP5w9VV87qbQACtoD3T8Fq-->8×</b></label><input data-page-node-id="bGrqrJzy3ORlci0PIeeqWw" id="sZoom" max="20" min="1" step="1" type="range" value="8"></div>
+    <div data-page-node-id="pnS4mNXU60b9qkSu3wF2xp" class="chips" id="optChips">
+      <div data-page-node-id="AR3UhEXPXUGDQLpa23VbYA" class="chip on" data-opt="traj"><!--pnid:ri7RyMwV28MkmKeX9kxjzZ-->轨迹线</div>
+      <div data-page-node-id="bqvKG26t63F8dNZNTKBOJ2" class="chip on" data-opt="field"><!--pnid:5M4uO9p5YwOqIirfPIfocx-->磁场区</div>
+      <div data-page-node-id="eKygTepE3PBzifuKTumJWA" class="chip on" data-opt="glow"><!--pnid:soaGggYY9pN3fv216zsb8z-->亮斑辉光</div>
+    </div>
+
+    <div data-page-node-id="NfvQZLcZyekoBox9cF7X6b" class="sec-title"><!--pnid:QMtkuJbs9e5JnEU2bJp0ta-->公共物理参数 <span data-page-node-id="qITcRF7LA60wDlCdxkgJ38"><!--pnid:bi5i9vsWNcwZFD6YHfe50A-->所有方案同步生效</span></div>
+    <div data-page-node-id="QiKR4C4uvgtdGz164NZRxY" class="ctl"><label data-page-node-id="ADZX1rvEKpmYmx2daVVU4q"><!--pnid:QsnNKOwwUe0ojIdpLDoXyS-->带电粒子 <b data-page-node-id="DZB4xj34eA5FSGXw6OF7b3" id="vPart"><!--pnid:rawFlqFhIDxgAsaO8TkJOC-->电子 e⁻</b></label>
+      <select data-page-node-id="8RF103gth7ohXpEmd4HvyX" id="selPart"><option data-page-node-id="bMCs6RR0T9xEddh3ymooM3" value="electron"><!--pnid:ZcbBWhJPU4HGpONna1gRuU-->电子 e⁻</option><option data-page-node-id="Axah2mJpq27Y9LgDyJDdzt" value="proton"><!--pnid:7HwMtzbK9MtMD5u5VRnFXj-->质子 p⁺</option><option data-page-node-id="sEiaTZFy6irypIFoIA23rG" value="alpha"><!--pnid:nwOmMGIQc83sEplBtekjdS-->α 粒子 (2e)</option></select></div>
+    <div data-page-node-id="m0F2h4iTem3xCJ4LS19WIV" class="ctl"><label data-page-node-id="21oxC1LBGIvecfe3UZOIq4"><!--pnid:WuIoyDh58vgOkPGeR6vi8m-->加速电压 U <b data-page-node-id="EPG6gc0GkPiZmGbVvo1HMg" id="vU"><!--pnid:TKyOP3CYTMWoaDyy4zjl4p-->1000 V</b></label><input data-page-node-id="t5E9E4ZOOUteGL1iBFob7K" id="sU" max="4000" min="100" step="50" type="range" value="1000"></div>
+    <div data-page-node-id="Z9aYVbioNGcL5OL3e5T48h" class="ctl"><label data-page-node-id="zh7dRJJu9E1K7YM1bKqnEk"><!--pnid:wH6pC5NW4QByww3mVgQbKs-->发射发散半角 α <b data-page-node-id="9xPnYNes98rkvJIq4QRFCc" id="vAlpha"><!--pnid:4oHvQEpjgY2os4OwEY5ayJ-->8°</b></label><input data-page-node-id="mKrB5nzQ8TXcAH3jZNkVOj" id="sAlpha" max="20" min="1" step="0.5" type="range" value="8"></div>
+    <div data-page-node-id="NY1IhGOJEIlPsi84DATpfI" class="ctl"><label data-page-node-id="YyY2rgrIELdAP5PJ7V6974"><!--pnid:XAxKsj5h8mwrDdoQKFETmF-->纵向速度离散 Δv/v <b data-page-node-id="FKI48cQQxoN2pilMPULxFT" id="vDvv"><!--pnid:rZDEQjzmjRNU69aU5KKivq-->4%</b></label><input data-page-node-id="9K2UWGRIc5236T3uYx6l3S" id="sDvv" max="15" min="0" step="0.5" type="range" value="4"></div>
+    <div data-page-node-id="CZblidtOUXfNliuLt6w7pU" class="ctl"><label data-page-node-id="V4SwckLbWv2GHhx2CFDmTx"><!--pnid:sSsHKzd8rzSQwt7i5FTSkw-->轨迹条数 N <b data-page-node-id="4utjJpcB2Y5e2miS2ln9WV" id="vN"><!--pnid:wPG343BoYkwBpjnKgQDEjK-->48</b></label><input data-page-node-id="vUg7cY5sYZ7xMOBKhyjmzD" id="sN" max="120" min="8" step="4" type="range" value="48"></div>
+    <div data-page-node-id="UHoneCx4HcqMHbT08MXP5H" class="ctl"><label data-page-node-id="JLKDIuw2ap7SVxNBoxa6e7"><!--pnid:Hr5aR5Ygkt73YhpkGKaSDx-->轴向长度 L <b data-page-node-id="A4NjEsuU6QxTUGROtCuTqT" id="vL"><!--pnid:mnWq6R4G8GVHulV0BP6Jeq-->45 cm</b></label><input data-page-node-id="odYA3A56xmgno2FMO7iAM5" id="sL" max="80" min="25" step="5" type="range" value="45"></div>
+    <div data-page-node-id="pHxUAQ4roKZkJJftsBVW0G" class="ctl"><label data-page-node-id="1iYf9fHrAcJssWpQG2uodE"><!--pnid:NgxUMXNtEEx4HTcE3Oy0Qk-->光屏位置 z<sub data-page-node-id="rFQvJAELZHrfnuNREgO7DI"><!--pnid:4Kl5E0DNUcmgQANwUieL1g-->屏</sub> <b data-page-node-id="sJhKBvXUHSzYS7PzhqHXzc" id="vZs"><!--pnid:IjEq899d4NnmvQgjAyrfWa-->17.0 cm</b></label><input data-page-node-id="SMl6KKmvxYU2FMxKrq26Hp" id="sZs" max="80" min="3" step="0.2" type="range" value="17.0"></div>
+
+    <div data-page-node-id="hi1rNwDiwsyp231syXH7sS" class="sec-title"><!--pnid:ioRADrN6A5HA7cSjJ3SocI-->方案 A · 匀强轴向磁场 <span data-page-node-id="BMXmz9wY5zRwQzU2kOAEdy"><!--pnid:9PhnZ5Oc5V04xGenexB6Ig-->长螺线管</span></div>
+    <div data-page-node-id="ED8ar84Nt2poL7JxIMIBAc" class="ctl"><label data-page-node-id="DR1MsjAdLc7r68vQRC64fn"><!--pnid:l2GDZv4chffdOy5EensG2x-->磁感应强度 B <b data-page-node-id="NoZKNzV1qNgzzlR2AWVxlI" id="vB"><!--pnid:RQrqK1WUUKyBqgJUL7SGus-->4.0 mT</b></label><input data-page-node-id="GuE0kXA6i0kXTuGrC9SvdF" id="sB" max="12" min="0.5" step="0.1" type="range" value="4"></div>
+    <div data-page-node-id="u8lghNuVmdC0QQQZ1Vm57t" class="ctl"><label data-page-node-id="hxB3bA0IWjJZYXX0S5EoQ8"><!--pnid:EgRhe1aAS7fhb1QhYDSCEw-->聚焦阶数 n <b data-page-node-id="yULF6y7eUy18sHoW672JXS" id="vOrder"><!--pnid:XjtOeoXkFole4P33EfRoV6-->1 阶</b></label><input data-page-node-id="iDQNrQQOSBblYxnofr50wP" id="sOrder" max="3" min="1" step="1" type="range" value="1"></div>
+
+    <div data-page-node-id="QhFgVApPCDwb1UlcGD2bR1" class="sec-title"><!--pnid:p3FlFfyMxbZOWdG3gLrdqu-->方案 B · 短磁透镜 <span data-page-node-id="FUNhRRPj6n8yenpN6NoXZ2"><!--pnid:k2QZyAYUNSrQmufavm1I7Z-->非匀强轴对称场</span></div>
+    <div data-page-node-id="EYPBsxTdtUEJH2gYwkqL5v" class="ctl"><label data-page-node-id="f93l54RCs8MTz1iRQoWBXl"><!--pnid:4NaDZ9k9D0CM9hAetTDj52-->峰值磁场 B₀ <b data-page-node-id="bW4DkroZSnIU26Oq5f7fBx" id="vB0"><!--pnid:dNUPZ6Bjod0odt995vs477-->6.6 mT</b></label><input data-page-node-id="W6cg5zlrvnJ4QawtkvYslb" id="sB0" max="14" min="0.5" step="0.1" type="range" value="6.6"></div>
+    <div data-page-node-id="Wq3K203dTsKuhJL9b9hgtD" class="ctl"><label data-page-node-id="4im60qHphRwqCS6xSZRMRp"><!--pnid:djm3kUliuonEcpGWKkUbQu-->透镜有效长度 l <b data-page-node-id="awkOx5dOePkvbOqPFThmWz" id="vLl"><!--pnid:MaUdzGhiE1uf0DWXAWOd5J-->4.0 cm</b></label><input data-page-node-id="cwTu3Oj9c9BR8gKTaZBSkR" id="sLl" max="10" min="1.5" step="0.5" type="range" value="4"></div>
+    <div data-page-node-id="TMBo6gCcYqzGcvcNWXOfXm" class="ctl"><label data-page-node-id="ETMXBEBY3z8taWuDaIYyQG"><!--pnid:kWcaKdInm4GgwNlPwZc0Eb-->透镜中心 z<sub data-page-node-id="yQbzdwZn1nQWXYfGTE7si5"><!--pnid:6WCvlVXlBaLjb1JvgzqQfj-->L</sub> <b data-page-node-id="9XRZWbYhdsFnzTCsx1XkUv" id="vZl"><!--pnid:13X4lR6nDVqThsy7uYizDT-->10.0 cm</b></label><input data-page-node-id="X1Ix7O1gKE9iKubX7MOxXs" id="sZl" max="30" min="3" step="0.5" type="range" value="10"></div>
+
+    <div data-page-node-id="Cm4GGefyU6b9qIyUUrx58g" class="sec-title"><!--pnid:Vzyh6vwCOFrK59eH8hogzA-->方案 C · 圆形有界磁场 <span data-page-node-id="Egr0wVpBogktVQjY5N9QxP"><!--pnid:6ALCel3r6EdHqBcqDA18aX-->平行束磁聚焦</span></div>
+    <div data-page-node-id="QqSSyecDbJgoDDD8seu3Q6" class="ctl"><label data-page-node-id="CZr5FfXmZWYU6W9iwPJtjf"><!--pnid:gBoR31ok2LwngqvXJMw3q8-->磁场圆半径 R <b data-page-node-id="6LJlJeeWhOabT7sbPHre8X" id="vMagR"><!--pnid:ueOeiWDAJf5rqfvYBEtjMT-->6.0 cm</b></label><input data-page-node-id="X8Uo5jB2opctBpDHIKkQFZ" id="sMagR" max="12" min="3" step="0.5" type="range" value="6"></div>
+    <div data-page-node-id="Pw0VlDtdBL9Jg1udFjHRPl" class="ctl"><label data-page-node-id="vZrscM1bcbYCoqsq7BPmRa"><!--pnid:tDldf1QJ1ThrGiJVwcNGyz-->磁感应强度 B<sub data-page-node-id="EUmQ1P58JX81E0uQFLj1kq"><!--pnid:zjIQDtYCQuufD4BGhYgYUi-->c</sub> <b data-page-node-id="kTpbVfWXVe0T0KqSghBHgl" id="vBc"><!--pnid:NEWlzq5RApx4rWQrdZoOXW-->1.78 mT</b></label><input data-page-node-id="34jSH3Gf4x9eGU72kc5u9Q" id="sBc" max="6" min="0.5" step="0.02" type="range" value="1.78"></div>
+    <div data-page-node-id="f7dJSxUevB57Ns9iEwxR7B" class="ctl"><label data-page-node-id="4shZuG5qjbOwz2e2j70A1Q"><!--pnid:aJnKuNc4Q9kniInMSKqYdb-->入射束高度占比 <b data-page-node-id="r7VlsHlmT04xdYQu5Q4aFD" id="vBeamH"><!--pnid:NJ2wdQBZg079CWVmCMEAPF-->85%</b></label><input data-page-node-id="5VUR6eyAgFWfhYVeOsdgFk" id="sBeamH" max="95" min="20" step="5" type="range" value="85"></div>
+    <div data-page-node-id="JpVRdkGGKaExpXPf5WjIrK" class="row"><button data-page-node-id="aLcFrr5wSXQLwb5ePLD3PE" class="btn green btnAlignC" id="btnAlignCParam"><!--pnid:ZBKgOtrC4K4VSoJtUYDM6z-->🎯 自动满足 r=R 聚焦</button></div>
+
+    <div data-page-node-id="2s9Yvehx1pOEpAs9tfh6n6" class="sec-title"><!--pnid:6ksgb5j78ntoZJuwdaDnuy-->方案 D · 双磁透镜 <span data-page-node-id="KwkvLM1Sj8w7yJ4EpYqdZ5"><!--pnid:u0a4HhN4hbnHrZmGMQSz17-->复合成像系统</span></div>
+    <div data-page-node-id="juy8FGfrmGUZuBTa0tunmD" class="ctl"><label data-page-node-id="Hr0a9GiBUQNtX9kIrPSvJp"><!--pnid:W1uEQPycNey1BfBK2spIIK-->透镜 1 峰值 B<sub data-page-node-id="EcVXZ9SWoQiYHcEJqQjIJZ"><!--pnid:2VoFMvOZO7HuQAaLYeTeEP-->01</sub> <b data-page-node-id="wOMdKZx8HfOt2FWguYtWh0" id="vB01"><!--pnid:2abkEr7aRQVtMafYmuYWzi-->6.6 mT</b></label><input data-page-node-id="K4WEQYpxgbpOvvJAYiEgEX" id="sB01" max="14" min="0.5" step="0.1" type="range" value="6.6"></div>
+    <div data-page-node-id="10bPKW5BO4I5XFVBaW0zzA" class="ctl"><label data-page-node-id="rDJQiDxl944Zjx3AyfQGxg"><!--pnid:mtP9qDY1T89w3oDk9Ah3xk-->透镜 2 峰值 B<sub data-page-node-id="cxFzvNNRkOmASZ8Ivrb3ts"><!--pnid:toGu8o2PQV87Mv1ryLXrpt-->02</sub> <b data-page-node-id="t2KGj75ZmOFjRAl1s9FsR0" id="vB02"><!--pnid:8wCK1YrB1dUcHWTltX5fNr-->9.0 mT</b></label><input data-page-node-id="iuwiC5dVg7Z9KiEXdcBG3V" id="sB02" max="14" min="0.5" step="0.1" type="range" value="9.0"></div>
+    <div data-page-node-id="Js1paoqU2B3OEcuznm965e" class="ctl"><label data-page-node-id="HaLhmdTvm62onexGEiPv0w"><!--pnid:OFS0GEftTGlbbwlRaZcABq-->两透镜间距 d <b data-page-node-id="wVzIalgoQzlTA4qNrzZcYk" id="vGap"><!--pnid:xpYyWDnVRW8I8eVxSycx27-->18.0 cm</b></label><input data-page-node-id="b4u1F60UnxLU4Qzw3uglDA" id="sGap" max="25" min="4" step="0.5" type="range" value="18"></div>
+
+    <div data-page-node-id="jZod4PnxkR9oOtXJdzaLBQ" class="sec-title"><!--pnid:iv2sRbNUpSGijOFZFAy9bQ-->快捷预设 <span data-page-node-id="83HvTgq3wozdsLfBVFxJd4"><!--pnid:Eimi5DgRsmVXPWeoSzI8OL-->一键看差异</span></div>
+    <div data-page-node-id="RJ1ahitLjqmGXYvepO1D0J" class="row">
+      <button data-page-node-id="WddmS6Y52kG3cRomA7ZpZY" class="btn" data-preset="default"><!--pnid:WHxDatQ2z9YXUOXymslFLr-->教材标准</button>
+      <button data-page-node-id="dPRQ0jICSx7jvcI9iMi21a" class="btn" data-preset="chroma"><!--pnid:JZtN2zWvIDbV4eZwIXo4zF-->大色差对比</button>
+      <button data-page-node-id="nFGlbV8aPEAbIdo1gnD8Za" class="btn" data-preset="strong"><!--pnid:3tLUA2QFrhFA2TAq3Lc2o1-->强磁场</button>
+      <button data-page-node-id="CxRsYzjLkCNK6YJi2d6k9v" class="btn" data-preset="pulse"><!--pnid:fGCaKsaUbDYRDSiMyYhfxA-->脉冲聚焦</button>
+    </div>
+  </aside>
+
+  <!--pnid:kAZRj8J9QHfsu6N3etmRRi--><!-- 中央仿真区 -->
+  <main data-page-node-id="O8KAgjdQ92T7thAxyrVu5C" class="stage">
+    <div data-page-node-id="oAXm58Oe259N6ECUGRBp8c" class="viewbar">
+      <div data-page-node-id="QweGlURAgQg7ERe8uWSL6N" class="tabs">
+        <div data-page-node-id="brfTikMABndeWmOJlagcWU" class="tab on" data-v="compare"><!--pnid:wsaYF6onoYj5tr4t1ng6nq-->双视图同步对比</div>
+        <div data-page-node-id="gLQywpWFoMCBCKTwZ7qI2o" class="tab" data-v="overlay"><!--pnid:aKdjszyHEoTiVM2dJzl7sa-->叠加视图</div>
+      </div>
+      <div data-page-node-id="STtM3cCFfoWn945IFMzt3s" class="chips" id="angleChips">
+        <div data-page-node-id="fXjiGJeX47Yy5CnMylggJ2" class="chip on" data-angle="iso"><!--pnid:jVFQw9roZi5uxSuhBOgMOc-->斜视 3D</div>
+        <div data-page-node-id="1BuIHpikHBZT44KvVnRgL6" class="chip" data-angle="side"><!--pnid:hiNFjhBDwr8zMFLm82L4gv-->侧视</div>
+        <div data-page-node-id="fIjNEbqBeo6tOawDSitVMP" class="chip" data-angle="top"><!--pnid:NzMJEK72k02rG9YsJghx1P-->俯视</div>
+        <div data-page-node-id="pNuUVu7J3n1JlTpIS4XFuM" class="chip" data-angle="end"><!--pnid:Yrf9YiV1uARujuJ4sCUlG1-->端视截面</div>
+      </div>
+    </div>
+    <div data-page-node-id="eJ9x6kCIfIDei10rk5pCAH" class="canvases duo" id="canvasWrap">
+      <div data-page-node-id="RIWmBefEc7rmsUVHnUpVNO" class="viewcard" id="cardA">
+        <canvas data-page-node-id="Pib2IReui9D64LRq7FOO0P" id="cvA"></canvas>
+        <div data-page-node-id="AWNwo0dfrX5PEDyOrzLcqK" class="tag a"><!--pnid:szOiEJqj4a4ra2k9RPxtvJ-->方案 A · 匀强轴向磁场（周期螺旋聚焦）</div>
+        <div data-page-node-id="6E5gcAGSsROh9aQDR5MG2P" class="hint"><!--pnid:I8okZXPQr0zaM7Mos0STiO-->B 沿 +z 轴 · 拖拽旋转 / 滚轮缩放</div>
+        <div data-page-node-id="im2qyt9MbZJXaJ2zifpAv8" class="hud" id="hudA"></div>
+      </div>
+      <div data-page-node-id="oYiWoV60rJGTein2z2agAw" class="viewcard" id="cardB">
+        <canvas data-page-node-id="qVp5H3zgvMzC6RICHCbLMc" id="cvB"></canvas>
+        <div data-page-node-id="i6XkqD7lqixAOKkU0OXINo" class="tag b"><!--pnid:kEJWi1PpzwUn2Q5GLUXr1z-->方案 B · 短磁透镜（非匀强轴对称场）</div>
+        <div data-page-node-id="HWtgQ4BkCOE6ijwCnE9TER" class="hint"><!--pnid:ShP14AEw7Lr8uxmJ1v2cCm-->Bz(z) 局域峰值 · 拖拽旋转 / 滚轮缩放</div>
+        <div data-page-node-id="7Vumc6TQ4vjg2mvGzjkwHo" class="hud" id="hudB"></div>
+      </div>
+      <div data-page-node-id="IwNqmVNDVf7axkT7fX8Iip" class="viewcard" id="cardC">
+        <canvas data-page-node-id="KQQaRasdo3rYIPF0rniNVU" id="cvC"></canvas>
+        <div data-page-node-id="goXfiyoc6BesbSddVyGr2v" class="tag c"><!--pnid:70Skg1ejwKbtjFipSloxBX-->方案 C · 圆形有界磁场（平行束磁聚焦）</div>
+        <div data-page-node-id="lxzUFl0HsG0dpzbE7DgQ1x" class="hint"><!--pnid:97UtBmC2UpJQ5ouVn9X3Ia-->r = mv/(|q|Bc) = R 时汇聚于圆顶点</div>
+        <button data-page-node-id="0V8o22uuoSQT9A1z7Edb1t" class="btn green card-btn btnAlignC" id="btnAlignCCard" title="令 r=mv/(|q|Bc)=R，并将速度离散归零以精确汇聚"><!--pnid:7BvkkdBBNocoN0ZKONO4W6-->🎯 自动满足 r=R</button>
+        <div data-page-node-id="6yQq7GHILtCODmC4KBpBbq" class="hud" id="hudC"></div>
+      </div>
+      <div data-page-node-id="TZGbaHozbdKnO1UCv9IxmO" class="viewcard" id="cardD">
+        <canvas data-page-node-id="4ARtMzfjncuPRln78hKLtT" id="cvD"></canvas>
+        <div data-page-node-id="wgP5tUSLrATENWEHyV0POI" class="tag d"><!--pnid:k8JXoRhYMLoWoQxIl5XLan-->方案 D · 双磁透镜（复合成像系统）</div>
+        <div data-page-node-id="0f5uhdU25CEigUHAG8OeSk" class="hint"><!--pnid:Ntgdm6fKvktGberymEeAwz-->两次会聚 · 总放大率 M = M₁·M₂</div>
+        <div data-page-node-id="DPJJHwKHlf4AcEJhj03CnL" class="hud" id="hudD"></div>
+      </div>
+    </div>
+  </main>
+
+  <!--pnid:9rLiiZWZyUJLJSOr13b0SD--><!-- 右侧分析面板 -->
+  <aside data-page-node-id="tAUrSmcJHehfTjuTN2JgQC" class="panel right">
+    <div data-page-node-id="QkiYeXNCy6lignXrRHmJmG" class="sec-title"><!--pnid:1yd3cJTlVKlOvbgSh8CDsr-->实时对比数据 <span data-page-node-id="uKcfqkS0sKkzcTR6basR8V"><!--pnid:sGfW1rIaxHRBP2DfQrGmO6-->理论 vs 模拟</span></div>
+    <div data-page-node-id="W3ELpqJglvyaT7x4Bm9N6k" id="metrics"></div>
+
+    <div data-page-node-id="OlHAyUSfAvaw3r7mIcOjcp" class="sec-title"><!--pnid:cFnj9eKt92NzAPdwPxY4B8-->聚焦规律对照</div>
+    <div data-page-node-id="FeOiLi8HP4XF2cy0C46lG2" class="formula">
+      <div data-page-node-id="7skvDkZqFWjRJK5Y3daP7I" class="ttl"><!--pnid:YamXHN0C9e4cf6FMh9HpC0-->方案 A · 匀强轴向磁场</div>
+      <code data-page-node-id="rUiS2tIGiPP0Rx1VdOBCUU" data-pnid-children="KBNMtWyGX2lgkUFfKO6VQN">ωc = |q|B/m， T = 2πm/(|q|B)</code><br data-page-node-id="GKPco2PHXFykLNg1vwnkZn">
+      <code data-page-node-id="yCLFufXkPqjorbNkaqCmBk" data-pnid-children="60BK3ANYtCVoG6nWqqIPic">Lₙ = n·v∥·T = n·2π√(2mU/|q|)/B</code><br data-page-node-id="0XhrlenBaFqMHWaBXFUuqs"><!--pnid:fRBfJ0J06U4QmknlSqFCHD-->
+      周期与速率无关 → 拉莫尔旋转 π 时复聚焦
+    </div>
+    <div data-page-node-id="QtXWzXjCZ5EC2qpyShbucN" class="formula">
+      <div data-page-node-id="4IX21v9EMPReQmaylTQzXA" class="ttl"><!--pnid:lwaYM0aL6mY1QdDKYmFY8w-->方案 B · 短磁透镜</div>
+      <code data-page-node-id="O9zSUWFwjzv5tzXnbzOd8g" data-pnid-children="fkugAdI8B9X45fH8BfvIbm">薄透镜近似：1/f = (|q|/(8mU)) ∫ Bz²(z)dz</code><br data-page-node-id="l0C2n1FjC2AObIh6UraE7E">
+      <code data-page-node-id="QZLXqq4pbfXaAWnDHfWtbu" data-pnid-children="rmRJICcIAC0YEEQFTMtLcs">严格旁轴：r″ + [qBz(z)/(2mv∥)]² r = 0</code><br data-page-node-id="6WwEFqzOf5WlrzdLyELR05"><!--pnid:yAD2cojyxVV3Nms6Weh0wC-->
+      透镜总是会聚（∝q²B²），并伴随拉莫尔像旋转
+    </div>
+    <div data-page-node-id="BRCJXlzpx2QllILjj8a8yD" class="formula">
+      <div data-page-node-id="KUBvCORkOtcNizG482q76Z" class="ttl"><!--pnid:jmZjUmrH2Qou3BEAFaPjK6-->方案 C · 圆形有界磁场</div>
+      <code data-page-node-id="jJbE9RUD7wr6G1QvE04xjD" data-pnid-children="StoSvKQNMn8w6jIz2GNNOy">轨道半径 r = mv/(|q|Bc)，令 r = R</code><br data-page-node-id="bS69LG2JLzYCZrkBM5ttTo"><!--pnid:cmN99QDeBnV8NhspiUToPK-->
+      平行束入射 → 全部汇聚于圆顶点（高考经典模型）
+    </div>
+    <div data-page-node-id="rmZXyqVkfp72xh7FU92msR" class="formula">
+      <div data-page-node-id="8jnjpD0P7p7VVrGwFRuIbd" class="ttl"><!--pnid:vJfI4mqzLpJz2muN9FU74W-->方案 D · 双磁透镜</div>
+      <code data-page-node-id="ipT69i79Vpr9vp8rGRUhhQ" data-pnid-children="ubPZmYWiNfo3zvdJgkNmTV">两次成像：1/u₁+1/v₁=1/f₁，1/u₂+1/v₂=1/f₂</code><br data-page-node-id="pCoeGz9JkPG86HUezlGFoB"><!--pnid:TJoFKanbxtKT8vmCjh95MU-->
+      总放大率 M = M₁·M₂，可组合成显微镜/望远镜
+    </div>
+    <table data-page-node-id="G2bLd2zjwCUfKYlx8EzJy5">
+      <tr data-page-node-id="2WnaGlGpO3nH7uYEk5eIrV"><th data-page-node-id="Epa4DTqoEIEZhZBklOWK8t"><!--pnid:pPJ03JPynLHBdfHBwQ4do9-->维度</th><th data-page-node-id="87qwxihufykkvixKSqyj2d"><!--pnid:lZBJqs7J4bpEJbLyWMkDhL-->匀强场 A</th><th data-page-node-id="xNPtwtVlQ8MBAdGWFiK2fO"><!--pnid:aNyNH6VCwH8huY7SDAOa6F-->磁透镜 B</th><th data-page-node-id="fJBJBBvsCN16ifJpi0j0vW"><!--pnid:L4Oe5qF7QYZt4X1b7mBcub-->圆形场 C</th><th data-page-node-id="h7kwxZVivd4QtSmJetITaX"><!--pnid:iQSyGgX2HWvuQH0JFb9Dmb-->双透镜 D</th></tr>
+      <tr data-page-node-id="Bcz7oyRHD0EOJbainPzFlk"><td data-page-node-id="MzgH0iEAV1SjhhXsxUQ9yD"><!--pnid:tt4Dd9VMgrQ8Z06U7EvdUP-->聚焦条件</td><td data-page-node-id="6nh45Sn11GludrIEQTClNi" class="a"><!--pnid:GMpDIXo1eJYwCldZCFe7lp-->L=nv∥T</td><td data-page-node-id="Xn1LhAinbhHOeq99rvcXIQ" class="b"><!--pnid:rdsZbRKJ7vxQxBdlPOblQ9-->∫Bz²dz</td><td data-page-node-id="yOUJTZ2ZZ3WhkDCIZiVxiN" style="color:var(--green)"><!--pnid:7J4mAbAt1u9A7zYo0aTyHC-->r=R</td><td data-page-node-id="L8TAFM6navZyWQbh0lOKNV" style="color:var(--purple)"><!--pnid:gw8pSmMQt2Sm8RQ4qnWvlI-->两次成像</td></tr>
+      <tr data-page-node-id="tY5B6dlX2K1pItJ2TmvVe2"><td data-page-node-id="YI7g4vJufAHmc82rdgvxmE"><!--pnid:rtblWwOagOYT3HjCfXvnfs-->焦距标度</td><td data-page-node-id="qvd2A4Fxi2dqV4i2SOkedc" class="a"><!--pnid:O6biJLHk3kkVvut8RlQWex-->∝√U/B</td><td data-page-node-id="iWFQMB8qaJQ5HKJdyggPiY" class="b"><!--pnid:B5YnD0UVTmX6WSrshpoqiE-->∝U/B₀²l</td><td data-page-node-id="aN6l5eitt43nPJbO3SAwZY" style="color:var(--green)"><!--pnid:BE8JwtaW6g1BIkMr7UZorG-->R=mv/|q|Bc</td><td data-page-node-id="lPogxTnqKsnUi3MCW2hfPx" style="color:var(--purple)"><!--pnid:T4aeYru3d5OZG80VgFJSfT-->M=M₁M₂</td></tr>
+      <tr data-page-node-id="FRbdbhoIchvvlTBT8Sdt0Z"><td data-page-node-id="S9sJBi3AslvE75yP74dAZb"><!--pnid:xHcOGH5ifHunYrWAiMBoqW-->磁场敏感度</td><td data-page-node-id="JVIYzB7CuJ2RLiUXTKw2d6" class="a"><!--pnid:myqfUrGtbpRU9qCfWTgNtS-->−ΔB/B</td><td data-page-node-id="89rk8b8fMg5DLFUUE0EzG0" class="b"><!--pnid:2KgBTVHSqTqoMWvxB1MT6q-->−2ΔB/B</td><td data-page-node-id="kBbonMpEp2inpmJFt3hNBN" style="color:var(--green)"><!--pnid:lUEtkXVl6dd0PEufFyOkkk-->−ΔBc/Bc</td><td data-page-node-id="EuXxDPLVcjC5sn80aVGDXv" style="color:var(--purple)"><!--pnid:DtESxasxfzBmn1BJyzGHcl-->两级叠加</td></tr>
+      <tr data-page-node-id="xc73tnemyfZk3I6boDoSb4"><td data-page-node-id="DbGJJ9xuW80YSIVgj1Yem5"><!--pnid:lEcth7wSpwkRyHPlyV6hLi-->主要像差</td><td data-page-node-id="nzADSxYZFuSD6d0HrmwatL" class="a"><!--pnid:bfjXY96WcbhFDISEWXxKW0-->纵向色散</td><td data-page-node-id="s8LiaXMEtu3ssYaz28AABO" class="b"><!--pnid:mcwvDIEHEnbftqn5kLa7lj-->球差+色差</td><td data-page-node-id="ul77ozrNEBqYsUVAIYOn2g" style="color:var(--green)"><!--pnid:hSUkeTkIBfAPyNUuvs5TEk-->速度/方向离散</td><td data-page-node-id="202Werew9etu3fCfBIH6w7" style="color:var(--purple)"><!--pnid:IAEnIIwCidjjdnHkno7BUT-->像差累积</td></tr>
+      <tr data-page-node-id="OuQEA7zG5B1eOGmumgVT3X"><td data-page-node-id="Ozq8N04zueauZm46blWphI"><!--pnid:J9f6EVtek9CWf4fZWsDPTZ-->典型应用</td><td data-page-node-id="iOgEgrEo0PWyUwIgMvS4SA" class="a"><!--pnid:uZf2oVLQASpcbjs2Qhh9mN-->电子光学聚焦</td><td data-page-node-id="YonGCJxJGH1e4N7RanjrtQ" class="b"><!--pnid:4Gv7nTaGOjQV5LQZSinRHB-->电镜物镜</td><td data-page-node-id="CGHX7Bszfki35Vm1E6fHD2" style="color:var(--green)"><!--pnid:DiiZmwIuUjCHoG2TgAj4GM-->磁偏转/准直</td><td data-page-node-id="lbIpKBkWtjiCP20LCr2U7q" style="color:var(--purple)"><!--pnid:iNtznGqvEplH5meFGuWYp6-->电子显微镜</td></tr>
+    </table>
+
+    <div data-page-node-id="wHyuCuhEoXHm28K4CVumTI" class="sec-title"><!--pnid:JnSWAngSjeve1GUw0EA7Ge-->参数扫描 · 亮斑 RMS 半径 <span data-page-node-id="oqS2qD9l7tJGXW9rkActQJ" id="scanTitle"><!--pnid:jg6CRmDm2VootozzCqlBKG-->磁场倍率 k</span></div>
+    <div data-page-node-id="Owc6vusitILnDUT2Jq3VCp" class="chips" id="scanChips">
+      <div data-page-node-id="XramOiCmxb0j0Z18laqUMb" class="chip on" data-scan="B"><!--pnid:XUoaP7qb6OpmTOxqaBXuvK-->扫描磁场倍率</div>
+      <div data-page-node-id="9HrZGcgy4gYc4HFHz7OjNb" class="chip" data-scan="U"><!--pnid:hBxNYx7FwuBK8Gw2fZDhLZ-->扫描加速电压</div>
+    </div>
+    <canvas data-page-node-id="ew8Jf6Xi3CDVezWMLi7PYT" id="cvScan"></canvas>
+    <div data-page-node-id="EWOk4noDRxpcM4XBRdjsoS" class="legend"><span data-page-node-id="uNoeMt7eYGii9MUIorOO6J"><i data-page-node-id="TQxoTcH75sSICDVcLxjxdN" style="background:#00e5ff"></i><!--pnid:ASU5ABiFIcWBWFFhJV4zaB-->A</span><span data-page-node-id="wluO2XT7XrRfM1tsGO8vw8"><i data-page-node-id="m7MI1hvIK1d7VoQTVMT1k5" style="background:#ffb01f"></i><!--pnid:Kg5G9I7wNenM8THJoYwsg9-->B</span><span data-page-node-id="E2p8qUaUaMuOx9iOty2VVW"><i data-page-node-id="rNVu25nkqvl7FnQYJHZtPE" style="background:#38f29b"></i><!--pnid:79JBytsgmYTWyze46UCTbZ-->C</span><span data-page-node-id="1JbcZ3udKCsOwEpSMfAPc7"><i data-page-node-id="YWEX8YtR2fS3MCzdxu5mAK" style="background:#a78bfa"></i><!--pnid:3s6UMikVtW3jF208xW13um-->D</span><span data-page-node-id="OxcGAcydTKyiyEdqSx7U8i"><!--pnid:c1Z0CMJCDaldOsdT97ecLV-->虚线：当前工作点</span></div>
+    <div data-page-node-id="FrRSDtnj7iW9q59iSxRsKL" class="note" id="conclusion"></div>
+  </aside>
+</div>
+
+<script data-page-node-id="UAjMuQxXLJlk724qsOqDH8" data-pnid-children="17YPfZGIeYM7J0fqtTLOPb">
+/* ===================== 物理常数与粒子 ===================== */
+const E_CHARGE = 1.602176634e-19;
+const SPECIES = {
+  electron: {name:'电子 e⁻', m:9.1093837015e-31, q:-E_CHARGE},
+  proton:   {name:'质子 p⁺', m:1.67262192e-27, q:E_CHARGE},
+  alpha:    {name:'α 粒子', m:6.64465734e-27, q:2*E_CHARGE}
+};
+const P = {
+  view:'compare', mode:'duo', playing:true, pulse:false,
+  speed:1, radialZoom:8, showTraj:true, showField:true, showGlow:true,
+  particle:'electron', U:1000, alpha:8, dvv:4, N:48, L:0.45, zScreen:0.170,
+  B:4.0, order:1, B0:6.6, lensLen:0.04, zLens:0.10, scanX:'B',
+  schemes:['A','B','C','D'], magR:0.06, Bc:1.78, beamH:85, B01:6.6, B02:9.0, gap:0.18
+};
+const CAM = {yaw:-1.35, pitch:0.28, dist:1.65, zoom:1};
+const BASE_CAM = {yaw:CAM.yaw, pitch:CAM.pitch, dist:CAM.dist, zoom:1};
+
+/* ===================== 工具 ===================== */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const spec = () => SPECIES[P.particle];
+const vRef = () => Math.sqrt(2*Math.abs(spec().q)*P.U/spec().m);
+const omegaOf = B => Math.abs(spec().q)*B/spec().m;
+const LfOf = B => 2*Math.PI*Math.sqrt(2*spec().m*P.U/Math.abs(spec().q))/B;
+const sigmaOf = () => P.lensLen/2.4;
+const lensIntegral = B0 => B0*B0*sigmaOf()*Math.sqrt(Math.PI);
+const lensFocal = B0 => 8*spec().m*P.U/(Math.abs(spec().q)*lensIntegral(B0)); // 薄透镜近似
+function fieldSingle(z){
+  const B0=P.B0/1000, sig=sigmaOf(), zL=P.zLens, d=z-zL;
+  const Bz=B0*Math.exp(-0.5*d*d/(sig*sig));
+  return {Bz,dBz:-d/(sig*sig)*Bz};
+}
+function fieldDouble(z){
+  const sig=sigmaOf(), z1=P.zLens, z2=P.zLens+P.gap;
+  const B01=P.B01/1000, B02=P.B02/1000;
+  const d1=z-z1, d2=z-z2;
+  const a=B01*Math.exp(-0.5*d1*d1/(sig*sig)), b=B02*Math.exp(-0.5*d2*d2/(sig*sig));
+  return {Bz:a+b, dBz:-d1/(sig*sig)*a - d2/(sig*sig)*b};
+}
+function paraxialLensInfo(fieldFn, thinB0){
+  // 严格旁轴传输：r'' + [qBz(z)/(2mvz)]² r = 0，用 RK4 求厚透镜有效焦距、像面与放大率
+  const s=spec(), v0=vRef(), N=400, dz=P.L/N;
+  const k=z=>{const Bz=fieldFn(z).Bz;return (s.q*Bz/(2*s.m*v0))**2;};
+  function integrate(r0,rp0){
+    let r=r0,rp=rp0,z=0;const arr=[{z,r,rp}];
+    for(let i=0;i<N;i++){
+      const k1r=rp,k1p=-k(z)*r;
+      const k2r=rp+dz*k1p/2,k2p=-k(z+dz/2)*(r+dz*k1r/2);
+      const k3r=rp+dz*k2p/2,k3p=-k(z+dz/2)*(r+dz*k2r/2);
+      const k4r=rp+dz*k3p,k4p=-k(z+dz)*(r+dz*k3r);
+      r+=dz*(k1r+2*k2r+2*k3r+k4r)/6;
+      rp+=dz*(k1p+2*k2p+2*k3p+k4p)/6;
+      z+=dz;arr.push({z,r,rp});
+    }
+    return arr;
+  }
+  const r2=integrate(0,1), r1=integrate(1,0);
+  let imageZ=null, mag=null, firstZ=null;
+  for(let i=2;i<r2.length;i++){
+    if(r2[i-1].r*r2[i].r<=0 && r2[i-1].r!==r2[i].r){
+      const t=r2[i-1].r/(r2[i-1].r-r2[i].r);
+      const z=r2[i-1].z+t*(r2[i].z-r2[i-1].z);
+      if(firstZ===null) firstZ=z;
+      imageZ=z;
+      mag=r1[i-1].r+t*(r1[i].r-r1[i-1].r);
+    }
+  }
+  return {fEff:-1/r1[N].rp, imageZ, firstZ, mag, fThin:thinB0?lensFocal(thinB0):null};
+}
+function fmtLen(m){ return (m*100).toFixed(m*100<10?2:1)+' cm'; }
+function fmtMM(m){ return (m*1000).toFixed(m*1000<10?2:1)+' mm'; }
+
+/* ===================== 粒子发射参数（稳定随机序列） ===================== */
+let emitters = [];
+function buildEmitters(){
+  const rand = mulberry32(20261226);
+  emitters = [];
+  for(let i=0;i<P.N;i++){
+    const uA = (i+0.5)/P.N;
+    const phi = (i*2.399963229728653) % (2*Math.PI);
+    const alpha = P.alpha*Math.PI/180*Math.sqrt(uA);
+    const dv = P.dvv/100*(rand()*2-1);
+    emitters.push({phi, alpha, dv, hue:(phi/(2*Math.PI)*360)%360, seed:rand()});
+  }
+}
+
+/* ===================== 轨迹生成 ===================== */
+const NZ = 260;
+function buildSolenoid(){
+  const s = spec(), qabs = Math.abs(s.q), v0 = vRef(), dz = P.L/NZ;
+  const trajs = [];
+  for(const em of emitters){
+    const vz = v0*(1+em.dv);
+    const vperp = vz*Math.tan(em.alpha);
+    const om = omegaOf(P.B/1000);
+    const rc = vperp/om;
+    const pts = new Array(NZ+1);
+    for(let k=0;k<=NZ;k++){
+      const z = k*dz, t = z/vz, th = om*t;
+      const x = rc*(Math.sin(th+em.phi)-Math.sin(em.phi));
+      const y = -rc*(Math.cos(th+em.phi)-Math.cos(em.phi));
+      pts[k] = {x,y,z,t};
+    }
+    trajs.push({pts, em, vz, Lf:LfOf(P.B/1000)*(1+em.dv), totalT:P.L/vz});
+  }
+  return trajs;
+}
+
+function accel(x,y,z,vx,vy,vz,qm,fieldFn){
+  const {Bz,dBz}=fieldFn(z);
+  const r = Math.hypot(x,y);
+  const Br = r>1e-12 ? -0.5*r*dBz : 0;
+  const Bx = r>1e-12 ? Br*x/r : 0;
+  const By = r>1e-12 ? Br*y/r : 0;
+  return [qm*(vy*Bz-vz*By), qm*(vz*Bx-vx*Bz), qm*(vx*By-vy*Bx)];
+}
+function buildAxisym(fieldFn){
+  const s = spec(), qm = s.q/s.m, v0 = vRef(), dz = P.L/NZ;
+  const trajs = [];
+  for(const em of emitters){
+    const vz = v0*(1+em.dv), vperp = vz*Math.tan(em.alpha);
+    let x=0,y=0,z=0,vx=vperp*Math.cos(em.phi),vy=vperp*Math.sin(em.phi),vz0=vz,t=0;
+    const pts = [{x,y,z,t}];
+    const sub = 2, dt = (dz/sub)/Math.max(vz0,1e5);
+    for(let k=1;k<=NZ;k++){
+      for(let j=0;j<sub;j++){
+        const a1=accel(x,y,z,vx,vy,vz0,qm,fieldFn);
+        const x2=x+vx*dt/2,y2=y+vy*dt/2,z2=z+vz0*dt/2,
+              vx2=vx+a1[0]*dt/2,vy2=vy+a1[1]*dt/2,vz2=vz0+a1[2]*dt/2;
+        const a2=accel(x2,y2,z2,vx2,vy2,vz2,qm,fieldFn);
+        const x3=x+vx2*dt/2,y3=y+vy2*dt/2,z3=z+vz2*dt/2,
+              vx3=vx+a2[0]*dt/2,vy3=vy+a2[1]*dt/2,vz3=vz0+a2[2]*dt/2;
+        const a3=accel(x3,y3,z3,vx3,vy3,vz3,qm,fieldFn);
+        const x4=x+vx3*dt,y4=y+vy3*dt,z4=z+vz3*dt,
+              vx4=vx+a3[0]*dt,vy4=vy+a3[1]*dt,vz4=vz0+a3[2]*dt;
+        const a4=accel(x4,y4,z4,vx4,vy4,vz4,qm,fieldFn);
+        x += dt*(vx+2*vx2+2*vx3+vx4)/6;
+        y += dt*(vy+2*vy2+2*vy3+vy4)/6;
+        z += dt*(vz0+2*vz2+2*vz3+vz4)/6;
+        vx += dt*(a1[0]+2*a2[0]+2*a3[0]+a4[0])/6;
+        vy += dt*(a1[1]+2*a2[1]+2*a3[1]+a4[1])/6;
+        vz0 += dt*(a1[2]+2*a2[2]+2*a3[2]+a4[2])/6;
+        t += dt;
+      }
+      pts.push({x,y,z,t});
+    }
+    trajs.push({pts,em,vz,vz0,totalT:t});
+  }
+  return trajs;
+}
+const buildLens = () => buildAxisym(fieldSingle);
+const buildDouble = () => buildAxisym(fieldDouble);
+
+/* 方案 C：圆形有界磁场（平行束磁聚焦），在 y-z 平面解析求交 */
+function buildCircle(){
+  const s=spec(), v0=vRef(), R=P.magR, Bc=P.Bc/1000;
+  const trajs=[];
+  for(const em of emitters){
+    const v=v0*(1+em.dv);
+    const r = v/(omegaOf(Bc)); // 轨道半径 mv/(|q|B)
+    // 入射高度分布 + 入射方向微小发散
+    const yIn = (em.phi/(2*Math.PI)*2-1)*P.beamH/100*R;
+    const tilt = Math.tan(em.alpha*0.25)*Math.cos(em.phi*3);
+    const zIn = -Math.sqrt(Math.max(1e-9,R*R-yIn*yIn));
+    // 轨道圆心：B 沿 +x，电子受力向 -y，圆心在入射点下方 r
+    const Cy = yIn - r, Cz = zIn;
+    // 两圆求交（圆 O: y²+z²=R²；圆 C: (y-Cy)²+(z-Cz)²=r²）
+    const d = Math.hypot(Cy,Cz);
+    const thS=Math.atan2(zIn-Cz,yIn-Cy);
+    let Qy=yIn, Qz=zIn, thQ=thS;
+    if(d>1e-9 && d< R+r){
+      const a=(R*R-r*r+d*d)/(2*d), h=Math.sqrt(Math.max(0,R*R-a*a));
+      const ey=Cy/d, ez=Cz/d;
+      const p1={y:a*ey-h*ez, z:a*ez+h*ey};
+      const p2={y:a*ey+h*ez, z:a*ez-h*ey};
+      // 沿 θ 增加方向选择入射点 S 之外的最近交点
+      const cands=[p1,p2].map(p=>{
+        let th=Math.atan2(p.z-Cz,p.y-Cy);
+        while(th<thS-1e-9) th+=2*Math.PI;
+        return {p,th};
+      }).filter(c=>c.th>thS+1e-6);
+      if(cands.length){
+        const best=cands.reduce((u,v)=>u.th<v.th?u:v);
+        Qy=best.p.y; Qz=best.p.z; thQ=best.th;
+      }
+    }
+    const dth=Math.max(0.001,thQ-thS);
+    const w=v/r;
+    const zPre=-R-0.045, zPost=R+0.045;
+    const pts=[];
+    // 入射直线段
+    for(let k=0;k<=24;k++){
+      const u=k/24, z=zPre+(zIn-zPre)*u, y=yIn+(z-zIn)*tilt, t=(z-zPre)/v;
+      pts.push({x:0,y,z,t});
+    }
+    const tIn=pts[pts.length-1].t;
+    // 磁场内圆弧
+    const nArc=50;
+    for(let k=1;k<=nArc;k++){
+      const th=thS+dth*k/nArc;
+      const y=Cy+r*Math.cos(th), z=Cz+r*Math.sin(th);
+      pts.push({x:0,y,z,t:tIn+(th-thS)/w});
+    }
+    const tOut=pts[pts.length-1].t;
+    // 出射切线直线段
+    const dy=-Math.sin(thQ), dz=Math.cos(thQ);
+    const len=0.038;
+    for(let k=1;k<=20;k++){
+      const dist=len*k/20;
+      pts.push({x:0,y:Qy+dy*dist,z:Qz+dz*dist,t:tOut+dist/v});
+    }
+    const totalT=pts[pts.length-1].t;
+    trajs.push({pts,em,vz:v,ratio:r/R,Qy,Qz,totalT});
+  }
+  return trajs;
+}
+
+let trajA=[], trajB=[], trajC=[], trajD=[];
+let statsA={}, statsB={}, statsC={}, statsD={};
+function recompute(){
+  buildEmitters();
+  trajA = buildSolenoid();
+  trajB = buildLens();
+  trajC = buildCircle();
+  trajD = buildDouble();
+  statsA = analyze(trajA, 'A');
+  statsB = analyze(trajB, 'B');
+  statsC = analyzeCircle(trajC);
+  statsD = analyze(trajD, 'D');
+  updateMetrics();
+  drawScan();
+}
+function analyzeCircle(trajs){
+  let sy=0,sz=0;
+  for(const tr of trajs){sy+=tr.Qy;sz+=tr.Qz;}
+  const cy=sy/trajs.length, cz=sz/trajs.length;
+  let s2=0;
+  for(const tr of trajs) s2+=(tr.Qy-cy)**2+(tr.Qz-cz)**2;
+  const rms=Math.sqrt(s2/trajs.length);
+  const ratio=trajs.reduce((a,t)=>a+t.ratio,0)/trajs.length;
+  const BcTheory=vRef()/(omegaOf(1)*P.magR)*1000; // 满足 r=R 的理论磁场 (mT)
+  return {rms, ratio, focusQ:{y:cy,z:cz}, theoryY:-P.magR, BcTheory,
+          extra:`r/R = ${ratio.toFixed(3)} ${Math.abs(ratio-1)<0.03?'✓ 聚焦':''}`};
+}
+function atZ(tr,z){
+  const pts=tr.pts, dz=P.L/NZ, f=clamp(z/dz,0,NZ), k=Math.min(NZ-1,Math.floor(f)), u=f-k;
+  const a=pts[k], b=pts[k+1];
+  return {x:a.x+(b.x-a.x)*u, y:a.y+(b.y-a.y)*u, z, t:a.t+(b.t-a.t)*u};
+}
+function analyze(trajs, tag){
+  const zScr=P.zScreen, hits=trajs.map(tr=>atZ(tr,zScr));
+  let sx=0,sy=0,sr2=0,maxR=0;
+  for(const h of hits){sx+=h.x;sy+=h.y;sr2+=h.x*h.x+h.y*h.y;maxR=Math.max(maxR,Math.hypot(h.x,h.y));}
+  const cx=sx/hits.length, cy=sy/hits.length;
+  let rms2=0;
+  for(const h of hits) rms2 += (h.x-cx)**2+(h.y-cy)**2;
+  const rms=Math.sqrt(rms2/hits.length);
+  // 沿轴寻找模拟焦点（最小 RMS 处）
+  let bestZ=0,bestR=1e9;
+  const nScan=90, zMin=tag==='D' ? P.zLens+P.gap+0.01 : 0;
+  for(let j=2;j<=nScan;j++){
+    const z=P.L*j/nScan;
+    if(z<zMin) continue;
+    let s2=0,mx=0,my=0;
+    for(const tr of trajs){const h=atZ(tr,z);mx+=h.x;my+=h.y;}
+    mx/=trajs.length;my/=trajs.length;
+    for(const tr of trajs){const h=atZ(tr,z);s2+=(h.x-mx)**2+(h.y-my)**2;}
+    const r=Math.sqrt(s2/trajs.length);
+    if(r<bestR){bestR=r;bestZ=z;}
+  }
+  // 理论焦点
+  let theory=null, extra='';
+  if(tag==='A'){
+    theory = P.order*LfOf(P.B/1000);
+    const om=omegaOf(P.B/1000), v0=vRef(), larmor=om*P.zScreen/(2*v0)*180/Math.PI;
+    extra = `拉莫尔转角 ${larmor.toFixed(0)}°`;
+  } else if(tag==='B'){
+    const info=paraxialLensInfo(fieldSingle,P.B0/1000);
+    theory = info.imageZ;
+    const sig=sigmaOf();
+    const theta = Math.abs(spec().q)/(2*spec().m*vRef())*P.B0/1000*sig*Math.sqrt(2*Math.PI)*180/Math.PI;
+    extra = `f_eff=${fmtLen(info.fEff)} · 像旋转 ${theta.toFixed(0)}°`;
+  } else {
+    const info=paraxialLensInfo(fieldDouble,null);
+    theory = info.imageZ;
+    extra = `中间像 ${info.firstZ?fmtLen(info.firstZ):'—'} · 总放大率 M=${info.mag?info.mag.toFixed(2):'—'}`;
+  }
+  return {rms, maxR, cx, cy, focusZ:bestZ, focusR:bestR, theory, extra};
+}
+
+/* ===================== 3D 投影 ===================== */
+function sampleAtT(tr,t){
+  const pts=tr.pts;
+  if(t<=pts[0].t) return pts[0];
+  const last=pts.length-1;
+  if(t>=pts[last].t) return pts[last];
+  let lo=0,hi=last;
+  while(lo+1<hi){const mid=(lo+hi)>>1;if(pts[mid].t<=t)lo=mid;else hi=mid;}
+  const a=pts[lo],b=pts[hi],u=(t-a.t)/Math.max(1e-18,b.t-a.t);
+  return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:a.z+(b.z-a.z)*u,t};
+}
+function camBasis(W,H,view,targetZ,spanZ){
+  if(targetZ===undefined) targetZ=P.L/2;
+  if(spanZ===undefined) spanZ=P.L;
+  const yaw = view==='C' ? -Math.PI/2 : CAM.yaw;
+  const pitch = view==='C' ? 0.10 : CAM.pitch;
+  const dist = CAM.dist*spanZ/CAM.zoom;
+  const T = [0,0,targetZ];
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const eye=[T[0]+dist*cp*sy, T[1]+dist*sp, T[2]-dist*cp*cy];
+  let f=[T[0]-eye[0],T[1]-eye[1],T[2]-eye[2]];
+  const fl=Math.hypot(...f); f=f.map(v=>v/fl);
+  let r=[-f[2],0,f[0]]; const rl=Math.hypot(...r)||1; r=r.map(v=>v/rl);
+  const u=[r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]];
+  // 自动适配焦距，让 z 轴占画布约 78%
+  const p0=[0,0,targetZ-spanZ/2], p1=[0,0,targetZ+spanZ/2];
+  const projRaw = p => {
+    const d=[p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]];
+    const depth=d[0]*f[0]+d[1]*f[1]+d[2]*f[2];
+    return {x:(d[0]*r[0]+d[1]*r[1]+d[2]*r[2])/depth, y:-(d[0]*u[0]+d[1]*u[1]+d[2]*u[2])/depth};
+  };
+  const a=projRaw(p0), b=projRaw(p1);
+  const span=Math.max(Math.abs(b.x-a.x),0.15);
+  const focal = 0.78*W/span;
+  return {eye,f,r,u,focal,cx:W/2,cy:H/2+8,projRaw};
+}
+let CUR_ZR = 8;
+function project(pt, C, view){
+  const zr = CUR_ZR;
+  const p=[pt.x*zr, pt.y*zr, pt.z];
+  const d=[p[0]-C.eye[0],p[1]-C.eye[1],p[2]-C.eye[2]];
+  const depth=Math.max(d[0]*C.f[0]+d[1]*C.f[1]+d[2]*C.f[2],0.02);
+  return {x:C.cx+(d[0]*C.r[0]+d[1]*C.r[1]+d[2]*C.r[2])/depth*C.focal,
+          y:C.cy-(d[0]*C.u[0]+d[1]*C.u[1]+d[2]*C.u[2])/depth*C.focal,
+          depth};
+}
+function drawDisc(c, C, z, rad, fill, stroke, lw){
+  const steps=48;
+  c.beginPath();
+  for(let i=0;i<=steps;i++){
+    const a=i/steps*2*Math.PI, p=project({x:rad*Math.cos(a),y:rad*Math.sin(a),z},C);
+    i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);
+  }
+  c.closePath();
+  if(fill){c.fillStyle=fill;c.fill();}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.4;c.stroke();}
+}
+
+/* ===================== 场景绘制（静态层缓存 + 固定步长动态层，杜绝闪烁） ===================== */
+let simTime=0;
+let bgCache={};
+function setHUD(id,html){const el=$(id);if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html;}}
+function sceneKey(tag,W,H,dpr,view,mono){
+  return [tag,W,H,dpr,view,mono,CAM.yaw.toFixed(3),CAM.pitch.toFixed(3),CAM.zoom.toFixed(3),
+    P.radialZoom,P.L,P.B,P.B0,P.lensLen,P.zLens,P.zScreen,P.showField,P.showTraj,P.showGlow,
+    P.order,P.particle,P.U,P.alpha,P.dvv,P.N,P.mode,
+    P.magR,P.Bc,P.beamH,P.B01,P.B02,P.gap].join('|');
+}
+function getBg(key,W,H,dpr,painter){
+  let e=bgCache[key];
+  if(!e||e.w!==W||e.h!==H||e.dpr!==dpr){
+    const cv=document.createElement('canvas');
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    const c=cv.getContext('2d');
+    c.setTransform(dpr,0,0,dpr,0,0);
+    painter(c);
+    e=bgCache[key]={cv,w:W,h:H,dpr};
+    if(Object.keys(bgCache).length>8) bgCache={};
+    bgCache[key]=e;
+  }
+  return e.cv;
+}
+function fitZR(trajs){
+  let maxR=1e-9;
+  for(const tr of trajs) for(let k=0;k<=NZ;k+=4){
+    const p=tr.pts[k];maxR=Math.max(maxR,Math.hypot(p.x,p.y));
+  }
+  return Math.min(P.radialZoom, 0.15/maxR);
+}
+function paintGrid(c,C,W){
+  c.save();c.strokeStyle='rgba(80,125,190,.13)';c.lineWidth=1;
+  for(let z=0;z<=P.L+1e-6;z+=0.05){
+    const p1=project({x:-0.014,y:-0.014,z},C), p2=project({x:0.014,y:0.014,z},C);
+    c.beginPath();c.moveTo(p1.x,p1.y);c.lineTo(p2.x,p2.y);c.stroke();
+  }
+  const o=project({x:0,y:0,z:0},C), end=project({x:0,y:0,z:P.L},C);
+  c.strokeStyle='rgba(120,170,240,.35)';c.lineWidth=1.2;c.setLineDash([5,4]);
+  c.beginPath();c.moveTo(o.x,o.y);c.lineTo(end.x,end.y);c.stroke();c.setLineDash([]);
+  c.restore();
+}
+const TRAJ_OF={A:()=>trajA,B:()=>trajB,C:()=>trajC,D:()=>trajD};
+const STAT_OF={A:()=>statsA,B:()=>statsB,C:()=>statsC,D:()=>statsD};
+const ACCENT_OF={A:'#00e5ff',B:'#ffb01f',C:'#38f29b',D:'#a78bfa'};
+function paintField(c,C,tag){
+  if(!P.showField) return;
+  if(tag==='A'){
+    for(let z=0.01;z<P.L;z+=0.045){
+      drawDisc(c,C,z,0.016,'rgba(0,180,255,.035)','rgba(0,210,255,.20)',1);
+    }
+    c.strokeStyle='rgba(0,229,255,.16)';c.lineWidth=1;
+    for(let z=0.02;z<P.L;z+=0.09){
+      c.beginPath();
+      for(let i=0;i<=32;i++){
+        const a=i/32*2*Math.PI,p=project({x:0.023*Math.cos(a),y:0.023*Math.sin(a),z},C);
+        i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);
+      }
+      c.stroke();
+    }
+  } else if(tag==='B'||tag==='D'){
+    const sig=sigmaOf(), centers=tag==='B'?[P.zLens]:[P.zLens,P.zLens+P.gap];
+    const col=tag==='B'?'255,176,31':'167,139,250';
+    for(const zL of centers){
+      for(let z=Math.max(0,zL-3*sig);z<=Math.min(P.L,zL+3*sig);z+=sig*0.55){
+        const amp=Math.exp(-0.5*((z-zL)/sig)**2);
+        drawDisc(c,C,z,0.016,`rgba(${col},${(0.03+0.10*amp).toFixed(3)})`,
+          `rgba(${col},${(0.15+0.5*amp).toFixed(2)})`,1+amp);
+      }
+      const l=project({x:0,y:-0.026,z:zL},C), r=project({x:0,y:0.026,z:zL},C);
+      c.strokeStyle=`rgba(${col},.45)`;c.lineWidth=3;
+      c.beginPath();c.moveTo(l.x,l.y);c.lineTo(r.x,r.y);c.stroke();
+    }
+  } else if(tag==='C'){
+    const R=P.magR;
+    c.save();
+    c.beginPath();
+    for(let i=0;i<=64;i++){
+      const a=i/64*2*Math.PI,p=project({x:0,y:R*Math.cos(a),z:R*Math.sin(a)},C);
+      i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);
+    }
+    c.closePath();c.fillStyle='rgba(56,242,155,.08)';c.fill();
+    c.strokeStyle='rgba(56,242,155,.75)';c.lineWidth=2;c.stroke();
+    // 磁场 ⊗ 标记
+    c.fillStyle='rgba(56,242,155,.55)';c.font='bold 13px Microsoft YaHei';
+    for(const yz of [[0.45,0],[-0.45,0],[0,0.45],[0,-0.45]]){
+      const p=project({x:0,y:R*yz[0],z:R*yz[1]},C);
+      c.fillText('⊗',p.x-5,p.y+5);
+    }
+    c.restore();
+  }
+}
+function paintTrajs(c,C,trajs,mono){
+  if(!P.showTraj) return;
+  c.save();c.globalCompositeOperation='lighter';
+  const step = trajs.length>80?3:(trajs.length>50?2:1);
+  for(let i=0;i<trajs.length;i+=step){
+    const tr=trajs[i], n=tr.pts.length-1;
+    c.beginPath();
+    for(let k=0;k<=n;k+=2){
+      const q=project(tr.pts[k],C);
+      k?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y);
+    }
+    c.strokeStyle = mono ? mono+'4d' : `hsla(${tr.em.hue},95%,62%,0.30)`;
+    c.lineWidth = mono ? 1.35 : 1.15;c.stroke();
+  }
+  c.restore();
+}
+function paintGlow(c,C,pt,rms,scale){
+  if(!P.showGlow) return;
+  const hit=project(pt,C);
+  const rad=Math.max(6, Math.min(72, rms*scale*C.focal/1.2 + 5));
+  const gr=c.createRadialGradient(hit.x,hit.y,0,hit.x,hit.y,rad*2.2);
+  gr.addColorStop(0,'rgba(255,255,255,.95)');
+  gr.addColorStop(0.18,'rgba(255,210,110,.85)');
+  gr.addColorStop(0.45,'rgba(255,80,160,.45)');
+  gr.addColorStop(0.75,'rgba(80,180,255,.18)');
+  gr.addColorStop(1,'rgba(80,180,255,0)');
+  c.save();c.globalCompositeOperation='lighter';
+  c.fillStyle=gr;c.beginPath();c.arc(hit.x,hit.y,rad*2.2,0,2*Math.PI);c.fill();
+  c.restore();
+}
+function paintScreen(c,C,st,tag){
+  if(tag==='C'){
+    const q=st.focusQ;
+    c.save();c.strokeStyle='rgba(56,242,155,.8)';c.lineWidth=1.6;
+    c.beginPath();c.arc(project({x:0,y:q.y,z:q.z},C).x,project({x:0,y:q.y,z:q.z},C).y,7,0,2*Math.PI);c.stroke();
+    c.restore();
+    paintGlow(c,C,{x:0,y:q.y,z:q.z},st.rms,CUR_ZR);
+    const sp=project({x:0,y:q.y,z:q.z},C);
+    c.save();c.fillStyle='#b8ffdf';c.font='bold 11px Microsoft YaHei';
+    c.fillText('出射聚焦点',sp.x+10,sp.y-12);c.restore();
+    return;
+  }
+  const discR=0.017;
+  drawDisc(c,C,P.zScreen,discR,'rgba(120,190,255,.055)','rgba(140,205,255,.55)',1.4);
+  drawDisc(c,C,P.zScreen,discR*0.55,null,'rgba(140,205,255,.22)',1);
+  const sp=project({x:0,y:0,z:P.zScreen},C);
+  c.save();c.fillStyle='rgba(190,225,255,.85)';c.font='bold 11px Microsoft YaHei';
+  c.fillText('光屏',sp.x-14,sp.y-discR*CUR_ZR*0.55-22);c.restore();
+  paintGlow(c,C,{x:st.cx,y:st.cy,z:P.zScreen},st.rms,CUR_ZR);
+}
+function paintFocus(c,C,st,accent,tag){
+  if(tag==='C'){
+    const fp=project({x:0,y:-P.magR,z:0},C);
+    c.save();c.strokeStyle=accent;c.lineWidth=1.4;c.setLineDash([3,3]);
+    c.beginPath();c.arc(fp.x,fp.y,10,0,2*Math.PI);c.stroke();c.setLineDash([]);
+    c.font='bold 11px Microsoft YaHei';
+    const tw=c.measureText('理论汇聚点').width;
+    c.fillStyle='rgba(8,18,38,.86)';c.fillRect(fp.x+10,fp.y-9,tw+8,17);
+    c.fillStyle=accent;c.fillText('理论汇聚点',fp.x+14,fp.y+4);c.restore();
+    return;
+  }
+  if(tag==='D'){
+    const info=paraxialLensInfo(fieldDouble,null);
+    if(info.firstZ && info.firstZ<P.L){
+      const p1=project({x:0,y:0,z:info.firstZ},C);
+      c.save();c.strokeStyle='rgba(167,139,250,.55)';c.lineWidth=1.2;c.setLineDash([2,3]);
+      c.beginPath();c.arc(p1.x,p1.y,7,0,2*Math.PI);c.stroke();c.setLineDash([]);
+      c.fillStyle='rgba(167,139,250,.85)';c.font='bold 10px Microsoft YaHei';
+      c.fillText('中间像',p1.x+10,p1.y-7);c.restore();
+    }
+  }
+  if(st.theory===null||st.theory<=0||st.theory>=P.L) return;
+  const fp=project({x:0,y:0,z:st.theory},C);
+  c.save();c.strokeStyle=accent;c.lineWidth=1.4;c.setLineDash([3,3]);
+  c.beginPath();c.arc(fp.x,fp.y,9,0,2*Math.PI);c.stroke();c.setLineDash([]);
+  c.fillStyle=accent;c.font='bold 11px Microsoft YaHei';
+  c.fillText('理论焦点',fp.x+12,fp.y-8);c.restore();
+}
+function paintArrow(c,C,tag,accent){
+  if(tag==='C'){
+    const a=project({x:0,y:P.beamH/100*P.magR*0.8,z:-P.magR-0.05},C);
+    const b=project({x:0,y:P.beamH/100*P.magR*0.8,z:-P.magR-0.005},C);
+    c.save();c.strokeStyle='#ff6b6b';c.fillStyle='#ff6b6b';c.lineWidth=2;
+    c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+    const ang=Math.atan2(b.y-a.y,b.x-a.x);
+    c.beginPath();c.moveTo(b.x,b.y);
+    c.lineTo(b.x-8*Math.cos(ang-0.45),b.y-8*Math.sin(ang-0.45));
+    c.lineTo(b.x-8*Math.cos(ang+0.45),b.y-8*Math.sin(ang+0.45));
+    c.closePath();c.fill();
+    c.font='bold 12px Microsoft YaHei';c.fillText('平行电子束',a.x-6,a.y-12);
+    c.fillStyle=accent;c.fillText('Bc ⊗',project({x:0,y:0,z:0},C).x+8,project({x:0,y:0,z:0},C).y-8);
+    c.restore();
+    return;
+  }
+  const src=project({x:0,y:0,z:0},C), arrowEnd=project({x:0,y:0,z:-0.035},C);
+  c.save();c.strokeStyle='#ff6b6b';c.fillStyle='#ff6b6b';c.lineWidth=2;
+  c.beginPath();c.moveTo(src.x,src.y);c.lineTo(arrowEnd.x,arrowEnd.y);c.stroke();
+  const ang=Math.atan2(arrowEnd.y-src.y,arrowEnd.x-src.x);
+  c.beginPath();c.moveTo(arrowEnd.x,arrowEnd.y);
+  c.lineTo(arrowEnd.x-9*Math.cos(ang-0.45),arrowEnd.y-9*Math.sin(ang-0.45));
+  c.lineTo(arrowEnd.x-9*Math.cos(ang+0.45),arrowEnd.y-9*Math.sin(ang+0.45));
+  c.closePath();c.fill();
+  c.font='bold 12px Microsoft YaHei';c.fillText('E 加速电场',arrowEnd.x-24,arrowEnd.y-10);
+  c.fillStyle=accent;c.font='bold 13px Microsoft YaHei';
+  c.fillText(tag==='A'?'B →':tag==='D'?'Bz₁ + Bz₂':'Bz(z)',src.x+14,src.y+26);
+  c.restore();
+}
+function paintParticles(c,C,trajs,mono){
+  const cycle=P.L/vRef();
+  c.save();c.globalCompositeOperation='lighter';
+  c.lineCap='round';c.lineJoin='round';
+  for(const tr of trajs){
+    let t;
+    if(P.pulse){ t=simTime % (tr.totalT*1.25); if(t>tr.totalT) continue; }
+    else { t=(simTime + tr.em.seed*tr.totalT) % tr.totalT; }
+    const p0=sampleAtT(tr,t), s0=project(p0,C);
+    c.beginPath();
+    for(let j=0;j<=12;j++){
+      const tj=t-j*tr.totalT*0.011;
+      if(tj<0) break;
+      const sj=project(sampleAtT(tr,tj),C);
+      j?c.lineTo(sj.x,sj.y):c.moveTo(sj.x,sj.y);
+    }
+    c.strokeStyle = mono ? mono+'99' : `hsla(${tr.em.hue},100%,68%,0.60)`;
+    c.lineWidth=1.7;c.stroke();
+    const hue = mono ? null : tr.em.hue;
+    const gr=c.createRadialGradient(s0.x,s0.y,0,s0.x,s0.y,5.5);
+    gr.addColorStop(0, mono? mono : `hsla(${hue},100%,88%,1)`);
+    gr.addColorStop(0.35, mono? mono+'88' : `hsla(${hue},100%,65%,0.55)`);
+    gr.addColorStop(1, mono? mono+'00' : `hsla(${hue},100%,55%,0)`);
+    c.fillStyle=gr;c.beginPath();c.arc(s0.x,s0.y,5.5,0,2*Math.PI);c.fill();
+  }
+  c.restore();
+}
+function setZR(tag,trajs){
+  CUR_ZR = tag==='C' ? 1 : fitZR(trajs);
+}
+function frameCam(W,H,tag,view){
+  return tag==='C' ? camBasis(W,H,tag,0,2*(P.magR+0.05)) : camBasis(W,H,view);
+}
+function drawScene(cv, tag, view, opts={}){
+  const mono = opts.mono||null;
+  const overlayPass = opts.overlayPass||false;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const rect=cv.getBoundingClientRect(), W=rect.width, H=rect.height;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  }
+  const c=cv.getContext('2d');
+  c.setTransform(dpr,0,0,dpr,0,0);
+  const trajs=TRAJ_OF[tag](), st=STAT_OF[tag](), accent=ACCENT_OF[tag];
+  setZR(tag,trajs);
+  const C=frameCam(W,H,tag,view);
+  if(overlayPass){
+    paintTrajs(c,C,trajs,mono);
+    paintFocus(c,C,st,accent,tag);
+    paintParticles(c,C,trajs,mono);
+    return;
+  }
+  const key=sceneKey(tag,W,H,dpr,view,mono);
+  const bg=getBg(key,W,H,dpr,bgCtx=>{
+    setZR(tag,trajs);
+    paintGrid(bgCtx,C,W);
+    paintField(bgCtx,C,tag);
+    paintFocus(bgCtx,C,st,accent,tag);
+    paintTrajs(bgCtx,C,trajs,mono);
+    paintScreen(bgCtx,C,st,tag);
+    paintArrow(bgCtx,C,tag,accent);
+  });
+  setZR(tag,trajs);
+  c.clearRect(0,0,W,H);
+  c.drawImage(bg,0,0,W,H);
+  paintParticles(c,C,trajs,mono);
+  if(!overlayPass){
+    let html;
+    if(tag==='C'){
+      html=`<div class="badge">出射点 RMS <b style="color:var(--green)">${fmtMM(st.rms)}</b></div>`+
+        `<div class="badge">r / R <b>${st.ratio.toFixed(3)}</b></div>`+
+        `<div class="badge">理论 Bc <b>${st.BcTheory.toFixed(2)} mT</b></div>`+
+        `<div class="badge">${Math.abs(st.ratio-1)<0.03?'✓ 平行束精确聚焦':'偏离 r=R 条件'}</div>`;
+    } else {
+      html=`<div class="badge">屏上亮斑 RMS <b>${fmtMM(st.rms)}</b></div>`+
+        `<div class="badge">模拟焦点 <b>${fmtLen(st.focusZ)}</b></div>`+
+        `<div class="badge">理论焦点 <b>${st.theory?fmtLen(st.theory):'虚像/不聚焦'}</b></div>`+
+        `<div class="badge">${st.extra}</div>`+
+        `<div class="badge">径向显示 <b>${CUR_ZR.toFixed(1)}×</b>${CUR_ZR<P.radialZoom?'（自适应）':''}</div>`;
+    }
+    setHUD('hud'+tag,html);
+  }
+}
+
+let globalView='iso';
+function render(){
+  const wrap=$('canvasWrap'), n=P.schemes.length;
+  wrap.className='canvases '+(n===1?'solo':n===2?'duo':n===3?'triple':'quad');
+  for(const s of ['A','B','C','D']) $('card'+s).style.display=P.schemes.includes(s)?'block':'none';
+  if(P.mode==='overlay' && P.schemes.includes('A') && P.schemes.includes('B')){
+    wrap.className='canvases solo';
+    $('cardC').style.display='none';$('cardD').style.display='none';
+    drawScene($('cvA'),'A',globalView,{mono:'#00e5ff'});
+    drawScene($('cvA'),'B',globalView,{mono:'#ffb01f',overlayPass:true});
+    setHUD('hudA',
+      `<div class="badge">A 亮斑 <b style="color:var(--cyan)">${fmtMM(statsA.rms)}</b></div>`+
+      `<div class="badge">B 亮斑 <b style="color:var(--amber)">${fmtMM(statsB.rms)}</b></div>`+
+      `<div class="badge">A 焦点 <b>${fmtLen(statsA.theory||statsA.focusZ)}</b></div>`+
+      `<div class="badge">B 焦点 <b>${fmtLen(statsB.focusZ)}</b></div>`);
+    return;
+  }
+  for(const s of P.schemes) drawScene($('cv'+s),s,globalView);
+}
+
+/* ===================== 参数扫描曲线 ===================== */
+function scanRMS(tag, paramName, val){
+  const s=spec(), qabs=Math.abs(s.q), v0=Math.sqrt(2*qabs*P.U/s.m);
+  const scaleB = paramName==='B' ? val : 1;
+  const B = P.B/1000*scaleB;
+  const B0= P.B0/1000*scaleB;
+  const U = paramName==='U' ? val : P.U;
+  const vz0=Math.sqrt(2*qabs*U/s.m);
+  const rays=18, dz=P.L/120, qm=s.q/s.m;
+  const sig=sigmaOf(), zL=P.zLens, z2=P.zLens+P.gap;
+  const field = z=>{
+    if(tag==='D'){
+      const a=P.B01/1000*scaleB*Math.exp(-0.5*((z-zL)/sig)**2);
+      const b=P.B02/1000*scaleB*Math.exp(-0.5*((z-z2)/sig)**2);
+      return {Bz:a+b,dBz:-(z-zL)/(sig*sig)*a-(z-z2)/(sig*sig)*b};
+    }
+    const Bv=B0*Math.exp(-0.5*((z-zL)/sig)**2);
+    return {Bz:Bv,dBz:-(z-zL)/(sig*sig)*Bv};
+  };
+  let sum=0;
+  for(let i=0;i<rays;i++){
+    const phi=i*2.399963229728653, alpha=P.alpha*Math.PI/180*Math.sqrt((i+.5)/rays);
+    const dv=(i%2?1:-1)*P.dvv/100*0.7;
+    const vz=vz0*(1+dv), vp=vz*Math.tan(alpha);
+    let x,y,z,t;
+    if(tag==='A'){
+      const om=qabs*B/s.m, rc=vp/om, th=om*P.zScreen/vz;
+      x=rc*(Math.sin(th+phi)-Math.sin(phi)); y=-rc*(Math.cos(th+phi)-Math.cos(phi));
+    } else {
+      x=0;y=0;z=0;let vx=vp*Math.cos(phi),vy=vp*Math.sin(phi),vvz=vz;t=0;
+      const nSteps=Math.round(P.zScreen/dz), dt=(P.zScreen/nSteps)/vvz;
+      for(let k=0;k<nSteps;k++){
+        const a1=accel(x,y,z,vx,vy,vvz,qm,field);
+        const x2=x+vx*dt/2,y2=y+vy*dt/2,z2=z+vvz*dt/2,vx2=vx+a1[0]*dt/2,vy2=vy+a1[1]*dt/2,vz2=vvz+a1[2]*dt/2;
+        const a2=accel(x2,y2,z2,vx2,vy2,vz2,qm,field);
+        x+=vx2*dt;y+=vy2*dt;z+=vz2*dt;vx+=a2[0]*dt;vy+=a2[1]*dt;vvz+=a2[2]*dt;t+=dt;
+      }
+    }
+    sum+=x*x+y*y;
+  }
+  return Math.sqrt(sum/rays);
+}
+function drawScan(){
+  const cv=$('cvScan'), dpr=Math.min(window.devicePixelRatio||1,2);
+  const rect=cv.getBoundingClientRect(), W=rect.width||290, H=rect.height||168;
+  cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const pad={l:34,r:10,t:12,b:24}, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const xs = P.scanX==='B' ? Array.from({length:44},(_,i)=>0.4+i*1.6/43) : Array.from({length:44},(_,i)=>200+i*3800/43);
+  const cur = P.scanX==='B'?1:P.U;
+  const valA=xs.map(k=>scanRMS('A',P.scanX,k)), valB=xs.map(k=>scanRMS('B',P.scanX,k));
+  const valC=xs.map(k=>{
+    const Bc=P.Bc/1000*k, r=vRef()/omegaOf(Bc);
+    return Math.abs(r/P.magR-1)*P.magR*(P.beamH/100)*0.7;
+  });
+  const valD=xs.map(k=>scanRMS('D',P.scanX,k));
+  const ymax=Math.max(0.001, ...valA, ...valB, ...valC, ...valD)*1.12;
+  const X=v=>pad.l+(P.scanX==='B'?(v-0.4)/1.6:(v-200)/3800)*iw;
+  const Y=v=>pad.t+ih-(v/ymax)*ih;
+  // 网格
+  c.strokeStyle='rgba(100,140,200,.16)';c.lineWidth=1;c.font='10px Microsoft YaHei';c.fillStyle='#7f9bc4';
+  for(let i=0;i<=4;i++){
+    const y=pad.t+ih*i/4;
+    c.beginPath();c.moveTo(pad.l,y);c.lineTo(W-pad.r,y);c.stroke();
+    c.fillText((ymax*(1-i/4)*1000).toFixed(1),3,y+3);
+  }
+  c.fillText('mm',3,pad.t-3);
+  c.fillText(P.scanX==='B'?'0.4×':'200V',pad.l,H-7);
+  c.fillText(P.scanX==='B'?'2.0×':'4000V',W-pad.r-32,H-7);
+  // 曲线
+  const plot=(vals,color)=>{
+    c.beginPath();
+    vals.forEach((v,i)=>{const x=X(xs[i]),y=Y(v);i?c.lineTo(x,y):c.moveTo(x,y);});
+    c.strokeStyle=color;c.lineWidth=2.2;c.stroke();
+  };
+  plot(valA,'#00e5ff');plot(valB,'#ffb01f');plot(valC,'#38f29b');plot(valD,'#a78bfa');
+  // 当前工作点
+  c.setLineDash([3,3]);c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1;
+  c.beginPath();c.moveTo(X(cur),pad.t);c.lineTo(X(cur),pad.t+ih);c.stroke();c.setLineDash([]);
+  [[statsA.rms,'#00e5ff'],[statsB.rms,'#ffb01f'],[statsC.rms,'#38f29b'],[statsD.rms,'#a78bfa']].forEach(([v,col])=>{
+    c.fillStyle=col;c.beginPath();c.arc(X(cur),Y(v),4,0,2*Math.PI);c.fill();
+  });
+}
+function updateMetrics(){
+  const a=statsA,b=statsB,c=statsC,d=statsD;
+  const Lf=LfOf(P.B/1000), f=lensFocal(P.B0/1000);
+  const dInfo=paraxialLensInfo(fieldDouble,null);
+  $('metrics').innerHTML =
+    `<div class="metric"><span>电子轴向速度 v∥</span><b>${(vRef()/1e7).toFixed(2)}×10⁷ m/s</b></div>`+
+    `<div class="metric"><span>回旋周期 T</span><b>${(2*Math.PI/omegaOf(P.B/1000)*1e9).toFixed(2)} ns</b></div>`+
+    `<div class="metric"><span>A 聚焦距离 L₁</span><b style="color:var(--cyan)">${fmtLen(Lf)}</b></div>`+
+    `<div class="metric"><span>B 有效焦距 f_eff（薄透镜 ${fmtLen(f)}）</span><b style="color:var(--amber)">${fmtLen(paraxialLensInfo(fieldSingle,P.B0/1000).fEff)}</b></div>`+
+    `<div class="metric"><span>C 轨道半径 / 磁场半径</span><b style="color:var(--green)">${c.ratio.toFixed(3)}</b></div>`+
+    `<div class="metric"><span>D 系统放大率 M</span><b style="color:var(--purple)">${dInfo.mag?dInfo.mag.toFixed(2):'—'}</b></div>`+
+    `<div class="metric"><span>A 亮斑 RMS</span><b style="color:var(--cyan)">${fmtMM(a.rms)}</b></div>`+
+    `<div class="metric"><span>B 亮斑 RMS</span><b style="color:var(--amber)">${fmtMM(b.rms)}</b></div>`+
+    `<div class="metric"><span>C 出射点 RMS</span><b style="color:var(--green)">${fmtMM(c.rms)}</b></div>`+
+    `<div class="metric"><span>D 亮斑 RMS</span><b style="color:var(--purple)">${fmtMM(d.rms)}</b></div>`;
+  $('conclusion').innerHTML =
+    `<b>四种方案对照：</b>A 靠回旋周期与速率无关实现周期性复聚焦（L₁∝√U/B）；`+
+    `B 靠 ∫Bz²dz 折聚焦（f∝U/B₀²l，对磁场波动更敏感）；`+
+    `C 靠轨道半径 r=mv/(|q|Bc)=R 实现平行束在圆顶点会聚（高考经典磁聚焦）；`+
+    `D 用两级磁透镜级联成像，总放大率 M=M₁·M₂，是电子显微镜的基本结构。`+
+    `<br><b>课堂建议：</b>点「✨ 全部显示」同屏观察；把 Δv/v 从 0% 调到 12%，比较四种方案的束斑展宽；`+
+    `方案 C 点「自动满足 r=R 聚焦」可一键验证平行束会聚。`;
+}
+
+/* ===================== 交互绑定 ===================== */
+const BIND = [
+  ['sSpeed','vSpeed',v=>{P.speed=+v;return (+v).toFixed(1)+'×';}],
+  ['sZoom','vZoom',v=>{P.radialZoom=+v;return (+v)+'×';}],
+  ['sU','vU',v=>{P.U=+v;return (+v)+' V';}],
+  ['sAlpha','vAlpha',v=>{P.alpha=+v;return (+v)+'°';}],
+  ['sDvv','vDvv',v=>{P.dvv=+v;return (+v)+'%';}],
+  ['sN','vN',v=>{P.N=+v;return (+v);}],
+  ['sL','vL',v=>{P.L=(+v)/100;return (+v)+' cm';}],
+  ['sZs','vZs',v=>{P.zScreen=(+v)/100;return (+v)+' cm';}],
+  ['sB','vB',v=>{P.B=+v;return (+v).toFixed(1)+' mT';}],
+  ['sOrder','vOrder',v=>{P.order=+v;return (+v)+' 阶';}],
+  ['sB0','vB0',v=>{P.B0=+v;return (+v).toFixed(1)+' mT';}],
+  ['sLl','vLl',v=>{P.lensLen=(+v)/100;return (+v)+' cm';}],
+  ['sZl','vZl',v=>{P.zLens=(+v)/100;return (+v)+' cm';}],
+  ['sMagR','vMagR',v=>{P.magR=(+v)/100;return (+v)+' cm';}],
+  ['sBc','vBc',v=>{P.Bc=+v;return (+v).toFixed(2)+' mT';}],
+  ['sBeamH','vBeamH',v=>{P.beamH=+v;return (+v)+'%';}],
+  ['sB01','vB01',v=>{P.B01=+v;return (+v).toFixed(1)+' mT';}],
+  ['sB02','vB02',v=>{P.B02=+v;return (+v).toFixed(1)+' mT';}],
+  ['sGap','vGap',v=>{P.gap=(+v)/100;return (+v)+' cm';}]
+];
+BIND.forEach(([sid,vid,fn])=>{
+  const el=$(sid);
+  el.addEventListener('input',()=>{
+    $(vid).textContent=fn(el.value);
+    if(sid==='sSpeed'||sid==='sZoom') return;
+    // 光屏不超过轴长
+    P.zScreen=Math.min(P.zScreen,P.L);
+    $('sZs').value=(P.zScreen*100).toFixed(1);$('vZs').textContent=(P.zScreen*100).toFixed(1)+' cm';
+    recompute();
+  });
+});
+$('selPart').addEventListener('change',e=>{P.particle=e.target.value;$('vPart').textContent=spec().name;recompute();});
+
+$('btnPlay').addEventListener('click',()=>{
+  P.playing=!P.playing;$('btnPlay').textContent=P.playing?'⏸ 暂停':'▶ 播放';
+  $('btnPlay').className='btn '+(P.playing?'primary':'pause');
+});
+$('btnPulse').addEventListener('click',()=>{
+  P.pulse=!P.pulse;simTime=0;
+  $('btnPulse').textContent=P.pulse?'🌊 连续发射':'⚡ 脉冲发射';
+  $('btnPulse').className='btn '+(P.pulse?'primary':'');
+});
+function alignTo(z){
+  P.zScreen=clamp(z,0.03,P.L);
+  $('sZs').value=(P.zScreen*100).toFixed(1);$('vZs').textContent=(P.zScreen*100).toFixed(1)+' cm';
+  recompute();
+}
+$('btnAlignA').addEventListener('click',()=>alignTo(statsA.theory||LfOf(P.B/1000)));
+$('btnAlignB').addEventListener('click',()=>alignTo(statsB.theory||statsB.focusZ));
+let alignCTimer=null;
+function autoAlignC(){
+  // 若 C 未显示，自动打开 C 视图
+  if(!P.schemes.includes('C')){
+    P.schemes=[...P.schemes,'C'].sort();
+    [...$('schemeChips').children].forEach(c=>c.classList.toggle('on',
+      c.dataset.scheme==='ALL' ? P.schemes.length===4 : P.schemes.includes(c.dataset.scheme)));
+    render();
+  }
+  // 一键精确会聚：速度离散归零，消除纵向色散
+  if(P.dvv!==0){ P.dvv=0; $('sDvv').value='0'; $('vDvv').textContent='0%'; }
+  // 理论条件：r = mv/(|q|Bc) = R
+  const theory=vRef()/(omegaOf(1)*P.magR)*1000;
+  const s=$('sBc');
+  s.min=Math.min(0.5,Math.floor(theory*0.4*10)/10).toFixed(1);
+  s.max=Math.max(6,Math.ceil(theory*1.4*10)/10).toFixed(1);
+  s.step='0.001';
+  P.Bc=Math.round(theory*1000)/1000;
+  s.value=P.Bc.toFixed(3);
+  $('vBc').textContent=P.Bc.toFixed(2)+' mT';
+  recompute();
+  const btns=document.querySelectorAll('.btnAlignC');
+  btns.forEach(b=>{
+    b.classList.add('flash');
+    if(!b.dataset.orig) b.dataset.orig=b.textContent;
+    b.textContent='✓ r/R = '+statsC.ratio.toFixed(3)+' 已对准';
+  });
+  clearTimeout(alignCTimer);
+  alignCTimer=setTimeout(()=>btns.forEach(b=>{
+    b.classList.remove('flash');
+    if(b.dataset.orig) b.textContent=b.dataset.orig;
+  }),1600);
+}
+document.querySelectorAll('.btnAlignC').forEach(b=>b.addEventListener('click',autoAlignC));
+$('schemeChips').addEventListener('click',e=>{
+  const t=e.target.closest('.chip');if(!t)return;
+  const key=t.dataset.scheme;
+  if(key==='ALL') P.schemes=['A','B','C','D'];
+  else {
+    if(P.schemes.includes(key)){
+      if(P.schemes.length===1) return;
+      P.schemes=P.schemes.filter(x=>x!==key);
+    } else P.schemes=[...P.schemes,key].sort();
+  }
+  [...$('schemeChips').children].forEach(c=>c.classList.toggle('on',
+    c.dataset.scheme==='ALL' ? P.schemes.length===4 : P.schemes.includes(c.dataset.scheme)));
+  render();
+});
+$('optChips').addEventListener('click',e=>{
+  const t=e.target.closest('.chip');if(!t)return;
+  t.classList.toggle('on');
+  P.showTraj=$('optChips').children[0].classList.contains('on');
+  P.showField=$('optChips').children[1].classList.contains('on');
+  P.showGlow=$('optChips').children[2].classList.contains('on');
+});
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  P.mode=t.dataset.v;
+  $('cardA').querySelector('.tag').textContent=P.mode==='overlay'
+    ? '叠加视图 · 匀强场 A（青） / 短磁透镜 B（橙）'
+    : '方案 A · 匀强轴向磁场（周期螺旋聚焦）';
+  render();
+}));
+const ANGLES = {
+  iso:{yaw:-1.35,pitch:0.28},
+  side:{yaw:-Math.PI/2,pitch:0.16},
+  top:{yaw:-Math.PI/2,pitch:1.45},
+  end:{yaw:0,pitch:0}
+};
+$('angleChips').addEventListener('click',e=>{
+  const t=e.target.closest('.chip');if(!t)return;
+  [...$('angleChips').children].forEach(c=>c.classList.remove('on'));t.classList.add('on');
+  globalView=t.dataset.angle;
+  Object.assign(CAM,ANGLES[globalView]);render();
+});
+$('scanChips').addEventListener('click',e=>{
+  const t=e.target.closest('.chip');if(!t)return;
+  [...$('scanChips').children].forEach(c=>c.classList.remove('on'));t.classList.add('on');
+  P.scanX=t.dataset.scan;$('scanTitle').textContent=P.scanX==='B'?'磁场倍率 k':'加速电压 U';drawScan();
+});
+const PRESETS = {
+  default:{U:1000,alpha:8,dvv:4,N:48,L:.45,zScreen:.170,B:4.0,order:1,B0:6.6,lensLen:.04,zLens:.10,
+    magR:.06,Bc:1.78,beamH:85,B01:6.6,B02:9.0,gap:.18},
+  chroma:{U:1000,alpha:10,dvv:12,N:56,L:.45,zScreen:.170,B:4.0,order:1,B0:6.6,lensLen:.04,zLens:.10,
+    magR:.06,Bc:1.78,beamH:85,B01:6.6,B02:9.0,gap:.18},
+  strong:{U:2000,alpha:8,dvv:3,N:48,L:.45,zScreen:.12,B:7.0,order:1,B0:9.0,lensLen:.04,zLens:.10,
+    magR:.06,Bc:3.55,beamH:85,B01:9.0,B02:9.0,gap:.12},
+  pulse:{U:1000,alpha:10,dvv:0,N:48,L:.45,zScreen:.170,B:4.0,order:2,B0:6.6,lensLen:.04,zLens:.10,
+    magR:.06,Bc:1.78,beamH:85,B01:6.6,B02:6.6,gap:.12}
+};
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+  Object.assign(P,PRESETS[b.dataset.preset]);
+  if(b.dataset.preset==='pulse'&&!P.pulse) $('btnPulse').click();
+  syncUI();recompute();
+}));
+function syncUI(){
+  $('vPart').textContent=spec().name;$('selPart').value=P.particle;
+  BIND.forEach(([sid,vid,fn])=>{
+    const key={sSpeed:'speed',sZoom:'radialZoom',sU:'U',sAlpha:'alpha',sDvv:'dvv',
+      sN:'N',sL:'L',sZs:'zScreen',sB:'B',sOrder:'order',sB0:'B0',sLl:'lensLen',sZl:'zLens',
+      sMagR:'magR',sBc:'Bc',sBeamH:'beamH',sB01:'B01',sB02:'B02',sGap:'gap'}[sid];
+    const scale = ['sL','sZs','sLl','sZl','sMagR','sGap'].includes(sid)?100:1;
+    $(sid).value=P[key]*scale;
+    $(vid).textContent=fn($(sid).value);
+  });
+}
+$('btnReset').addEventListener('click',()=>{Object.assign(P,PRESETS.default);syncUI();recompute();});
+$('btnFull').addEventListener('click',()=>{
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+});
+// 拖拽旋转 + 滚轮缩放
+['cvA','cvB','cvC','cvD'].forEach(id=>{
+  const cv=$(id);let down=false,px=0,py=0;
+  cv.addEventListener('pointerdown',e=>{down=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{
+    if(!down)return;
+    CAM.yaw += (e.clientX-px)*0.008;
+    CAM.pitch = clamp(CAM.pitch+(e.clientY-py)*0.006,-0.9,1.4);
+    px=e.clientX;py=e.clientY;render();
+  });
+  cv.addEventListener('pointerup',()=>down=false);
+  cv.addEventListener('wheel',e=>{e.preventDefault();CAM.zoom=clamp(CAM.zoom*(e.deltaY>0?0.92:1.08),0.4,3);render();},{passive:false});
+});
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();$('btnPlay').click();}
+  if(e.key==='r'||e.key==='R'){simTime=0;}
+});
+window.addEventListener('resize',()=>{render();drawScan();});
+
+/* ===================== 主循环：固定步长 30 FPS，匀速无跳帧闪烁 ===================== */
+let lastDraw=0;
+const FRAME_MS=1000/30;
+function loop(now){
+  requestAnimationFrame(loop);
+  if(now-lastDraw < FRAME_MS-1) return;
+  lastDraw=now;
+  const cycle=P.L/vRef();
+  if(P.playing) simTime += (1/30)*(cycle/2.6)*P.speed;
+  render();
+}
+if(location.search.includes('all=1')) P.schemes=['A','B','C','D'];
+recompute();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
