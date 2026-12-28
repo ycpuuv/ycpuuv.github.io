@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>磁场中带电粒子的圆运动 · 三种典型模拟（高三一轮复习）</title>
+<style>
+:root{
+  --bg:#0e1117; --panel:#161b25; --panel2:#1d2432; --line:#2a3242;
+  --fg:#e8ecf4; --muted:#94a3b8; --dim:#64748b;
+  --blue:#4f8cff; --blue-d:#2f5fb0;
+  --teal:#22d3ee; --amber:#fbbf24; --coral:#fb7185; --green:#4ade80;
+  --purple:#a78bfa; --pink:#f472b6;
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--fg);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  font-size:14px; line-height:1.6; overflow:hidden;
+}
+#app{display:flex; height:100vh; width:100vw}
+
+/* ============ 左侧控制栏 ============ */
+#sidebar{
+  width:330px; flex:none; background:var(--panel);
+  border-right:1px solid var(--line); display:flex; flex-direction:column;
+  overflow-y:auto; overflow-x:hidden;
+}
+#sidebar::-webkit-scrollbar{width:8px}
+#sidebar::-webkit-scrollbar-thumb{background:#2f3947;border-radius:4px}
+#sidebar::-webkit-scrollbar-track{background:transparent}
+
+.brand{padding:16px 18px 14px; border-bottom:1px solid var(--line)}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px}
+.brand .sub{font-size:11.5px;color:var(--dim);margin-top:3px}
+
+.tabs{display:flex;gap:0;padding:0;background:var(--panel2);border-bottom:1px solid var(--line)}
+.tab{
+  flex:1; padding:11px 4px; text-align:center; font-size:13px; cursor:pointer;
+  border:none; background:transparent; color:var(--muted); font-weight:600;
+  border-bottom:2px solid transparent; transition:.15s; font-family:inherit;
+}
+.tab:hover{color:var(--fg);background:rgba(255,255,255,.03)}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue);background:rgba(79,140,255,.08)}
+
+.panel{padding:14px 18px;border-bottom:1px solid var(--line)}
+.panel h3{
+  font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;
+  letter-spacing:1.2px;margin-bottom:11px; display:flex;align-items:center;gap:7px;
+}
+.panel h3::before{content:"";width:3px;height:11px;background:var(--blue);border-radius:2px}
+
+/* 滑块 */
+.field{margin-bottom:13px}
+.field:last-child{margin-bottom:0}
+.field label{
+  display:flex; justify-content:space-between; align-items:baseline;
+  font-size:12.5px; color:var(--muted); margin-bottom:6px;
+}
+.field .val{
+  font-family:"SF Mono",Menlo,Consolas,monospace; font-size:12.5px;
+  color:var(--teal); font-weight:600;
+}
+.field .hint{font-size:10.5px;color:var(--dim);margin-top:3px;line-height:1.4}
+
+input[type=range]{
+  -webkit-appearance:none; appearance:none; width:100%; height:5px;
+  background:var(--panel2); border-radius:3px; outline:none; cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:16px;height:16px;border-radius:50%;
+  background:var(--blue); cursor:pointer; border:2px solid var(--panel);
+  box-shadow:0 0 0 1px var(--blue); transition:.12s;
+}
+input[type=range]::-webkit-slider-thumb:hover{background:var(--blue-d);box-shadow:0 0 0 3px rgba(79,140,255,.25)}
+input[type=range]::-moz-range-thumb{
+  width:15px;height:15px;border-radius:50%;background:var(--blue);
+  cursor:pointer;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--blue);
+}
+
+select, input[type=number]{
+  width:100%; padding:7px 9px; background:var(--panel2); color:var(--fg);
+  border:1px solid var(--line); border-radius:6px; font-size:12.5px;
+  font-family:inherit; cursor:pointer;
+}
+select:focus,input[type=number]:focus{outline:none;border-color:var(--blue)}
+input[type=number]{cursor:text;font-family:"SF Mono",Menlo,monospace}
+
+/* 按钮 */
+.btn{
+  padding:8px 12px; background:var(--panel2); color:var(--fg);
+  border:1px solid var(--line); border-radius:6px; font-size:12.5px;
+  cursor:pointer; font-family:inherit; font-weight:500; transition:.13s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:hover{background:#263044;border-color:#3a465a}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-d)}
+.btn.on{background:rgba(79,140,255,.16);border-color:var(--blue);color:var(--blue)}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:0}
+
+/* 开关 */
+.switch{display:flex;align-items:center;justify-content:space-between;padding:6px 0;cursor:pointer}
+.switch span{font-size:12.5px;color:var(--muted)}
+.toggle{
+  width:34px;height:19px;border-radius:10px;background:var(--panel2);
+  border:1px solid var(--line); position:relative; transition:.18s; flex:none;
+}
+.toggle::after{
+  content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;
+  border-radius:50%;background:var(--dim);transition:.18s;
+}
+.switch.on .toggle{background:rgba(79,140,255,.25);border-color:var(--blue)}
+.switch.on .toggle::after{transform:translateX(15px);background:var(--blue)}
+
+/* 情形切换 */
+.cases{display:flex;flex-direction:column;gap:6px}
+.case{
+  padding:9px 11px; border:1px solid var(--line); border-radius:7px;
+  cursor:pointer; transition:.13s; background:var(--panel2);
+}
+.case:hover{border-color:#3d4a5e}
+.case.on{border-color:var(--blue);background:rgba(79,140,255,.1)}
+.case .ct{font-size:12.5px;font-weight:600;margin-bottom:2px}
+.case .cd{font-size:10.5px;color:var(--dim);line-height:1.45}
+
+/* 结果读数 */
+.readout{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:12px}
+.readout .k{color:var(--muted)}
+.readout .v{
+  font-family:"SF Mono",Menlo,Consolas,monospace;color:var(--amber);
+  font-weight:600;text-align:right;
+}
+.readout .v.hl{color:var(--teal)}
+.readout .v.warn{color:var(--coral)}
+
+/* 情形结论 */
+.verdict{
+  padding:10px 12px;border-radius:7px;font-size:12px;line-height:1.65;
+  background:rgba(79,140,255,.08); border:1px solid rgba(79,140,255,.28);
+  margin-bottom:11px;
+}
+.verdict b{color:var(--blue)}
+.verdict.c1{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.3)}
+.verdict.c1 b{color:var(--green)}
+.verdict.c2{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.3)}
+.verdict.c2 b{color:var(--amber)}
+.verdict.c3{background:rgba(251,113,133,.08);border-color:rgba(251,113,133,.3)}
+.verdict.c3 b{color:var(--coral)}
+
+/* ============ 主区域 ============ */
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#toolbar{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  border-bottom:1px solid var(--line); background:var(--panel); flex-wrap:wrap;
+}
+#toolbar .tb-title{font-size:13px;font-weight:600;margin-right:4px}
+.tb-btn{
+  padding:6px 12px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:6px;color:var(--fg);font-size:12.5px;cursor:pointer;
+  font-family:inherit;transition:.13s;display:inline-flex;align-items:center;gap:5px;
+}
+.tb-btn:hover{background:#263044}
+.tb-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tb-spacer{flex:1}
+.tb-stat{
+  font-size:11.5px;color:var(--dim);font-family:"SF Mono",Menlo,monospace;
+  background:var(--panel2);padding:5px 10px;border-radius:6px;border:1px solid var(--line);
+  white-space:nowrap;
+}
+
+#stage{flex:1;position:relative;min-height:0;overflow:hidden;background:#0a0d13}
+#canvas{display:block;width:100%;height:100%}
+
+/* 图例 */
+#legend{
+  position:absolute;left:14px;bottom:14px;background:rgba(22,27,37,.92);
+  border:1px solid var(--line);border-radius:8px;padding:10px 13px;
+  font-size:11.5px;backdrop-filter:blur(8px);pointer-events:none;max-width:230px;
+}
+#legend .lg{display:flex;align-items:center;gap:8px;margin-bottom:5px;color:var(--muted)}
+#legend .lg:last-child{margin-bottom:0}
+#legend .sw{width:16px;height:3px;border-radius:2px;flex:none}
+#legend .dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* 公式条 */
+#formula{
+  position:absolute;right:14px;top:14px;background:rgba(22,27,37,.92);
+  border:1px solid var(--line);border-radius:8px;padding:10px 14px;
+  backdrop-filter:blur(8px);font-size:12px;max-width:340px;
+}
+#formula .ft{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+#formula .fe{
+  font-family:"SF Mono",Menlo,Consolas,monospace;color:var(--fg);
+  line-height:1.9;font-size:12.5px;
+}
+#formula .fe em{color:var(--teal);font-style:normal;font-weight:600}
+#formula .fe u{color:var(--coral);text-decoration:none;font-weight:600}
+
+/* 例题抽屉 */
+#examples{
+  position:absolute;right:14px;bottom:14px;width:400px;max-height:calc(100% - 28px);
+  background:rgba(22,27,37,.96);border:1px solid var(--line);border-radius:10px;
+  backdrop-filter:blur(12px);display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+}
+#examples.hidden{display:none}
+.ex-head{
+  padding:11px 14px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;flex:none;
+}
+.ex-head h4{font-size:13px;font-weight:600}
+.ex-close{
+  background:none;border:none;color:var(--dim);font-size:17px;cursor:pointer;
+  line-height:1;padding:2px 6px;border-radius:4px;
+}
+.ex-close:hover{color:var(--fg);background:var(--panel2)}
+.ex-body{overflow-y:auto;padding:12px 14px;font-size:12.5px;line-height:1.75}
+.ex-body::-webkit-scrollbar{width:7px}
+.ex-body::-webkit-scrollbar-thumb{background:#2f3947;border-radius:4px}
+.ex-item{
+  padding:11px 12px;border:1px solid var(--line);border-radius:8px;
+  margin-bottom:9px;cursor:pointer;transition:.13s;background:var(--panel2);
+}
+.ex-item:hover{border-color:var(--blue);background:rgba(79,140,255,.07)}
+.ex-item .et{font-weight:600;margin-bottom:5px;font-size:12.5px;color:var(--fg)}
+.ex-item .ed{font-size:11.5px;color:var(--muted);line-height:1.6}
+.ex-item .tag{
+  display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;
+  background:rgba(79,140,255,.16);color:var(--blue);margin-right:6px;font-weight:600;
+}
+.ex-detail{
+  padding:12px;border:1px solid var(--blue);border-radius:8px;
+  background:rgba(79,140,255,.07);margin-bottom:9px;
+}
+.ex-detail .q{font-size:12.5px;line-height:1.8;margin-bottom:9px}
+.ex-detail .q b{color:var(--blue)}
+.ex-detail .ans{
+  padding:9px 11px;background:rgba(74,222,128,.09);border-left:3px solid var(--green);
+  border-radius:0 6px 6px 0;font-size:12px;line-height:1.75;margin-bottom:8px;
+}
+.ex-detail .ans .lab{font-weight:700;color:var(--green);font-size:11px;letter-spacing:.5px}
+.ex-detail .sol{font-size:11.5px;color:var(--muted);line-height:1.8}
+.ex-detail .sol .lab{font-weight:700;color:var(--amber);font-size:11px}
+
+/* 题库抽屉（主内容区底部） */
+#qbank{
+  border-top:1px solid var(--line);background:var(--panel);flex:none;
+  max-height:290px;display:flex;flex-direction:column;
+}
+#qbank.collapsed{display:none}
+.qb-head{
+  padding:9px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  user-select:none;flex:none;
+}
+.qb-head:hover{background:var(--panel2)}
+.qb-head h3{
+  font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;
+  letter-spacing:1.2px;margin:0;display:flex;align-items:center;gap:7px;
+}
+.qb-head h3::before{content:"";width:3px;height:11px;background:var(--amber);border-radius:2px}
+.qb-head .cnt{font-size:11px;color:var(--dim);font-family:monospace}
+.qb-toggle{margin-left:auto;color:var(--dim);font-size:11px;transition:.2s}
+.qb-head.collapsed .qb-toggle{transform:rotate(-90deg)}
+.qb-body{overflow-y:auto;padding:0 16px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.qb-body::-webkit-scrollbar{width:8px;height:8px}
+.qb-body::-webkit-scrollbar-thumb{background:#2f3947;border-radius:4px}
+
+.qcard{
+  border:1px solid var(--line);border-radius:8px;padding:11px 13px;
+  background:var(--panel2);cursor:pointer;transition:.13s;
+}
+.qcard:hover{border-color:var(--amber);background:rgba(251,191,36,.06)}
+.qcard .qh{display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap}
+.qcard .qt{font-size:12.5px;font-weight:600;line-height:1.6;color:var(--fg)}
+.qcard .qd{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:4px}
+.qcard .qa{
+  margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
+  font-size:11.5px;color:var(--muted);line-height:1.75;display:none;
+}
+.qcard.open .qa{display:block}
+.qcard .qa .lab{color:var(--green);font-weight:700}
+.qcard .qa .sl{color:var(--amber);font-weight:700}
+.pill{
+  font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;
+  background:rgba(167,139,250,.16);color:var(--purple);
+}
+.pill.p1{background:rgba(74,222,128,.16);color:var(--green)}
+.pill.p2{background:rgba(251,191,36,.16);color:var(--amber)}
+.pill.p3{background:rgba(251,113,133,.16);color:var(--coral)}
+.pill.ps{background:rgba(34,211,238,.16);color:var(--teal)}
+.pill.pt{background:rgba(244,114,182,.16);color:var(--pink)}
+
+@media (max-width:900px){
+  #sidebar{width:290px}
+  #examples{width:calc(100% - 28px)}
+  #formula{max-width:260px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ============ 控制栏 ============ -->
+  <aside id="sidebar">
+    <div class="brand">
+      <h1>磁场中带电粒子的圆运动</h1>
+      <div class="sub">缩放圆 · 旋转圆 · 平移圆　｜　高三一轮复习</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-mode="scale">缩放圆</button>
+      <button class="tab" data-mode="rotate">旋转圆</button>
+      <button class="tab" data-mode="translate">平移圆</button>
+    </div>
+
+    <!-- 情形选择（旋转圆专属） -->
+    <div class="panel" id="panel-case" style="display:none">
+      <h3>旋转圆 · 三种情形</h3>
+      <div class="cases" id="caseList"></div>
+      <div class="field" style="margin-top:11px">
+        <label>粒子源位置</label>
+        <select id="entryMode">
+          <option value="boundary">磁场区边界上射入</option>
+          <option value="interior">磁场区内部产生（区内运动）</option>
+        </select>
+        <div class="hint" id="entry-hint">情形① 需粒子在区内产生</div>
+      </div>
+    </div>
+
+    <!-- 平移圆子模式 -->
+    <div class="panel" id="panel-trans" style="display:none">
+      <h3>平移圆 · 两种图像</h3>
+      <div class="field">
+        <label>图像类型</label>
+        <select id="translateMode">
+          <option value="chain">半圆链（一串相切半圆，圆心沿直线平移）</option>
+          <option value="beam">粒子束（轨迹圆两两相切，圆心排成直线）</option>
+        </select>
+        <div class="hint" id="trans-hint">半圆链：粒子在宽 2r 的条形磁场中反复走半圆，圆心沿中轴线依次平移 2r</div>
+      </div>
+    </div>
+
+    <!-- 参数 -->
+    <div class="panel">
+      <h3>运动参数</h3>
+      <div class="field">
+        <label>速度大小 v <span class="val" id="v-val">6.0 m/s</span></label>
+        <input type="range" id="v" min="0.5" max="30" step="0.1" value="6">
+        <div class="hint" id="v-hint">决定回旋半径 r = mv/(qB)</div>
+      </div>
+      <div class="field">
+        <label>入射方向 θ <span class="val" id="theta-val">0°</span></label>
+        <input type="range" id="theta" min="-180" max="180" step="1" value="0">
+        <div class="hint">相对 +x 轴方向（逆时针为正）</div>
+      </div>
+      <div class="field" id="field-R">
+        <label>磁场区半径 R <span class="val" id="R-val">10.0 m</span></label>
+        <input type="range" id="R" min="3" max="25" step="0.5" value="10">
+      </div>
+      <div class="field" id="field-width">
+        <label>条形磁场宽度 <span class="val" id="width-val">2.00 r</span></label>
+        <input type="range" id="width" min="1" max="6" step="0.1" value="2">
+        <div class="hint">半圆链模式下：条宽以 r 为单位。2r 时每段恰好是整半圆，圆心排成直线</div>
+      </div>
+      <div class="field" id="field-v1">
+        <label>加速后速度 v₂ <span class="val" id="v1-val">16.0 m/s</span></label>
+        <input type="range" id="v1" min="1" max="40" step="0.5" value="16">
+        <div class="hint">电场加速后的速度，半径随之增大</div>
+      </div>
+    </div>
+
+    <!-- 电磁条件 -->
+    <div class="panel">
+      <h3>电磁条件</h3>
+      <div class="field">
+        <label>粒子电性</label>
+        <select id="qSign">
+          <option value="1">正电荷（+q）</option>
+          <option value="-1">负电荷（−q）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>磁场方向</label>
+        <select id="bOut">
+          <option value="1">垂直纸面向外（⊙）</option>
+          <option value="0">垂直纸面向里（⊗）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>磁感应强度 B <span class="val" id="B-val">1.00 T</span></label>
+        <input type="range" id="B" min="0.2" max="3" step="0.05" value="1">
+      </div>
+      <div class="field">
+        <label>粒子质量 m <span class="val" id="m-val">1.00 kg</span></label>
+        <input type="range" id="m" min="0.2" max="4" step="0.1" value="1">
+      </div>
+    </div>
+
+    <!-- 粒子束 -->
+    <div class="panel">
+      <h3>粒子束与圆心</h3>
+      <div class="switch on" id="sw-beam"><span>显示粒子群圆心</span><div class="toggle"></div></div>
+      <div class="switch on" id="sw-center"><span>显示单个粒子圆心</span><div class="toggle"></div></div>
+      <div class="switch on" id="sw-circle"><span>显示轨迹圆（虚线）</span><div class="toggle"></div></div>
+      <div class="switch on" id="sw-vel"><span>显示速度方向箭头</span><div class="toggle"></div></div>
+      <div class="field" style="margin-top:12px">
+        <label>粒子数 N <span class="val" id="n-val">7</span></label>
+        <input type="range" id="n" min="1" max="15" step="1" value="5">
+      </div>
+      <div class="field">
+        <label>入射点间距 <span class="val" id="spacing-val">2r（相切）</span></label>
+        <input type="range" id="spacing" min="0" max="3" step="0.05" value="1">
+        <div class="hint">1.0 = 2r（相邻轨迹圆相切）；&lt;1 相离；&gt;1 相交</div>
+      </div>
+      <div class="field">
+        <label>束宽方向偏移 <span class="val" id="spread-val">0°</span></label>
+        <input type="range" id="spread" min="-45" max="45" step="1" value="0">
+        <div class="hint">入射点沿边界排开的角度（斜束）</div>
+      </div>
+      <div class="field" id="field-narrow" style="display:none">
+        <label>束的窄束系数 <span class="val" id="narrow-val">0.25</span></label>
+        <input type="range" id="narrow" min="0.05" max="1" step="0.05" value="0.25">
+        <div class="hint">缩放圆模式专用：把粒子束压窄，避免螺旋互相淹没；1.0 = 完整 2r 间距</div>
+      </div>
+    </div>
+
+    <!-- 显示 -->
+    <div class="panel">
+      <h3>显示选项</h3>
+      <div class="switch on" id="sw-grid"><span>显示网格与坐标</span><div class="toggle"></div></div>
+      <div class="switch" id="sw-trail"><span>只显示已走过的轨迹</span><div class="toggle"></div></div>
+      <div class="switch" id="sw-field"><span>填充磁场区域</span><div class="toggle"></div></div>
+    </div>
+
+    <!-- 结论 -->
+    <div class="panel">
+      <h3>实时结论</h3>
+      <div class="verdict" id="verdict"></div>
+      <div class="readout" id="readout"></div>
+    </div>
+  </aside>
+
+  <!-- ============ 主区域 ============ -->
+  <main id="main">
+    <div id="toolbar">
+      <span class="tb-title" id="tb-title">缩放圆</span>
+      <button class="tb-btn" id="btn-play">▶ 播放</button>
+      <button class="tb-btn" id="btn-step">⏭ 单步</button>
+      <button class="tb-btn" id="btn-reset">↺ 重置</button>
+      <button class="tb-btn" id="btn-result">📋 看结果</button>
+      <button class="tb-btn" id="btn-shot">📐 加辅助线</button>
+      <div class="tb-spacer"></div>
+      <span class="tb-stat" id="stat-t">t = 0.00 s</span>
+      <span class="tb-stat" id="stat-r">r = 6.00 m</span>
+      <span class="tb-stat" id="stat-T">T = 6.28 s</span>
+      <button class="tb-btn" id="btn-qbank">📚 题库</button>
+    </div>
+
+    <div id="stage">
+      <canvas id="canvas"></canvas>
+
+      <div id="legend">
+        <div class="lg"><span class="sw" style="background:#4f8cff"></span>粒子轨迹（磁场内）</div>
+        <div class="lg"><span class="sw" style="background:#94a3b8"></span>直线段（无场区）</div>
+        <div class="lg"><span class="sw" style="background:#fbbf24;border-top:1px dashed #fbbf24;height:0"></span>轨迹圆（虚线）</div>
+        <div class="lg"><span class="dot" style="background:#fb7185"></span>轨迹圆心</div>
+        <div class="lg"><span class="dot" style="background:#22d3ee"></span>粒子群圆心连线</div>
+        <div class="lg"><span class="sw" style="background:#4ade80"></span>磁场区边界</div>
+      </div>
+
+      <div id="formula">
+        <div class="ft">核心公式</div>
+        <div class="fe" id="formula-body"></div>
+      </div>
+
+      <div id="examples" class="hidden">
+        <div class="ex-head">
+          <h4 id="ex-title">典型例题</h4>
+          <button class="ex-close" id="ex-close">×</button>
+        </div>
+        <div class="ex-body" id="ex-body"></div>
+      </div>
+    </div>
+
+    <div id="qbank" class="collapsed">
+      <div class="qb-head collapsed" id="qb-head">
+        <h3>典型例题库</h3>
+        <span class="cnt" id="qb-cnt"></span>
+        <span class="qb-toggle">▼</span>
+      </div>
+      <div class="qb-body" id="qb-body"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ===== 内联物理引擎 engine.js（已移除 ES module 语法）===== */
+/* ============================================================
+ * 磁场中带电粒子圆运动 —— 核心物理引擎（严谨版）
+ *
+ * 基本原理：洛伦兹力提供向心力
+ *     qvB = mv²/r   →   r = mv/(qB)
+ * 轨迹为圆，圆心 C 在入射点 P 的速度方向法线上（距离 r）。
+ *
+ * 关键几何（粒子从磁场区边界 P 射入，|OP| = R）：
+ *     设 φ 为入射速度与半径 OP（指向 O 方向）的夹角，
+ *     则圆心到 O 的距离
+ *         d = |OC| = √(R² + r² + 2Rr·sinφ)
+ *     - φ = 0°  过心入射 → d = √(R² + r²)
+ *     - φ = 90° 切向入射 → d = R + r（最大，轨迹最易出界）
+ *
+ * 三种情形（按真实几何判据 d + r 与 R 比较）：
+ *     情形①：d + r ≤ R   轨迹圆完全落在磁场区内 → 粒子做整圆后原路出射
+ *     情形②：d + r = R   内切临界 → 在切点擦过边界
+ *     情形③：d + r > R   两圆相交 → 出界、直线、再入界，两段弧角相等
+ * ============================================================ */
+
+const TAU = Math.PI * 2;
+
+/* ---------------- 基础几何 ---------------- */
+
+function normalizeAngle(a) {
+  let t = a % TAU;
+  if (t < 0) t += TAU;
+  return t;
+}
+
+/**
+ * 沿方向 dir（+1 逆时针，-1 顺时针）从 a0 到 target 的有向弧长（弧度）
+ * 返回值范围 [0, 2π)，方向信息由 dir 表示。
+ */
+function directedAngle(a0, target, dir) {
+  const d = normalizeAngle(target - a0);
+  // 归一化到 [0,2π) 后：
+  //  逆时针(dir=+1)：d 即为逆时针弧长
+  //  顺时针(dir=-1)：顺时针弧长 = 2π - d（d=0 时为 0）
+  if (dir > 0) return d;
+  return d === 0 ? 0 : TAU - d;
+}
+
+/** 两圆交点，无交点返回 null */
+function circleIntersections(c1, r1, c2, r2) {
+  const dx = c2.x - c1.x, dy = c2.y - c1.y;
+  const d = Math.hypot(dx, dy);
+  if (d < 1e-12) return null;
+  if (d > r1 + r2 + 1e-9) return null;
+  if (d < Math.abs(r1 - r2) - 1e-9) return null;
+  const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+  const xm = c1.x + a * dx / d, ym = c1.y + a * dy / d;
+  const rx = -dy * (h / d), ry = dx * (h / d);
+  return [
+    { x: xm + rx, y: ym + ry },
+    { x: xm - rx, y: ym - ry },
+  ];
+}
+
+/** 圆心 C 与磁场圆心 O 的距离 */
+function centerDistance(C, O = { x: 0, y: 0 }) {
+  return Math.hypot(C.x - O.x, C.y - O.y);
+}
+
+/**
+ * 由入射点、入射角 φ（与指向 O 的半径的夹角）、转向计算轨迹圆心
+ * @param P  入射点（边界上）
+ * @param vDir 速度方向（弧度）
+ * @param r  回旋半径
+ * @param omega_sign +1 逆时针 / -1 顺时针
+ */
+function trajectoryCenter(P, vDir, r, omega_sign) {
+  const nx = -Math.sin(vDir), ny = Math.cos(vDir);
+  const off = omega_sign * r;
+  return { x: P.x + nx * off, y: P.y + ny * off };
+}
+
+/* ============================================================
+ * 圆形有界磁场 —— 主求解器
+ * ============================================================ */
+function traceInCircularField(opts) {
+  const {
+    R,
+    v,
+    theta = 0,          // 入射速度方向（弧度）
+    m = 1, q = 1, B = 1,
+    qSign = 1,
+    bOut = true,
+    entry = null,        // {x,y} 默认 (-R,0)
+    O = { x: 0, y: 0 },
+  } = opts;
+
+  const P0 = entry ? { x: entry.x, y: entry.y } : { x: O.x - R, y: O.y };
+  const r = (m * Math.abs(v)) / (Math.abs(q) * B);
+  const omega_sign = (qSign > 0) === bOut ? -1 : 1;
+  // 若入射点位于磁场区内部（粒子在区内产生），则情形①可达
+  const startsInside = Math.hypot(P0.x - O.x, P0.y - O.y) < R - 1e-9;
+
+  const C = trajectoryCenter(P0, theta, r, omega_sign);
+  const d = centerDistance(C, O);
+  const a0 = normalizeAngle(Math.atan2(P0.y - C.y, P0.x - C.x));
+
+  const segments = [], centers = [], arcAngles = [];
+
+  /* ---- 情形判定：d + r 与 R 比较 ----
+   * ① inside   : d + r <  R   轨迹圆完全在磁场区内（严格包含）
+   * ② tangent  : d + r == R   轨迹圆与磁场区内切（临界）
+   * ③ intersect: d + r >  R   两圆相交 → 出界、直线、再入界
+   * 数值上用相对容差判定，避免浮点误差把 ② 误判为 ①。
+   */
+  const tol = 1e-7 * Math.max(1, R);
+  let caseKey;
+  if (Math.abs(d + r - R) <= tol) caseKey = 'tangent';       // ② 内切临界
+  else if (d + r < R) caseKey = 'inside';                    // ① 完全在磁场内
+  else caseKey = 'intersect';                                // ③ 相交
+
+  /* ---- 情形①：整圆（轨迹完全在磁场区内）---- */
+  if (caseKey === 'inside') {
+    const end = { x: C.x + r * Math.cos(a0), y: C.y + r * Math.sin(a0) };
+    segments.push({ a: { ...P0 }, b: end, inField: true });
+    centers.push({ x: C.x, y: C.y, r, arcDeg: 360, index: 0 });
+    arcAngles.push(360);
+    return finalize({
+      entryTheta: theta,
+      R, r, v, m, q, B, C, P0, O, caseKey, segments, centers, arcAngles,
+      d, omega_sign, entry: P0, exitPoint: end, exitDir: theta, startsInside,
+      exitAngleDeg: 360, fullCircle: true,
+    });
+  }
+
+  /* ---- 求两圆交点 ---- */
+  const inter = circleIntersections(C, r, O, R);
+  if (!inter) {
+    // 理论不应发生（几何自洽），保底处理
+    return finalize({
+      entryTheta: theta,
+      R, r, v, m, q, B, C, P0, O, caseKey: 'inside', segments, centers, arcAngles,
+      d, omega_sign, entry: P0, exitPoint: P0, exitDir: theta, exitAngleDeg: 0,
+    });
+  }
+
+  const cand = inter.map(p => ({
+    angle: normalizeAngle(Math.atan2(p.y - C.y, p.x - C.x)),
+    point: p,
+    isEntry: Math.hypot(p.x - P0.x, p.y - P0.y) < 1e-7,
+  }));
+
+  /* ---- 情形②：内切临界 ---- */
+  if (caseKey === 'tangent') {
+    // 切点：C 到 O 方向延长线与磁场圆交点
+    const dx = O.x - C.x, dy = O.y - C.y;
+    const L = Math.hypot(dx, dy) || 1;
+    const tang = { x: C.x + dx / L * r, y: C.y + dy / L * r };
+    const aT = normalizeAngle(Math.atan2(tang.y - C.y, tang.x - C.x));
+    const arc = directedAngle(a0, aT, omega_sign);
+    const arcDeg = arc * 180 / Math.PI;
+    segments.push({ a: { ...P0 }, b: { ...tang }, inField: true });
+    centers.push({ x: C.x, y: C.y, r, arcDeg, index: 0 });
+    arcAngles.push(arcDeg);
+    return finalize({
+      entryTheta: theta,
+      R, r, v, m, q, B, C, P0, O, caseKey, segments, centers, arcAngles,
+      d, omega_sign, entry: P0, exitPoint: tang, startsInside,
+      exitDir: { x: Math.cos(aT + omega_sign * Math.PI / 2), y: Math.sin(aT + omega_sign * Math.PI / 2) },
+      exitAngleDeg: arcDeg, tangentPoint: tang,
+    });
+  }
+
+  /* ---- 情形③：相交 → 出界、直线、再入界 ---- */
+  /*
+   * 轨迹圆与磁场圆最多两个交点 E1、E2。
+   * 运动序列：
+   *   弧 P0→E1（场内） → 直线 E1→E2（场外） → 弧 E2→（下一个交点）
+   * 由于轨迹圆与磁场圆只有两个交点，E2 之后的下一个交点必然是 E1，
+   * 故粒子最终在 E1 处再次穿出磁场区，此后沿直线永不再入。
+   */
+  const others = cand.filter(c => !c.isEntry);
+  const pool = others.length ? others : cand;
+
+  // 从 a0 沿运动方向遇到的第一个交点
+  let first = null, best = Infinity;
+  for (const c of pool) {
+    const arc = directedAngle(a0, c.angle, omega_sign);
+    if (arc > 1e-9 && arc < best) { best = arc; first = c; }
+  }
+  if (!first) {
+    // 理论上不会发生（此时应属情形①）
+    const end = { x: C.x + r * Math.cos(a0), y: C.y + r * Math.sin(a0) };
+    segments.push({ a: { ...P0 }, b: end, inField: true });
+    centers.push({ x: C.x, y: C.y, r, arcDeg: 360, index: 0 });
+    arcAngles.push(360);
+    return finalize({
+      entryTheta: theta,
+      R, r, v, m, q, B, C, P0, O, caseKey: 'inside', segments, centers, arcAngles,
+      d, omega_sign, entry: P0, exitPoint: end, exitDir: theta, startsInside, exitAngleDeg: 360,
+      fullCircle: true,
+    });
+  }
+
+  const E1 = first.point;
+  const arc1 = best, arc1Deg = arc1 * 180 / Math.PI;
+
+  segments.push({ a: { ...P0 }, b: { ...E1 }, inField: true });
+  centers.push({ x: C.x, y: C.y, r, arcDeg: arc1Deg, index: 0 });
+  arcAngles.push(arc1Deg);
+
+  // E2：另一个交点
+  const second = pool.find(c => c !== first) || cand.find(c => c !== first);
+  const E2 = second.point;
+
+  // 在 E1 处出界：速度为轨迹圆切线方向
+  const exitAngle = first.angle + omega_sign * Math.PI / 2;
+  const exitDir = { x: Math.cos(exitAngle), y: Math.sin(exitAngle) };
+
+  // 场外直线段 E1 → E2
+  segments.push({ a: { ...E1 }, b: { ...E2 }, inField: false });
+
+  // 第二段弧：从 E2 继续沿轨迹圆走，到达下一个与磁场圆的交点 = E1
+  const arc2 = directedAngle(second.angle, first.angle, omega_sign);
+  const arc2Deg = arc2 * 180 / Math.PI;
+  segments.push({ a: { ...E2 }, b: { ...E1 }, inField: true });
+  centers.push({ x: C.x, y: C.y, r, arcDeg: arc2Deg, index: 1 });
+  arcAngles.push(arc2Deg);
+
+  // 最终在 E1 处再次出界
+  const finalAngle = first.angle + omega_sign * Math.PI / 2;
+
+  return finalize({
+      entryTheta: theta,
+    R, r, v, m, q, B, C, P0, O, caseKey, segments, centers, arcAngles,
+    d, omega_sign, entry: P0, exitPoint: { ...E1 }, exitDir, startsInside,
+    finalAngle,
+    exitAngleDeg: arc2Deg, firstExit: E1, reentry: E2,
+    firstArcDeg: arc1Deg, secondArcDeg: arc2Deg,
+    totalArcDeg: arc1Deg + arc2Deg,
+  });
+}
+
+function finalize(o) {
+  o.T = TAU * o.m / (Math.abs(o.q) * o.B);
+  if (o.startsInside !== undefined) o.startsInside = o.startsInside;
+  o.f = Math.abs(o.q) * o.B / (TAU * o.m);
+  o.omega = Math.abs(o.q) * o.B / o.m;
+  o.caseLabel = CASE_LABELS[o.caseKey] || o.caseKey;
+  o.caseDesc = CASE_DESCS[o.caseKey] || '';
+
+  /* ---- 归一化 exitDir：统一为「方向向量」 {x,y} ----
+     历史原因：inside/tangent 返回角度，intersect 返回向量，容易误用。 */
+  if (typeof o.exitDir === 'number') {
+    o.exitDir = { x: Math.cos(o.exitDir), y: Math.sin(o.exitDir) };
+  } else if (o.exitDir && typeof o.exitDir.x === 'number') {
+    const L = Math.hypot(o.exitDir.x, o.exitDir.y) || 1;
+    o.exitDir = { x: o.exitDir.x / L, y: o.exitDir.y / L };
+  } else {
+    o.exitDir = { x: 1, y: 0 };
+  }
+  /* ---- 保留原始角度，供需要弧度的调用方使用 ---- */
+  if (typeof o.exitDirAngle === 'undefined') {
+    o.exitDirAngle = Math.atan2(o.exitDir.y, o.exitDir.x);
+  }
+
+  /* ---- 偏转角：速度方向的「转向角」（0~180°）----
+     定义：粒子出射速度方向相对<b>入射速度方向</b>的偏转量。
+     过心入射的经典结论（已数值验证）：
+         β = ∠AOB = 2·arctan(r/R)
+     注意：入射方向指向圆心时，出射方向与入射方向的<b>夹角</b>为 180°−β，
+     二者互为补角，勿混用。 */
+  if (typeof o.entryTheta === 'number' && o.caseKey === 'intersect') {
+    const rel = Math.atan2(
+      Math.sin(o.exitDirAngle - o.entryTheta),
+      Math.cos(o.exitDirAngle - o.entryTheta)
+    );
+    // 转向角 = |rel| 与 180°−|rel| 中较小者（粒子在磁场内转过的方向改变量）
+    const a = Math.abs(rel) * 180 / Math.PI;
+    o.deflectDeg = Math.min(a, 180 - a);
+    o.exitVsEntryDeg = a;   // 出射方向与入射方向的几何夹角
+  } else {
+    o.deflectDeg = null;
+    o.exitVsEntryDeg = null;
+  }
+  return o;
+}
+
+const CASE_LABELS = {
+  inside: '情形①　轨迹圆完全在磁场区内',
+  tangent: '情形②　轨迹圆与磁场区内切（临界）',
+  intersect: '情形③　轨迹圆与磁场区相交（出界—直线—再入界）',
+  scale: '缩放圆　半径随速度连续增大',
+  translate: '平移圆　圆心沿边界平移',
+};
+
+const CASE_DESCS = {
+  inside: 'd + r ≤ R：整圆轨迹始终在磁场区内，粒子转满一周后从入射点原路出射。',
+  tangent: 'd + r = R：轨迹圆与磁场区内切于一点，粒子沿切线方向"擦边"而出，此后直线运动不再进入。',
+  intersect: 'd + r > R：粒子先在磁场内走一段圆弧出界，沿直线在无场区飞行，再次入界后走等长圆弧射出。',
+};
+
+/* ============================================================
+ * 缩放圆：粒子经电场加速，半径由 r1 连续增大到 r2
+ * ============================================================ */
+function traceScalingCircle(opts) {
+  const {
+    v0, v1, theta = 0,
+    m = 1, q = 1, B = 1,
+    qSign = 1, bOut = true,
+    entry = { x: -6, y: 0 },
+    steps = 160, tAcc = 1.0,
+    E = null,
+  } = opts;
+
+  const omega_sign = (qSign > 0) === bOut ? -1 : 1;
+  const omega = Math.abs(q) * B / m;
+  const segments = [], centers = [], pts = [];
+
+  let x = entry.x, y = entry.y, ang = theta, v = v0;
+  pts.push({ x, y });
+  const dt = tAcc / steps;
+
+  for (let i = 0; i < steps; i++) {
+    const t = i * dt;
+    const vNow = v0 + (v1 - v0) * (t / tAcc);
+    const nx = x + Math.cos(ang) * vNow * dt;
+    const ny = y + Math.sin(ang) * vNow * dt;
+    segments.push({ a: { x, y }, b: { x: nx, y: ny }, inField: true });
+    const r = vNow / omega;
+    const off = omega_sign * r;
+    centers.push({
+      x: x + (-Math.sin(ang)) * off,
+      y: y + (Math.cos(ang)) * off,
+      r, arcDeg: omega * dt * 180 / Math.PI, index: i,
+    });
+    x = nx; y = ny;
+    ang += omega_sign * omega * dt;
+    pts.push({ x, y });
+  }
+
+  return {
+    segments, centers, pts,
+    r0: v0 / omega, r1: v1 / omega,
+    omega, omega_sign, caseKey: 'scale',
+    entry: { ...entry },
+    exitPoint: { x, y },
+    exitAngleDeg: omega * tAcc * 180 / Math.PI,
+    finalAngle: ang,
+    exitDir: { x: Math.cos(ang), y: Math.sin(ang) },
+    tAcc, C: centers[centers.length - 1],
+  };
+}
+
+/* ============================================================
+ * 平移圆：粒子束在有界磁场中的圆运动
+ *
+ * 核心物理图像（教材最常见的高三模型）：
+ *   一束平行入射的粒子（速度大小相同、方向相同）依次射入有界磁场区，
+ *   每个粒子在磁场中做半径 r = mv/(qB) 相同的圆周运动。
+ *   ⇒ 各粒子的「轨迹圆心」落在同一条直线上（过入射点、垂直于速度方向），
+ *     依次排列 ⇒ 圆心做平移；
+ *   ⇒ 若相邻入射点间距为 2r，则相邻轨迹圆彼此相切，形成一串「平移的圆」。
+ *
+ * 另附两种等价的单粒子图像：
+ *   ① 沿边界滑行型：粒子平行于直线边界运动，轨迹圆心恰落在边界上，
+ *      轨迹为一串相切等半径半圆，圆心沿边界依次平移 2r。
+ *   ② 条形磁场型：粒子在宽度有限的条形磁场中反复做圆弧运动，
+ *      每次圆心沿条形方向平移固定步长。
+ * ============================================================ */
+
+/**
+ * ③ 粒子束平移圆：一束平行粒子射入有界磁场，
+ *    各粒子轨迹圆心排成一条直线（过入射点、垂直于速度方向），
+ *    间距为 spacing 时相邻轨迹圆相切/相离/相交。
+ * @returns {particles:[{index,entry,center,r,segments,arcDeg}]}
+ */
+function traceBeamCircles(opts) {
+  const {
+    v,
+    theta = 0,
+    m = 1, q = 1, B = 1,
+    qSign = 1, bOut = true,
+    n = 7,
+    spacing = null,        // 默认 2r（相切）
+    origin = { x: 0, y: 0 },
+  } = opts;
+
+  const r = (m * Math.abs(v)) / (Math.abs(q) * B);
+  const omega_sign = (qSign > 0) === bOut ? -1 : 1;
+  const gap = spacing === null ? 2 * r : spacing;
+  const particles = [];
+
+  // 入射点沿「垂直于速度」的方向排开
+  const tang = { x: -Math.sin(theta), y: Math.cos(theta) };
+  const m0 = (n - 1) / 2;
+
+  for (let i = 0; i < n; i++) {
+    const k = i - m0;
+    const P = { x: origin.x + tang.x * gap * k, y: origin.y + tang.y * gap * k };
+    const off = omega_sign * r;
+    const C = { x: P.x + (-Math.sin(theta)) * off, y: P.y + (Math.cos(theta)) * off };
+    const a0 = normalizeAngle(Math.atan2(P.y - C.y, P.x - C.x));
+    const end = { x: C.x + r * Math.cos(a0), y: C.y + r * Math.sin(a0) };
+    particles.push({
+      index: i, entry: P, center: { x: C.x, y: C.y }, r,
+      segments: [{ a: { ...P }, b: end, inField: true }],
+      arcDeg: 360,
+    });
+  }
+  return { particles, r, omega_sign, spacing: gap };
+}
+
+/**
+ * ① 平移圆：半圆链（教科书经典图像）
+ *
+ * 物理图像：粒子射入磁场区后走一段**半圆**；出界瞬间速度恰好**垂直于**
+ * 「中心线」，于是粒子沿中心线方向直线前进一段，长度恰为 2r
+ * （= 相邻两个轨迹圆的圆心间距），再走下一段半圆。
+ *
+ * 几何关系（取滑行方向为 +x，中心线为 y = y0）：
+ *   第 k 段半圆：圆心 C_k = (x0 + 2r·k, y0)   ← 圆心全部落在同一条直线上
+ *   半圆 i 的弧在中心线的**上方或下方**交替（由转向决定）
+ *   相邻两段半圆首尾相接（公共端点），中间无跳跃
+ *   相邻两个轨迹圆的圆心距 = 2r ⇒ 两圆**相切**
+ *
+ * 因此：圆心排成一条直线且等距（这就是「平移」）；
+ * 轨迹圆两两相切 —— 这正是「平移圆」的核心结论。
+ *
+ * 注：这是**理想化**的教学模型（相当于条形磁场宽度恰好为 2r、
+ * 粒子在两条边界之间反复走半圆的真实情形），用于呈现「圆心平移」的图像。
+ */
+function traceBoundaryChain(opts) {
+  const {
+    v, m = 1, q = 1, B = 1, qSign = 1, bOut = true,
+    xStart = -12, side = 1, count = 6, hRatio = 1,
+    wRatio = 2,             // 条宽（以 r 为单位）；2 ⇒ 每段为整半圆
+  } = opts;
+
+  const r = (m * Math.abs(v)) / (Math.abs(q) * B);
+  const omega_sign = (qSign > 0) === bOut ? -1 : 1;
+  const segments = [], centers = [];
+
+  /* 中心线 y0：半圆的直径中点所在的高度。
+   * 取 y0 = 0 时，半圆端点分别在 y = ±r；
+   * 滑行方向固定为 +x，粒子持续向右推进。 */
+  const y0 = 0;
+  const step = 2 * r;                      // 圆心平移步长
+
+  /* 第 k 段半圆：
+   *   起点 A_k = (x_k, y0 + s_k·r)
+   *   圆心 C_k = (x_k, y0)          ← 圆心在中心线上
+   *   终点 B_k = (x_k, y0 − s_k·r)  （s_k = ±1，逐段交替）
+   * 弧线由转向决定往哪边鼓；s_k 的交替保证下一段起点与本段终点重合。
+   */
+  let P = { x: xStart, y: y0 + r };        // 第一段起点（中心线上方 r）
+  let s = 1;                               // 当前段端点的纵向符号
+  for (let k = 0; k < count; k++) {
+    const C = { x: P.x, y: y0 };           // 圆心在中心线上
+    // 起点相对圆心的角度
+    const a0 = Math.atan2(P.y - C.y, P.x - C.x);
+    // 转 180° 到达对径点
+    const aEnd = a0 + omega_sign * Math.PI;
+    const E = { x: C.x + r * Math.cos(aEnd), y: C.y + r * Math.sin(aEnd) };
+    segments.push({ a: { ...P }, b: { ...E }, inField: true });
+    centers.push({ x: C.x, y: C.y, r, arcDeg: 180, index: k });
+
+    if (k < count - 1) {
+      // 沿中心线方向滑行 2r，到达下一段半圆的起点
+      const P2 = { x: P.x + step, y: E.y };
+      segments.push({ a: { ...E }, b: P2, inField: false });
+      P = P2;
+    }
+  }
+
+  return {
+    segments, centers, r, omega_sign, caseKey: 'translate',
+    entry: { x: xStart, y: y0 + r },
+    exitPoint: { x: xStart + step * count, y: y0 },
+    exitDir: { x: 1, y: 0 },
+    chainStep: step, width: wRatio * r,
+  };
+}
+
+/**
+ * ② 条形磁场型平移圆
+ * 粒子在宽度 w 的条形磁场中反复做圆弧运动，圆心沿条形方向平移固定步长。
+ */
+function traceStripField(opts) {
+  const {
+    w = 10,
+    v,
+    theta = Math.PI / 2,
+    m = 1, q = 1, B = 1,
+    qSign = 1, bOut = true,
+    xStart = 0,
+    maxArcs = 6,
+    yBottom = 0,
+  } = opts;
+
+  const r = (m * Math.abs(v)) / (Math.abs(q) * B);
+  const omega_sign = (qSign > 0) === bOut ? -1 : 1;
+  const segments = [], centers = [];
+
+  let P = { x: xStart, y: yBottom };
+  let ang = theta;
+
+  for (let k = 0; k < maxArcs; k++) {
+    const off = omega_sign * r;
+    const C = { x: P.x + (-Math.sin(ang)) * off, y: P.y + (Math.cos(ang)) * off };
+    const a0 = normalizeAngle(Math.atan2(P.y - C.y, P.x - C.x));
+
+    /* 从当前点出发，找到「沿运动方向真正越界」的交点。
+     * 若找不到，说明轨迹圆（或剩余部分）整体留在磁场内，
+     * 粒子将转满一周后原路返回（可能只是与边界相切擦过）。 */
+    const hit = nextBoundaryHit(C, r, a0, omega_sign, yBottom, yBottom + w, true);
+    if (!hit) {
+      const end = { x: C.x + r * Math.cos(a0), y: C.y + r * Math.sin(a0) };
+      segments.push({ a: { ...P }, b: end, inField: true });
+      centers.push({ x: C.x, y: C.y, r, arcDeg: 360, index: k });
+      break;
+    }
+
+    segments.push({ a: { ...P }, b: { ...hit.point }, inField: true });
+    centers.push({ x: C.x, y: C.y, r, arcDeg: hit.arc * 180 / Math.PI, index: k });
+
+    const exitAng = hit.angle + omega_sign * Math.PI / 2;
+    const dir = { x: Math.cos(exitAng), y: Math.sin(exitAng) };
+
+    if (Math.abs(dir.y) < 1e-9) {
+      // 切线平行于条形边界 → 沿边界滑行（平移圆的直线段）
+      const step = 2 * r * (dir.x >= 0 ? 1 : -1);
+      const P2 = { x: hit.point.x + step, y: hit.point.y };
+      segments.push({ a: { ...hit.point }, b: P2, inField: false });
+      P = P2; ang = theta;
+      continue;
+    }
+
+    /* 沿出界方向做直线运动，直到再次进入磁场
+     * （即与另一条边界相交；若直线指向条形外，则直接飞出）。 */
+    const cand = [];
+    for (const yb of [yBottom, yBottom + w]) {
+      const tt = (yb - hit.point.y) / dir.y;
+      if (tt > 1e-9) cand.push({ t: tt, y: yb });
+    }
+    if (!cand.length) break;
+    cand.sort((a, b) => a.t - b.t);
+    const hitT = cand[0];
+    const P2 = { x: hit.point.x + dir.x * hitT.t, y: hitT.y };
+    segments.push({ a: { ...hit.point }, b: P2, inField: false });
+    P = P2;
+    ang = exitAng;
+  }
+
+  return {
+    segments, centers, r, omega_sign, caseKey: 'translate',
+    entry: { x: xStart, y: yBottom }, width: w,
+    exitPoint: P, exitDir: { x: Math.cos(ang), y: Math.sin(ang) },
+    finalAngle: ang,
+  };
+}
+
+/**
+ * 沿运动方向找轨迹圆与两条水平边界的下一个交点。
+ *
+ * @param outwardOnly true ⇒ 只返回「粒子真正越界离开磁场」的交点
+ *                     （在该点速度必须指向磁场外侧）。
+ *                     false ⇒ 返回沿运动方向的下一个交点（含入界点）。
+ */
+function nextBoundaryHit(C, r, a0, omega_sign, y1, y2, outwardOnly = true) {
+  let best = null, bt = Infinity;
+  for (const yb of [y1, y2]) {
+    const sinA = (yb - C.y) / r;
+    if (Math.abs(sinA) > 1 + 1e-9) continue;
+    const sv = Math.max(-1, Math.min(1, sinA));
+    const a1 = Math.asin(sv);
+    for (const c of [normalizeAngle(a1), normalizeAngle(Math.PI - a1)]) {
+      const t = directedAngle(a0, c, omega_sign);
+      if (t <= 1e-9 || t >= bt) continue;
+      // 该点处速度（沿转向的切向）
+      const exitAng = c + omega_sign * Math.PI / 2;
+      const vy = Math.sin(exitAng);
+      // 下边界 y1：出界要求 vy < 0；上边界 y2：出界要求 vy > 0
+      if (outwardOnly) {
+        const outward = (yb === y1) ? (vy < -1e-9) : (vy > 1e-9);
+        if (!outward) continue;
+      }
+      bt = t;
+      best = { angle: c, arc: t, point: { x: C.x + r * Math.cos(c), y: C.y + r * Math.sin(c) }, y: yb };
+    }
+  }
+  return best;
+}
+
+/**
+ * 条形/半平面磁场中的通用求解器（平移圆的标准算法）。
+ *
+ * 状态机：粒子在「有场」与「无场」两个区域之间反复切换：
+ *   有场 → 沿圆弧运动 → 触及边界并<b>越界</b> → 无场
+ *   无场 → 沿直线运动 → 再次<b>进入</b>磁场 → 有场
+ *
+ * 每一次入界都会产生一个新的轨迹圆，因此<b>圆心依次平移</b> ——
+ * 这就是「平移圆」。当条宽恰为 2r 且入射方向合适时，圆心会排成一条直线，
+ * 相邻两个轨迹圆相切。
+ *
+ * @param yBottom 条形磁场的下边界（世界坐标 y）
+ * @param w       条形磁场的宽度（null 表示半平面 y > yBottom）
+ */
+function traceInStripField(opts) {
+  const {
+    v, m = 1, q = 1, B = 1,
+    qSign = 1, bOut = true,
+    theta = Math.PI / 2,      // 初始速度方向
+    xStart = 0,
+    yBottom = 0,
+    w = null,                // null ⇒ 半平面
+    maxArcs = 8,
+    yEntry = null,           // 入射点高度（相对 yBottom）；null ⇒ 取 yBottom
+  } = opts;
+
+  const r = (m * Math.abs(v)) / (Math.abs(q) * B);
+  const omega_sign = (qSign > 0) === bOut ? -1 : 1;
+  const yTop = (w === null) ? Infinity : yBottom + w;
+  const segments = [], centers = [];
+
+  let P = { x: xStart, y: (yEntry === null ? yBottom : yBottom + yEntry) };
+  let ang = theta;
+
+  for (let k = 0; k < maxArcs; k++) {
+    /* ---------- 有场段：沿圆弧走到越界点 ---------- */
+    const off = omega_sign * r;
+    const C = { x: P.x + (-Math.sin(ang)) * off, y: P.y + (Math.cos(ang)) * off };
+    const a0 = normalizeAngle(Math.atan2(P.y - C.y, P.x - C.x));
+
+    // 找沿运动方向的下一个「越界」交点（速度指向场外）
+    let hit = null, bt = Infinity;
+    for (const yb of [yBottom, (w === null ? null : yTop)]) {
+      if (yb === null) continue;
+      const sinA = (yb - C.y) / r;
+      if (Math.abs(sinA) > 1 + 1e-9) continue;
+      const sv = Math.max(-1, Math.min(1, sinA));
+      const a1 = Math.asin(sv);
+      for (const c of [normalizeAngle(a1), normalizeAngle(Math.PI - a1)]) {
+        const t = directedAngle(a0, c, omega_sign);
+        if (t <= 1e-9 || t >= bt) continue;
+        const exitAng = c + omega_sign * Math.PI / 2;
+        const vy = Math.sin(exitAng);
+        // 下边界出界需 vy<0，上边界出界需 vy>0
+        const outward = (yb === yBottom) ? (vy < -1e-9) : (vy > 1e-9);
+        if (!outward) continue;
+        bt = t;
+        hit = { angle: c, arc: t, point: { x: C.x + r * Math.cos(c), y: C.y + r * Math.sin(c) }, y: yb };
+      }
+    }
+
+    if (!hit) {
+      // 找不到越界点 ⇒ 轨迹圆整体留在磁场内，转满一周
+      const end = { x: C.x + r * Math.cos(a0), y: C.y + r * Math.sin(a0) };
+      segments.push({ a: { ...P }, b: end, inField: true });
+      centers.push({ x: C.x, y: C.y, r, arcDeg: 360, index: k });
+      P = end;
+      break;
+    }
+
+    segments.push({ a: { ...P }, b: { ...hit.point }, inField: true });
+    centers.push({ x: C.x, y: C.y, r, arcDeg: hit.arc * 180 / Math.PI, index: k });
+
+    /* ---------- 无场段：直线运动，直到再次入界 ---------- */
+    const exitAng = hit.angle + omega_sign * Math.PI / 2;
+    const dir = { x: Math.cos(exitAng), y: Math.sin(exitAng) };
+
+    if (Math.abs(dir.y) < 1e-9) {
+      // 切线平行于边界 ⇒ 沿边界滑行（长度取 2r，使相邻圆心相切）
+      const step = 2 * r * (dir.x >= 0 ? 1 : -1);
+      const P2 = { x: hit.point.x + step, y: hit.point.y };
+      segments.push({ a: { ...hit.point }, b: P2, inField: false });
+      P = P2; ang = exitAng;   // 滑行方向 = 出界切线方向
+      continue;
+    }
+
+    // 直线与边界相交处即为再次入界点
+    const cand = [];
+    for (const yb of [yBottom, (w === null ? null : yTop)]) {
+      if (yb === null) continue;
+      const tt = (yb - hit.point.y) / dir.y;
+      if (tt > 1e-9) cand.push({ t: tt, y: yb });
+    }
+    if (!cand.length) {
+      // 直线不再与任何边界相交 ⇒ 粒子飞离磁场区
+      const far = { x: hit.point.x + dir.x * (w === null ? 60 : 60), y: hit.point.y + dir.y * (w === null ? 60 : 60) };
+      segments.push({ a: { ...hit.point }, b: far, inField: false });
+      P = far;
+      ang = exitAng;          // 出界后沿出界切线方向飞离
+      break;
+    }
+    cand.sort((a, b) => a.t - b.t);
+    const hitT = cand[0];
+    const P2 = { x: hit.point.x + dir.x * hitT.t, y: hitT.y };
+    segments.push({ a: { ...hit.point }, b: P2, inField: false });
+    P = P2;
+    ang = exitAng;          // 无场区不受力，速度方向不变
+  }
+
+  return {
+    segments, centers, r, omega_sign, caseKey: 'translate',
+    entry: { x: xStart, y: yBottom }, width: w,
+    exitPoint: P, exitDir: { x: Math.cos(ang), y: Math.sin(ang) },
+    finalAngle: ang,
+  };
+}
+
+/**
+ * 半平面磁场的平移圆（斜入射版本）
+ */
+function traceTranslatingCircle(opts) {
+  const {
+    v, theta = 0,
+    m = 1, q = 1, B = 1,
+    qSign = 1, bOut = true,
+    entry = { x: -8, y: 0 },
+    height = null,
+    side = 1,
+    maxCircles = 7,
+  } = opts;
+
+  const r = (m * Math.abs(v)) / (Math.abs(q) * B);
+  const omega = Math.abs(q) * B / m;
+  const h = height === null ? r : height;
+
+  return traceInStripField({
+    v, m, q, B, qSign, bOut,
+    theta, xStart: entry.x, yBottom: 0, w: null, maxArcs: maxCircles,
+    yEntry: side * h,
+  });
+}
+
+/**
+ * 平移圆（标准形态）：一串等半径半圆，圆心沿直线依次平移 2r。
+ * 与 traceBoundaryChain 等价（保留此函数名以兼容旧调用）。
+ */
+function traceRollingCircles(opts) {
+  const {
+    v, m = 1, q = 1, B = 1, qSign = 1, bOut = true,
+    entry = { x: -8, y: 0 },
+    count = 6, side = 1,
+  } = opts;
+  return traceBoundaryChain({
+    v, m, q, B, qSign, bOut, xStart: entry.x, side, count,
+  });
+}
+
+/* ===== 内联交互逻辑 app.js ===== */
+/* ============================================================
+ * 磁场中带电粒子的圆运动 —— 交互式模拟
+ * 三种典型模拟：缩放圆 / 旋转圆 / 平移圆
+ * ============================================================ */
+
+/* ---------------- 状态 ---------------- */
+const S = {
+  mode: 'scale',            // scale | rotate | translate
+  caseKey: 'intersect',     // 旋转圆的当前情形
+  playing: false,
+  t: 0,                     // 动画时间
+  showResult: false,        // 看结果（完整轨迹）
+  showAux: false,           // 辅助线
+  switches: {
+    beam: true, center: true, circle: true, vel: true,
+    grid: true, trail: false, field: false,
+  },
+  // 参数
+  v: 6, theta: 0, R: 10, width: 2, v1: 16,   // width：半圆链的条宽（以 r 为单位）
+  qSign: 1, bOut: true, B: 1, m: 1,
+  n: 5, spacingK: 1, spread: 0,
+  beamNarrow: 0.25,           // 缩放圆模式下束的窄束系数（0.25 ⇒ 间距 = 0.5r）
+  entryMode: 'boundary',   // boundary | interior  （旋转圆：边界射入 / 区内产生）
+  translateMode: 'chain',  // chain | strip（平移圆的两种图像）
+  tAcc: 1.0,               // 缩放圆：加速时间
+};
+
+const cv = document.getElementById('canvas');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+/* ---------------- 视口 ---------------- */
+const view = { cx: 0, cy: 0, scale: 26 };   // 世界单位 → 像素
+
+function toPx(x, y) {
+  return [ (x - view.cx) * view.scale + W / 2, H / 2 - (y - view.cy) * view.scale ];
+}
+function toWorld(px, py) {
+  return [ (px - W / 2) / view.scale + view.cx, (H / 2 - py) / view.scale + view.cy ];
+}
+
+function resize() {
+  const st = document.getElementById('stage');
+  DPR = window.devicePixelRatio || 1;
+  W = st.clientWidth; H = st.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+/* ============================================================
+ * 轨迹构建
+ * ============================================================ */
+function buildTrace() {
+  const common = {
+    v: S.v, m: S.m, q: 1, B: S.B,
+    qSign: S.qSign, bOut: S.bOut,
+    theta: S.theta * Math.PI / 180,
+  };
+
+  if (S.mode === 'scale') {
+    // 速度滑块同时决定入射速度 v0 与加速后的终速 v2（保证 v2 ≥ v0）
+    const v0 = S.v;
+    const v1 = Math.max(S.v1, S.v * 1.05);
+    const t = traceScalingCircle({
+      ...common, v0, v1,
+      entry: { x: -6, y: 0 }, steps: 180, tAcc: S.tAcc,
+    });
+    return { kind: 'scale', ...t };
+  }
+
+  if (S.mode === 'rotate') {
+    let entry;
+    if (S.entryMode === 'interior') {
+      /* 粒子在磁场区内产生（情形①）：
+       * 轨迹圆要完全落在磁场区内，需 d + r ≤ R，即圆心到 O 的距离 d ≤ R − r。
+       * 取 d = R − r（刚好内切，留一点余量取 0.9 倍更稳妥），
+       * 由「圆心 = 入射点 + r·法向」反推出入射点 P。
+       */
+      const rr = (S.m * Math.abs(S.v)) / (1 * S.B);
+      const omega_sign = (S.qSign > 0) === S.bOut ? -1 : 1;
+      const dC = Math.max(0, (S.R - rr) * 0.9);     // 圆心到 O 的距离
+      const a0 = S.theta * Math.PI / 180;
+      // 圆心在 O 的某个方向上；再按速度方向反推入射点
+      const dirC = a0;
+      const Cx = dC * Math.cos(dirC), Cy = dC * Math.sin(dirC);
+      // 法向 n̂ = (−sinθ, cosθ)；C = P + off·n̂，off = omega_sign·r
+      const off = omega_sign * rr;
+      const nx = -Math.sin(a0), ny = Math.cos(a0);
+      entry = { x: Cx - nx * off, y: Cy - ny * off };
+    } else {
+      entry = { x: -S.R, y: 0 };                   // 从边界左侧射入
+    }
+    const t = traceInCircularField({ ...common, R: S.R, entry });
+    return { kind: 'rotate', ...t };
+  }
+
+  // translate：平移圆
+  //  sub = 'chain'  半圆链型（一串相切半圆，圆心沿一条直线依次平移 2r）—— 教科书经典图像
+  //  sub = 'beam'   粒子束型（一束平行粒子，轨迹圆两两相切、圆心排成直线）
+  const sub = S.translateMode || 'chain';
+  if (sub === 'beam') {
+    /* 粒子束型平移圆：
+     * 一束等速平行粒子射入有界磁场，各粒子的轨迹圆半径相同；
+     * 当入射点间距 = 2r 时，相邻轨迹圆恰好**相切**，各圆心排成一条直线。
+     * 主粒子取束中间那颗。
+     */
+    const r = (S.m * Math.abs(S.v)) / (1 * S.B);
+    const gap = 2 * r * S.spacingK;
+    const tang = { x: -Math.sin(S.theta * Math.PI / 180), y: Math.cos(S.theta * Math.PI / 180) };
+    const origin = { x: -S.R * 1.2, y: 0 };
+    const m0 = (S.n - 1) / 2;
+    const t = traceBeamCircles({
+      v: S.v, theta: S.theta * Math.PI / 180,
+      m: S.m, q: 1, B: S.B, qSign: S.qSign, bOut: S.bOut,
+      n: S.n, spacing: gap, origin,
+    });
+    const mid = t.particles[Math.floor(S.n / 2)];
+    const center = mid ? { x: mid.center.x, y: mid.center.y } : null;
+    return {
+      kind: 'translate', sub, r, spacing: gap,
+      segments: mid ? mid.segments : [],
+      centers: mid ? [{ x: mid.center.x, y: mid.center.y, r, arcDeg: mid.arcDeg, index: 0 }] : [],
+      C: center, omega_sign: t.omega_sign,
+      entry: mid ? mid.entry : origin,
+      exitPoint: mid ? mid.segments[0].b : origin,
+      beam: t.particles,
+    };
+  }
+  const t = traceBoundaryChain({
+    ...common, xStart: -S.R * 1.2, side: 1, count: 6, wRatio: S.width,
+  });
+  return { kind: 'translate', sub, ...t };
+}
+
+/* ============================================================
+ * 粒子束：沿边界排开的一组粒子
+ * ============================================================ */
+function buildBeam() {
+  if (!S.switches.beam || S.n < 2) return [];
+  // 平移圆的「粒子束」图像本身就以整束为主轨迹，无需再叠加
+  if (S.mode === 'translate' && (S.translateMode || 'chain') === 'beam') return [];
+  const r = (S.m * Math.abs(S.v)) / (1 * S.B);
+  const omega_sign = (S.qSign > 0) === S.bOut ? -1 : 1;
+  const theta = S.theta * Math.PI / 180;
+
+  // 束的排开方向：垂直于速度（默认），可由「束宽方向偏移」旋转
+  const base = { x: -Math.sin(theta), y: Math.cos(theta) };
+  const sp = S.spread * Math.PI / 180;
+  const tang = { x: base.x * Math.cos(sp) - base.y * Math.sin(sp),
+                 y: base.x * Math.sin(sp) + base.y * Math.cos(sp) };
+
+  let gap = 2 * r * S.spacingK;
+  const list = [];
+
+  // 入射点沿边界排开（起始点在磁场区边界上）
+  let origin;
+  if (S.mode === 'rotate') {
+    // 从磁场圆边界左侧射入，束沿边界（圆周切向）排开
+    origin = { x: -S.R, y: 0 };
+  } else if (S.mode === 'translate') {
+    origin = { x: -S.R * 1.2, y: 0 };
+  } else {
+    // 缩放圆：从左侧入场，束沿 y 方向小范围排开
+    origin = { x: -6, y: 0 };
+  }
+
+  // 各模式的间距：
+  //  rotate   沿圆周排开（按圆心间距换算，见下）
+  //  translate 沿边界排开
+  //  scale    沿垂直于速度方向排开
+  //
+  // 间距的物理意义：相邻两个粒子的「轨迹圆」之间的距离 = gap。
+  //   gap = 2r    → 相邻轨迹圆相切（平移圆的经典图像）
+  //   gap < 2r    → 相离
+  //   gap > 2r    → 相交
+  // 平移圆/旋转圆用滑块给定的 2r·spacingK；
+  // 缩放圆的束是「窄束」——它的教学点是螺旋与圆心成直线，
+  // 过宽的束会把螺旋挤扁，故在 2r 的基础上再乘一个窄束系数。
+  const gapEff = (S.mode === 'scale') ? gap * S.beamNarrow : gap;
+
+  const m0 = (S.n - 1) / 2;
+  for (let i = 0; i < S.n; i++) {
+    const k = i - m0;
+    let P = { x: origin.x + tang.x * gapEff * k, y: origin.y + tang.y * gapEff * k };
+
+    if (S.mode === 'rotate') {
+      /* 旋转圆的粒子束：
+       * 粒子从磁场圆边界的不同点射入（沿圆周切向排开），
+       * 这样每个粒子的圆心各不相同，正好体现「圆心排成一条直线」。
+       * 入射点取：起点 + 圆周切向 × 偏移量，再投影回圆周。
+       */
+      const tangC = { x: -origin.y, y: origin.x };   // 圆周切向（未归一）
+      const L = Math.hypot(tangC.x, tangC.y) || 1;
+      // 让相邻粒子的「圆心」间距为 gap（= 2r·spacingK），这正是平移圆的核心量。
+      // 径向射入时，圆心 = 入射点 + r·法向，圆心到 O 的距离 = √(R²+r²)，
+      // 沿圆周方向的圆心间距 ≈ d·Δ角 ⇒ Δ角 = gap / d
+      const dOC = Math.hypot(S.R, (S.m * Math.abs(S.v)) / (1 * S.B));
+      const off = (gapEff * k) / dOC;
+      const a = Math.atan2(origin.y, origin.x) + off;
+      P = { x: S.R * Math.cos(a), y: S.R * Math.sin(a) };
+      // 速度方向 = 该点的半径方向（过心射入）
+      P = P;
+      // 记录该粒子自己的入射方向（径向朝内）
+      P._radial = a + Math.PI;   // 指向圆心
+    } else if (S.mode === 'scale') {
+      /* 缩放圆：一束粒子方向相同、速度相同，入射点沿垂直于速度的方向排开
+       * ⇒ 各粒子的圆心排成一条直线（沿 y 方向），轨迹圆彼此相切 —— 平移圆经典图像。
+       * 注意：束的中心应对齐主粒子的入射点 y = 0。 */
+      P = { x: origin.x, y: origin.y + tang.y * gapEff * k };
+    }
+
+    // 逐个粒子求解真实轨迹（受磁场区裁剪）
+    const sub = traceParticle(P, P._radial !== undefined ? P._radial : theta);
+    if (sub) list.push({ ...sub, index: i });
+  }
+  return list;
+}
+
+/** 求解单个粒子在当前模式下的轨迹与圆心 */
+function traceParticle(P, theta) {
+  const common = {
+    v: S.v, m: S.m, q: 1, B: S.B,
+    qSign: S.qSign, bOut: S.bOut, theta,
+  };
+
+  if (S.mode === 'rotate') {
+    const t = traceInCircularField({ ...common, R: S.R, entry: P });
+    return { entry: P, center: t.C, r: t.r, segments: t.segments, centers: t.centers, res: t };
+  }
+  if (S.mode === 'translate') {
+    if ((S.translateMode || 'chain') === 'beam') {
+      // 粒子束型：每个粒子只画自己的那一段圆弧
+      const off = (S.qSign > 0) === S.bOut ? -1 : 1;
+      const th = S.theta * Math.PI / 180;
+      const rr = (S.m * Math.abs(S.v)) / (1 * S.B);
+      const C = { x: P.x + (-Math.sin(th)) * off * rr, y: P.y + (Math.cos(th)) * off * rr };
+      const a0 = Math.atan2(P.y - C.y, P.x - C.x);
+      const end = { x: C.x + rr * Math.cos(a0), y: C.y + rr * Math.sin(a0) };
+      return { entry: P, center: C, r: rr,
+               segments: [{ a: { ...P }, b: end, inField: true }],
+               centers: [{ x: C.x, y: C.y, r: rr, arcDeg: 360, index: 0 }],
+               res: null };
+    }
+    // 半圆链型：每个粒子独立算一段
+    const t = traceBoundaryChain({
+      ...common, xStart: P.x, side: 1, count: 1,
+    });
+    const c = t.centers[0];
+    return { entry: P, center: c ? { x: c.x, y: c.y } : null, r: t.r,
+             segments: t.segments, centers: t.centers, res: t };
+  }
+  // scale
+  const t = traceScalingCircle({ ...common, v0: S.v, v1: S.v1, entry: P, steps: 120 });
+  const c = t.centers[0];
+  return { entry: P, center: c ? { x: c.x, y: c.y } : null, r: t.r0,
+           segments: t.segments, centers: t.centers, pts: t.pts, res: t };
+}
+
+/* ============================================================
+ * 动画：沿轨迹推进粒子
+ * ============================================================ */
+function traceLength(seg) { return Math.hypot(seg.b.x - seg.a.x, seg.b.y - seg.a.y); }
+
+/** 求轨迹在长度 s 处的点与速度方向 */
+function pointAtLength(segments, s) {
+  let acc = 0;
+  for (const seg of segments) {
+    const L = traceLength(seg);
+    if (s <= acc + L || L < 1e-12) {
+      const t = L < 1e-12 ? 0 : (s - acc) / L;
+      const p = { x: seg.a.x + (seg.b.x - seg.a.x) * t, y: seg.a.y + (seg.b.y - seg.a.y) * t };
+      const dx = (seg.b.x - seg.a.x) / (L || 1), dy = (seg.b.y - seg.a.y) / (L || 1);
+      return { p, dir: { x: dx, y: dy }, inField: seg.inField, seg };
+    }
+    acc += L;
+  }
+  const last = segments[segments.length - 1];
+  if (!last) return null;
+  return { p: last.b, dir: { x: 1, y: 0 }, inField: last.inField, seg: last };
+}
+
+function totalLength(segments) {
+  let s = 0;
+  for (const seg of segments) s += traceLength(seg);
+  return s;
+}
+
+/* ============================================================
+ * 渲染
+ * ============================================================ */
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  // 背景
+  ctx.fillStyle = '#0a0d13';
+  ctx.fillRect(0, 0, W, H);
+
+  const trace = buildTrace();
+  const beam = buildBeam();
+
+  // 自适应缩放
+  fitView(trace, beam);
+
+  if (S.switches.grid) drawGrid();
+
+  // 磁场区
+  drawFieldRegion();
+
+  // 辅助线
+  if (S.showAux) drawAux(trace, beam);
+
+  // 主粒子轨迹
+  drawTrace(trace, true);
+
+  // 粒子束轨迹
+  if (S.switches.beam) {
+    /* 束的画法（按模式区分）：
+     * - rotate / translate：粒子数不多，全部画出，便于观察「每个粒子一个圆」。
+     * - scale：束沿 y 方向铺开，若全部画完整螺旋会互相淹没；
+     *   只画中间粒子的完整螺旋，其余粒子用「圆心标记 + 圆心连线」表示 ——
+     *   这正是本模式要强调的结论：一群粒子的圆心排在一条直线上。
+     */
+    if (S.mode === 'scale') {
+      const mid = Math.floor(beam.length / 2);
+      for (const p of beam) {
+        if (p.index === mid) drawTrace(p, false, p.index);
+      }
+    } else {
+      for (const p of beam) drawTrace(p, false, p.index);
+    }
+    // 束的圆心连线
+    if (beam.length > 1) {
+      const cs = beam.filter(p => p.center).map(p => p.center);
+      if (cs.length > 1) {
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = 'rgba(34,211,238,.5)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        const [x0, y0] = toPx(cs[0].x, cs[0].y);
+        ctx.moveTo(x0, y0);
+        for (let i = 1; i < cs.length; i++) {
+          const [x, y] = toPx(cs[i].x, cs[i].y);
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  // 轨迹圆（虚线）
+  if (S.switches.circle) {
+    if (S.mode === 'scale') {
+      // 缩放圆有 180 个瞬时圆，全画会淹没画面 → 只画首末几个作为示意
+      const cs = trace.centers;
+      const picks = [0, Math.floor(cs.length / 3), Math.floor(cs.length * 2 / 3), cs.length - 1];
+      for (const i of picks) if (cs[i]) drawDashedCircle(cs[i].x, cs[i].y, cs[i].r, 0.85);
+    } else if (S.mode === 'translate' && (S.translateMode || 'chain') === 'beam') {
+      // 粒子束型：画出整束的轨迹圆 —— 相邻两圆相切是本模式的核心结论
+      for (const p of (trace.beam || [])) drawDashedCircle(p.center.x, p.center.y, p.r, 0.75);
+    } else {
+      for (const c of trace.centers) drawDashedCircle(c.x, c.y, c.r);
+    }
+    // 束粒子的轨迹圆默认不画（数量多会淹没画面），可在辅助线中开启
+    if (S.showAux) {
+      if (S.mode === 'scale') {
+        // 缩放圆：每个束粒子只画首个瞬时圆（初始半径），避免密集成片
+        for (const p of beam) if (p.centers && p.centers[0]) {
+          drawDashedCircle(p.centers[0].x, p.centers[0].y, p.centers[0].r, 0.3);
+        }
+      } else {
+        for (const p of beam) for (const c of p.centers) drawDashedCircle(c.x, c.y, c.r, 0.28);
+      }
+    }
+  }
+
+  // 圆心
+  if (S.switches.center) {
+    if (S.mode === 'scale') {
+      /* 缩放圆的圆心随半径增大而向外螺旋。
+       * 把所有圆心用虚线连成「圆心的轨迹」，再标出首/中/末几个圆心，
+       * 这样学生能直观看到：半径变大 ⇒ 圆心外移 ⇒ 轨迹呈螺旋。
+       */
+      const cs = trace.centers || [];
+      if (cs.length > 1) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(251,191,36,.42)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const [ax, ay] = toPx(cs[0].x, cs[0].y);
+        ctx.moveTo(ax, ay);
+        for (let i = 1; i < cs.length; i++) {
+          const [x, y] = toPx(cs[i].x, cs[i].y);
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      const picks = [0, Math.floor(cs.length / 2), cs.length - 1];
+      for (const i of picks) if (cs[i]) drawCenter(cs[i].x, cs[i].y, '#fbbf24', 4.5);
+    } else if (S.mode === 'translate' && (S.translateMode || 'chain') === 'beam') {
+      // 粒子束型：整束的圆心排成一条直线，逐一标出并连线
+      const ps = trace.beam || [];
+      if (ps.length > 1) {
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = 'rgba(34,211,238,.6)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        const [bx, by] = toPx(ps[0].center.x, ps[0].center.y);
+        ctx.moveTo(bx, by);
+        for (let i = 1; i < ps.length; i++) {
+          const [x, y] = toPx(ps[i].center.x, ps[i].center.y);
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (const p of ps) drawCenter(p.center.x, p.center.y, '#fb7185', 4.5);
+    } else {
+      for (const c of trace.centers) drawCenter(c.x, c.y, '#fbbf24', 5);
+    }
+  }
+  if (S.switches.beam) {
+    for (const p of beam) if (p.center) drawCenter(p.center.x, p.center.y, '#fb7185', 4);
+  }
+
+  // 运动中的粒子
+  if (S.playing || S.t > 0) drawMover(trace);
+
+  // 速度箭头
+  if (S.switches.vel && S.t > 0) drawVelocity(trace);
+
+  updateReadout(trace, beam);
+}
+
+/* ---------- 网格 ---------- */
+function drawGrid() {
+  const step = pickGridStep();
+  const [wx0, wy1] = toWorld(0, 0);
+  const [wx1, wy0] = toWorld(W, H);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.045)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = Math.floor(wx0 / step) * step; x <= wx1; x += step) {
+    const [px] = toPx(x, 0);
+    ctx.moveTo(px, 0); ctx.lineTo(px, H);
+  }
+  for (let y = Math.floor(wy0 / step) * step; y <= wy1; y += step) {
+    const [, py] = toPx(0, y);
+    ctx.moveTo(0, py); ctx.lineTo(W, py);
+  }
+  ctx.stroke();
+
+  // 坐标轴
+  ctx.strokeStyle = 'rgba(255,255,255,.14)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  const [ox] = toPx(0, 0); const [, oy] = toPx(0, 0);
+  ctx.moveTo(0, oy); ctx.lineTo(W, oy);
+  ctx.moveTo(ox, 0); ctx.lineTo(ox, H);
+  ctx.stroke();
+
+  // 刻度
+  ctx.fillStyle = 'rgba(148,163,184,.55)';
+  ctx.font = '10px "SF Mono",Menlo,monospace';
+  ctx.textAlign = 'center';
+  for (let x = Math.floor(wx0 / step) * step; x <= wx1; x += step) {
+    if (Math.abs(x) < 1e-6) continue;
+    const [px] = toPx(x, 0);
+    ctx.fillText(x.toFixed(0), px, oy - 5);
+  }
+  ctx.textAlign = 'right';
+  for (let y = Math.floor(wy0 / step) * step; y <= wy1; y += step) {
+    if (Math.abs(y) < 1e-6) continue;
+    const [, py] = toPx(0, y);
+    ctx.fillText(y.toFixed(0), ox - 6, py + 3);
+  }
+  ctx.restore();
+}
+
+function pickGridStep() {
+  const target = 90 / view.scale;
+  const steps = [1, 2, 5, 10, 20, 50, 100];
+  for (const s of steps) if (s >= target) return s;
+  return 200;
+}
+
+/* ---------- 磁场区 ---------- */
+function drawFieldRegion() {
+  ctx.save();
+  if (S.mode === 'rotate') {
+    const [cx, cy] = toPx(0, 0);
+    const R = S.R * view.scale;
+    if (S.switches.field) {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+      g.addColorStop(0, 'rgba(74,222,128,.14)');
+      g.addColorStop(1, 'rgba(74,222,128,.05)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+    }
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+    // 圆心标记
+    ctx.fillStyle = 'rgba(74,222,128,.9)';
+    ctx.font = 'bold 12px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('O', cx, cy - 8);
+  } else if (S.mode === 'translate') {
+    if ((S.translateMode || 'chain') === 'beam') {
+      /* 粒子束型：整个平面都有场，画一条「入射线」标示粒子束方向 */
+      const [, py] = toPx(0, 0);
+      ctx.strokeStyle = 'rgba(74,222,128,.5)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(74,222,128,.85)';
+      ctx.font = '11px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText('← 平行粒子束射入（整个平面有场）', 10, py - 7);
+    } else {
+      /* 半圆链型：磁场区是一条宽 2r 的带（以中心线 y=0 为中轴），
+       * 粒子在带内反复走半圆，出界后沿中心线滑行 2r 再入界。 */
+      const rr = (S.m * Math.abs(S.v)) / (1 * S.B);
+      const half = rr * (S.width / 2);
+      const y0 = -half, y1 = half;
+      const [, py0] = toPx(0, y0);
+      const [, py1] = toPx(0, y1);
+      if (S.switches.field) {
+        ctx.fillStyle = 'rgba(74,222,128,.10)';
+        ctx.fillRect(0, py1, W, py0 - py1);
+      }
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, py0); ctx.lineTo(W, py0);
+      ctx.moveTo(0, py1); ctx.lineTo(W, py1);
+      ctx.stroke();
+      // 中心线（点划线）
+      const [, pyc] = toPx(0, 0);
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = 'rgba(74,222,128,.45)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, pyc); ctx.lineTo(W, pyc); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(74,222,128,.85)';
+      ctx.font = '11px system-ui';
+      ctx.textAlign = 'left';
+      ctx.fillText(`磁场区（条形，宽 ${S.width.toFixed(2)}r）　虚线为圆心所在直线`, 10, Math.min(py0, py1) - 7);
+    }
+  } else {
+    // scale：整个平面有场
+    if (S.switches.field) {
+      ctx.fillStyle = 'rgba(74,222,128,.06)';
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.strokeStyle = 'rgba(74,222,128,.5)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    const [, py] = toPx(0, -S.R);
+    ctx.moveTo(0, py); ctx.lineTo(W, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(74,222,128,.85)';
+    ctx.font = '11px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText('← 粒子从此处进入磁场（左侧为无场区）', 10, py - 7);
+  }
+  ctx.restore();
+}
+
+/* ---------- 轨迹 ---------- */
+
+/**
+ * 缩放圆专用渲染：轨迹是一条「半径逐渐变大的螺旋」，本质是连续曲线。
+ * 若按 180 段分别描弧，屏幕上会出现密集的细碎弧带（摩尔纹），
+ * 因此这里直接用积分点连成平滑折线 —— 这就是真实的运动轨迹。
+ */
+function drawScalingTrace(tr, isMain, beamIndex = -1) {
+  const pts = tr.pts || [];
+  if (pts.length < 2) return;
+
+  // 过程模式：按已走过的弧长截断
+  let path = pts;
+  if (!S.showResult && S.switches.trail) {
+    const segs = tr.segments || [];
+    const upto = S.t * (tr.speedFactor || 3);
+    let acc = 0, cut = -1;
+    for (let i = 0; i < segs.length; i++) {
+      const L = traceLength(segs[i]);
+      if (upto <= acc + L) { cut = i; break; }
+      acc += L;
+    }
+    if (cut < 0) cut = segs.length - 1;
+    path = pts.slice(0, cut + 2);
+  }
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = isMain ? '#4f8cff' : beamColor(beamIndex, 0.5);
+  ctx.lineWidth = isMain ? 2.8 : 1.2;
+  ctx.beginPath();
+  const [x0, y0] = toPx(path[0].x, path[0].y);
+  ctx.moveTo(x0, y0);
+  for (let i = 1; i < path.length; i++) {
+    const [x, y] = toPx(path[i].x, path[i].y);
+    ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTrace(tr, isMain, beamIndex = -1) {
+  // 缩放圆走专用渲染（平滑螺旋折线）
+  if (tr.kind === 'scale' || tr.res?.caseKey === 'scale') {
+    drawScalingTrace(tr, isMain, beamIndex);
+    return;
+  }
+
+  const segs = tr.segments || [];
+  const total = totalLength(segs);
+  let upto = (S.showResult || !S.switches.trail) ? Infinity : Math.min(S.t * (tr.speedFactor || 3), total);
+
+  // 场内段（弧）
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  let acc = 0;
+  for (let si = 0; si < segs.length; si++) {
+    const seg = segs[si];
+    const L = traceLength(seg);
+    const visible = S.showResult || !S.switches.trail ? L : Math.max(0, Math.min(L, upto - acc));
+    acc += L;
+    if (visible <= 0.01) continue;
+
+    const frac = L < 1e-12 ? 0 : visible / L;
+    const b = { x: seg.a.x + (seg.b.x - seg.a.x) * frac, y: seg.a.y + (seg.b.y - seg.a.y) * frac };
+
+    if (seg.inField) {
+      // 圆弧：用圆心参数化，保证画出真正的弧
+      const c = findCenterFor(seg, tr, si);
+      ctx.strokeStyle = isMain ? '#4f8cff' : beamColor(beamIndex, 0.55);
+      ctx.lineWidth = isMain ? 2.6 : 1.1;
+      if (c) {
+        drawArc(c.x, c.y, c.r, seg.a, b, tr.omega_sign);
+      } else {
+        ctx.beginPath();
+        const [x0, y0] = toPx(seg.a.x, seg.a.y);
+        const [x1, y1] = toPx(b.x, b.y);
+        ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = isMain ? '#94a3b8' : beamColor(beamIndex, 0.28);
+      ctx.lineWidth = isMain ? 1.8 : 1;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      const [x0, y0] = toPx(seg.a.x, seg.a.y);
+      const [x1, y1] = toPx(b.x, b.y);
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  ctx.restore();
+}
+
+/**
+ * 由线段推断该段所属的圆（圆心 + 半径）。
+ * 优先按「线段序号 ↔ 圆心序号」对齐（缩放圆模式下二者一一对应）；
+ * 否则退化为几何匹配（容差按半径的相对量给出）。
+ */
+function findCenterFor(seg, tr, segIndex) {
+  const cs = tr.centers || [];
+  if (!cs.length) return null;
+
+  // 1) 按序号对齐（缩放圆：第 i 段对应第 i 个圆心）
+  if (segIndex !== undefined && cs[segIndex]) {
+    const c = cs[segIndex];
+    const d1 = Math.hypot(seg.a.x - c.x, seg.a.y - c.y);
+    const d2 = Math.hypot(seg.b.x - c.x, seg.b.y - c.y);
+    const tol = Math.max(1e-3, c.r * 1e-3);
+    if (Math.abs(d1 - c.r) < tol && Math.abs(d2 - c.r) < tol) {
+      return { x: c.x, y: c.y, r: c.r };
+    }
+  }
+
+  // 2) 几何匹配：容差取半径的 0.5%
+  let best = null, bestErr = Infinity;
+  for (const c of cs) {
+    const d1 = Math.hypot(seg.a.x - c.x, seg.a.y - c.y);
+    const d2 = Math.hypot(seg.b.x - c.x, seg.b.y - c.y);
+    const err = Math.abs(d1 - c.r) + Math.abs(d2 - c.r);
+    if (err < bestErr) { bestErr = err; best = c; }
+  }
+  if (best && bestErr < Math.max(0.02, best.r * 0.02)) {
+    return { x: best.x, y: best.y, r: best.r };
+  }
+  return null;
+}
+
+/** 画一段圆弧（按 omega_sign 方向） */
+function drawArc(cx, cy, r, a, b, omega_sign) {
+  const a0 = Math.atan2(a.y - cy, a.x - cx);
+  const a1 = Math.atan2(b.y - cy, b.x - cx);
+  /* 计算沿转向方向的扫过角（弧度，绝对值 < 2π）。
+   * 关键：不能用 normalizeAngle(a1-a0) 直接取负，否则微小弧会变成整圆。
+   * 这里先求归一化差值 d ∈ [0,2π)：
+   *   逆时针(+1)：扫过角 = d
+   *   顺时针(-1)：扫过角 = -(2π - d)
+   * 若 d 极接近 0 或 2π，说明 a、b 几乎重合，扫过角取 0。
+   */
+  let d = normalizeAngle(a1 - a0);
+  let sweep;
+  if (omega_sign > 0) {
+    sweep = d;
+  } else {
+    sweep = -(d < 1e-12 ? 0 : (TAU - d));
+  }
+  // 数值噪声保护：扫过角过大说明 a、b 几乎重合
+  if (Math.abs(sweep) > TAU - 1e-9) sweep = 0;
+
+  const [px, py] = toPx(cx, cy);
+  const pr = r * view.scale;
+  if (Math.abs(sweep) < 1e-9) {
+    // 退化：画一个点
+    const [x, y] = toPx(a.x, a.y);
+    ctx.beginPath(); ctx.arc(x, y, 1, 0, TAU); ctx.fill();
+    return;
+  }
+  ctx.beginPath();
+  // 屏幕 y 轴翻转 → 角度取反
+  ctx.arc(px, py, pr, -a0, -(a0 + sweep), sweep < 0);
+  ctx.stroke();
+}
+
+const BEAM_COLORS = ['#f472b6','#a78bfa','#f59e0b','#34d399','#22d3ee','#60a5fa','#f87171',
+                     '#c084fc','#fbbf24','#4ade80','#38bdf8','#e879f9','#fb923c','#2dd4bf','#818cf8'];
+function beamColor(i, alpha) {
+  const c = BEAM_COLORS[i % BEAM_COLORS.length];
+  return alpha >= 1 ? c : c + Math.round(alpha * 255).toString(16).padStart(2, '0');
+}
+
+/* ---------- 虚线轨迹圆 ---------- */
+function drawDashedCircle(cx, cy, r, alpha = 1) {
+  const [px, py] = toPx(cx, cy);
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = alpha >= 1 ? 'rgba(251,191,36,.7)' : `rgba(251,191,36,${alpha * 0.45})`;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(px, py, r * view.scale, 0, TAU);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- 圆心 ---------- */
+function drawCenter(x, y, color, rad = 5) {
+  const [px, py] = toPx(x, y);
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#0a0d13';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(px, py, rad, 0, TAU);
+  ctx.fill(); ctx.stroke();
+  // 十字线
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  ctx.moveTo(px - rad * 2.2, py); ctx.lineTo(px + rad * 2.2, py);
+  ctx.moveTo(px, py - rad * 2.2); ctx.lineTo(px, py + rad * 2.2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- 运动中的粒子 ---------- */
+function drawMover(tr) {
+  const segs = tr.segments || [];
+  const total = totalLength(segs);
+  const s = Math.min(S.t * (tr.speedFactor || 3), total);
+  const st = pointAtLength(segs, s);
+  if (!st) return;
+  const [px, py] = toPx(st.p.x, st.p.y);
+
+  ctx.save();
+  // 光晕
+  const g = ctx.createRadialGradient(px, py, 0, px, py, 14);
+  g.addColorStop(0, 'rgba(79,140,255,.55)');
+  g.addColorStop(1, 'rgba(79,140,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(px, py, 14, 0, TAU); ctx.fill();
+  // 本体
+  ctx.fillStyle = '#e8ecf4';
+  ctx.strokeStyle = '#4f8cff';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(px, py, 5, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  MoverState.p = st.p; MoverState.dir = st.dir;
+}
+
+/* ---------- 速度箭头 ---------- */
+function drawVelocity(tr) {
+  const segs = tr.segments || [];
+  const total = totalLength(segs);
+  const s = Math.min(S.t * (tr.speedFactor || 3), total);
+  const st = pointAtLength(segs, s);
+  if (!st) return;
+  const [px, py] = toPx(st.p.x, st.p.y);
+  const L = 46;
+  const ex = px + st.dir.x * L, ey = py - st.dir.y * L;
+
+  ctx.save();
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke();
+  // 箭头
+  const ang = Math.atan2(-st.dir.y, st.dir.x);
+  ctx.fillStyle = '#22d3ee';
+  ctx.beginPath();
+  ctx.moveTo(ex, ey);
+  ctx.lineTo(ex - 9 * Math.cos(ang - 0.42), ey - 9 * Math.sin(ang - 0.42));
+  ctx.lineTo(ex - 9 * Math.cos(ang + 0.42), ey - 9 * Math.sin(ang + 0.42));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- 辅助线 ---------- */
+function drawAux(tr, beam) {
+  ctx.save();
+  // 主粒子圆心到入射点的半径
+  if (tr.C && tr.entry) {
+    const [x0, y0] = toPx(tr.entry.x, tr.entry.y);
+    const [x1, y1] = toPx(tr.C.x, tr.C.y);
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(251,191,36,.65)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    // 标注 r
+    ctx.fillStyle = 'rgba(251,191,36,.95)';
+    ctx.font = 'bold 12px "SF Mono",Menlo,monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`r = ${tr.r.toFixed(2)}`, (x0 + x1) / 2 + 6, (y0 + y1) / 2 - 5);
+  }
+  // 圆心到 O 的连线
+  if (tr.C && S.mode === 'rotate') {
+    const [x0, y0] = toPx(0, 0);
+    const [x1, y1] = toPx(tr.C.x, tr.C.y);
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(167,139,250,.6)';
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(167,139,250,.95)';
+    ctx.font = 'bold 11px "SF Mono",Menlo,monospace';
+    ctx.fillText(`d = ${tr.d ? tr.d.toFixed(2) : ''}`, (x0 + x1) / 2 + 6, (y0 + y1) / 2 + 14);
+  }
+  // 速度方向参考线
+  if (tr.entry) {
+    const th = S.theta * Math.PI / 180;
+    const [x0, y0] = toPx(tr.entry.x, tr.entry.y);
+    const L = 70;
+    const [x1, y1] = toPx(tr.entry.x + Math.cos(th) * L / view.scale, tr.entry.y + Math.sin(th) * L / view.scale);
+    ctx.strokeStyle = 'rgba(34,211,238,.55)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+/* ---------- 视口自适应 ---------- */
+function fitView(tr, beam) {
+  const pts = [];
+  const push = (x, y) => pts.push([x, y]);
+  if (S.mode === 'rotate') { push(-S.R, 0); push(S.R, 0); push(0, S.R); push(0, -S.R); }
+  if (S.mode === 'translate') {
+    if ((S.translateMode || 'chain') === 'beam') {
+      // 粒子束型：把整束的轨迹圆都纳入包围盒
+      for (const p of (tr.beam || [])) {
+        push(p.center.x - p.r, p.center.y - p.r);
+        push(p.center.x + p.r, p.center.y + p.r);
+      }
+    } else {
+      push(-S.R * 1.4, S.R * 1.2); push(S.R * 1.6, -S.R * 0.4);
+    }
+  }
+  // 主轨迹：线段端点 + 全部圆心（圆心可能比轨迹更靠外）
+  for (const seg of (tr.segments || [])) { push(seg.a.x, seg.a.y); push(seg.b.x, seg.b.y); }
+  for (const c of (tr.centers || [])) push(c.x, c.y);
+  // 缩放圆：瞬时圆（半径不断变大）本身是最靠外的元素。
+  // 只把「实际画出来的那几个」瞬时圆的极值点纳入包围盒——
+  // 若把 180 个瞬时圆全算进去，最大的那个（r₁=16）会把视野撑得过大，
+  // 真正的螺旋轨迹反而缩成一小段。
+  if (S.mode === 'scale') {
+    const cs = tr.centers || [];
+    const picks = [0, Math.floor(cs.length / 3), Math.floor(cs.length * 2 / 3), cs.length - 1];
+    for (const i of picks) {
+      const c = cs[i]; if (!c) continue;
+      push(c.x - c.r, c.y - c.r); push(c.x + c.r, c.y + c.r);
+    }
+  }
+  // 粒子束：纳入圆心与轨迹端点，保证束完整可见
+  for (const p of beam) {
+    if (p.center) push(p.center.x, p.center.y);
+    // 缩放圆模式只画中间粒子的螺旋，其余粒子的轨迹不参与视野计算
+    if (S.mode === 'scale' && p.index !== Math.floor(beam.length / 2)) continue;
+    if (p.pts) for (const q of p.pts) push(q.x, q.y);
+    else for (const seg of (p.segments || [])) { push(seg.a.x, seg.a.y); push(seg.b.x, seg.b.y); }
+  }
+  if (!pts.length) return;
+
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of pts) {
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  }
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const w = Math.max(maxX - minX, 2), h = Math.max(maxY - minY, 2);
+  const pad = 1.12;
+  const scale = Math.min(W / (w * pad), H / (h * pad));
+  view.cx = cx; view.cy = cy;
+  view.scale = Math.max(4, Math.min(70, scale));
+}
+
+/* ============================================================
+ * 读数与结论
+ * ============================================================ */
+const MoverState = { p: null, dir: null };
+
+function updateReadout(tr, beam) {
+  const r = (S.m * Math.abs(S.v)) / (1 * S.B);
+  const T = TAU * S.m / (1 * S.B);
+  const omega = 1 * S.B / S.m;
+
+  document.getElementById('stat-r').textContent = `r = ${r.toFixed(2)} m`;
+  document.getElementById('stat-T').textContent = `T = ${T.toFixed(2)} s`;
+
+  const rows = [];
+  const add = (k, v, cls = '') => rows.push(`<div class="k">${k}</div><div class="v ${cls}">${v}</div>`);
+
+  add('回旋半径 r', `${r.toFixed(3)} m`, 'hl');
+  add('回旋周期 T', `${T.toFixed(3)} s`);
+  add('角速度 ω', `${omega.toFixed(3)} rad/s`);
+
+  if (S.mode === 'rotate') {
+    add('圆心距 d', `${tr.d ? tr.d.toFixed(3) : '—'} m`);
+    add('d + r', `${tr.d ? (tr.d + r).toFixed(3) : '—'} m`);
+    add('场内弧角 θ₁', `${tr.arcAngles[0] ? tr.arcAngles[0].toFixed(2) : '—'}°`);
+    if (tr.caseKey === 'intersect') {
+      add('再入界弧角 θ₂', `${tr.arcAngles[1] ? tr.arcAngles[1].toFixed(2) : '—'}°`, 'hl');
+      add('两弧角关系', 'θ₁ = θ₂', 'hl');
+      if (tr.deflectDeg !== null && tr.deflectDeg !== undefined) {
+        add('转向角 β', `${tr.deflectDeg.toFixed(2)}°`, 'hl');
+        add('过心入射校验', `2·arctan(r/R) = ${(2 * Math.atan(r / (S.R || 1)) * 180 / Math.PI).toFixed(2)}°`);
+      }
+    }
+    add('情形', CASE_LABELS[tr.caseKey] || '—');
+  } else if (S.mode === 'translate') {
+    if ((S.translateMode || 'chain') === 'beam') {
+      const ps = tr.beam || [];
+      add('粒子数 N', `${ps.length}`);
+      add('入射点间距', `${(tr.spacing || 0).toFixed(3)} m = ${(tr.spacing / (2 * (tr.r || 1))).toFixed(2)}·2r`, 'hl');
+      add('圆心排布', '共线，等距', 'hl');
+      add('相邻轨迹圆', '2r ⇒ 相切', 'hl');
+    } else {
+      add('轨迹圆心数', `${tr.centers ? tr.centers.length : 0}`);
+      if (tr.centers && tr.centers.length > 1) {
+        const c0 = tr.centers[0], c1 = tr.centers[1];
+        const step = Math.hypot(c1.x - c0.x, c1.y - c0.y);
+        add('圆心平移步长', `${step.toFixed(3)} m = 2r`, 'hl');
+      }
+      add('磁场条宽', `${(2 * (tr.r || 0)).toFixed(2)} m = 2r`);
+    }
+  } else {
+    add('初始半径 r₁', `${tr.r0 ? tr.r0.toFixed(3) : '—'} m`);
+    add('末态半径 r₂', `${tr.r1 ? tr.r1.toFixed(3) : '—'} m`, 'hl');
+    add('半径比 r₂/r₁', `${tr.r0 ? (tr.r1 / tr.r0).toFixed(3) : '—'}`);
+    add('总转角', `${tr.exitAngleDeg ? tr.exitAngleDeg.toFixed(1) : '—'}°`);
+  }
+  if (beam.length) {
+    add('粒子数', `${beam.length}`);
+    const cs = beam.filter(p => p.center).map(p => p.center);
+    if (cs.length > 1) {
+      const step = Math.hypot(cs[1].x - cs[0].x, cs[1].y - cs[0].y);
+      add('圆心间距', `${step.toFixed(3)} m`, 'hl');
+    }
+  }
+
+  document.getElementById('readout').innerHTML = rows.join('');
+
+  // 结论
+  const vd = document.getElementById('verdict');
+  vd.className = 'verdict';
+  let html = '';
+  if (S.mode === 'rotate') {
+    const c = tr.caseKey;
+    if (c === 'inside') { vd.classList.add('c1'); html = `<b>情形①</b>：轨迹圆完全落在磁场区内（d + r ≤ R），粒子在磁场中转满一周后原路返回。`; }
+    else if (c === 'tangent') { vd.classList.add('c2'); html = `<b>情形②</b>：轨迹圆与磁场区<b>内切</b>（d + r = R），粒子沿切线方向擦过边界而出，此后直线运动。`; }
+    else { vd.classList.add('c3'); html = `<b>情形③</b>：轨迹圆与磁场区<b>相交</b>（d + r > R），粒子走弧→直线→再走弧，<b>两段弧所对圆心角相等</b>（同弦所对圆心角相等）。`; }
+  } else if (S.mode === 'translate') {
+    vd.classList.add('c2');
+    if ((S.translateMode || 'chain') === 'beam') {
+      html = `<b>平移圆（粒子束型）</b>：一束等速平行粒子射入，各粒子回旋半径相同 ⇒ <b>轨迹圆等大</b>；<b>各圆心排在同一条直线上</b>，当入射点间距为 2r 时，相邻轨迹圆<b>恰好相切</b>。`;
+    } else {
+      html = `<b>平移圆（半圆链型）</b>：粒子在宽 2r 的条形磁场中反复走<b>等半径半圆</b>，各次圆心<b>沿同一条直线依次平移</b>，步长恒为 2r，相邻两个轨迹圆<b>恰好相切</b>。`;
+    }
+  } else {
+    vd.classList.add('c1');
+    html = `<b>缩放圆</b>：粒子被电场加速，v 连续增大 ⇒ r = mv/qB 连续增大，轨迹为<b>半径逐渐放大的圆</b>（近似对数螺旋）。`;
+  }
+  vd.innerHTML = html;
+
+  // 公式
+  const fb = document.getElementById('formula-body');
+  if (S.mode === 'rotate') {
+    fb.innerHTML = `qvB = mv²/r<br>r = mv/<em>qB</em><br>d = √(R² + r² + 2Rr·sinφ)<br>θ₁ = θ₂ （同弦）`;
+  } else if (S.mode === 'translate') {
+    fb.innerHTML = (S.translateMode || 'chain') === 'beam'
+      ? `r = mv/<em>qB</em>（束内各粒子相同）<br>入射点间距 = 2r ⇒ <u>相邻轨迹圆相切</u><br>各圆心在法线上等距排列`
+      : `r = mv/<em>qB</em><br>圆心步长 Δ = 2r（一般 2r·cosα）<br><u>半圆用时 = πr/v</u><br>相邻轨迹圆相切`;
+  } else {
+    fb.innerHTML = `r = mv/<em>qB</em>（v 增大 ⇒ r 增大）<br>v = v₀ + (v₂−v₀)t/T<br><u>螺距角距 = 2πr/Δr</u>`;
+  }
+
+  document.getElementById('stat-t').textContent = `t = ${S.t.toFixed(2)} s`;
+}
+
+/* ============================================================
+ * 交互
+ * ============================================================ */
+const $ = id => document.getElementById(id);
+
+function bindRange(id, key, fmt, after) {
+  const el = $(id);
+  const lab = $(id + '-val');
+  const upd = () => {
+    S[key] = parseFloat(el.value);
+    if (lab) lab.textContent = fmt(S[key]);
+    if (after) after();
+    resetPlay();
+    draw();
+  };
+  el.addEventListener('input', upd);
+  upd();
+}
+
+function resetPlay() { S.t = 0; S.playing = false; updatePlayBtn(); }
+function updatePlayBtn() { $('btn-play').textContent = S.playing ? '⏸ 暂停' : '▶ 播放'; }
+
+/* 滑块绑定 */
+bindRange('v', 'v', v => v.toFixed(1) + ' m/s');
+bindRange('theta', 'theta', v => v.toFixed(0) + '°');
+bindRange('R', 'R', v => v.toFixed(1) + ' m');
+bindRange('width', 'width', v => v.toFixed(2) + ' r');
+bindRange('v1', 'v1', v => v.toFixed(1) + ' m/s');
+bindRange('B', 'B', v => v.toFixed(2) + ' T');
+bindRange('m', 'm', v => v.toFixed(2) + ' kg');
+bindRange('n', 'n', v => String(v));
+bindRange('spread', 'spread', v => v.toFixed(0) + '°');
+bindRange('narrow', 'beamNarrow', v => v.toFixed(2));
+$('spacing').addEventListener('input', e => {
+  S.spacingK = parseFloat(e.target.value);
+  $('spacing-val').textContent = S.spacingK === 1 ? '2r（相切）' : (2 * S.spacingK).toFixed(2) + 'r';
+  resetPlay(); draw();
+});
+
+/* 下拉 */
+$('qSign').addEventListener('change', e => { S.qSign = parseInt(e.target.value); resetPlay(); draw(); });
+$('bOut').addEventListener('change', e => { S.bOut = e.target.value === '1'; resetPlay(); draw(); });
+$('entryMode').addEventListener('change', e => {
+  S.entryMode = e.target.value;
+  $('entry-hint').textContent = S.entryMode === 'interior'
+    ? '粒子在区内产生 → 轨迹整圆留在区内（情形①）'
+    : '粒子从边界射入 → 情形②内切 / ③相交';
+  // 同步情形列表高亮
+  const tr = buildTrace();
+  const cur = tr.caseKey || 'intersect';
+  S.caseKey = cur;
+  document.querySelectorAll('#caseList .case').forEach((el, i) =>
+    el.classList.toggle('on', CASE_DEFS[i].key === cur));
+  resetPlay(); draw();
+});
+$('translateMode').addEventListener('change', e => {
+  S.translateMode = e.target.value;
+  $('trans-hint').textContent = S.translateMode === 'beam'
+    ? '粒子束：一束等速平行粒子，间距 2r 时相邻轨迹圆恰好相切，圆心排成一条直线'
+    : '半圆链：粒子在宽 2r 的条形磁场中反复走半圆，圆心沿中轴线依次平移 2r';
+  resetPlay(); draw();
+});
+
+/* 开关 */
+function bindSwitch(id, key) {
+  const el = $(id);
+  el.addEventListener('click', () => {
+    S.switches[key] = !S.switches[key];
+    el.classList.toggle('on', S.switches[key]);
+    draw();
+  });
+}
+bindSwitch('sw-beam', 'beam');
+bindSwitch('sw-center', 'center');
+bindSwitch('sw-circle', 'circle');
+bindSwitch('sw-vel', 'vel');
+bindSwitch('sw-grid', 'grid');
+bindSwitch('sw-trail', 'trail');
+bindSwitch('sw-field', 'field');
+
+/* 模式切换 */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+    tab.classList.add('on');
+    S.mode = tab.dataset.mode;
+    S.t = 0; S.playing = false; updatePlayBtn();
+    syncModeUI();
+    draw();
+  });
+});
+
+function syncModeUI() {
+  const m = S.mode;
+  $('panel-case').style.display = m === 'rotate' ? '' : 'none';
+  $('panel-trans').style.display = m === 'translate' ? '' : 'none';
+  $('field-R').style.display = (m === 'rotate' || m === 'translate') ? '' : 'none';
+  $('field-width').style.display = m === 'translate' ? '' : 'none';
+  $('field-v1').style.display = m === 'scale' ? '' : 'none';
+  $('field-narrow').style.display = m === 'scale' ? '' : 'none';
+  $('tb-title').textContent = m === 'scale' ? '缩放圆' : m === 'rotate' ? '旋转圆' : '平移圆';
+  if (m === 'rotate') buildCaseList();
+  buildExamples();
+}
+
+/* 旋转圆的三种情形 */
+const CASE_DEFS = [
+  { key: 'inside',  t: '情形① 轨迹圆完全在磁场区内', d: 'd + r ≤ R，粒子在磁场中转满一周' },
+  { key: 'tangent', t: '情形② 轨迹圆与磁场区内切',   d: 'd + r = R，沿切线擦边而出' },
+  { key: 'intersect', t: '情形③ 轨迹圆与磁场区相交', d: 'd + r > R，出界→直线→再入界' },
+];
+function buildCaseList() {
+  const box = $('caseList');
+  box.innerHTML = '';
+  for (const c of CASE_DEFS) {
+    const el = document.createElement('div');
+    el.className = 'case';
+    el.innerHTML = `<div class="ct">${c.t}</div><div class="cd">${c.d}</div>`;
+    el.addEventListener('click', () => {
+      S.caseKey = c.key;
+      applyCase(c.key);
+      box.querySelectorAll('.case').forEach(x => x.classList.remove('on'));
+      el.classList.add('on');
+    });
+    box.appendChild(el);
+  }
+  // 自动匹配当前参数对应的情形，并同步高亮
+  const tr = buildTrace();
+  const cur = tr.caseKey || 'intersect';
+  const idx = CASE_DEFS.findIndex(c => c.key === cur);
+  const target = idx >= 0 ? idx : 2;
+  box.querySelectorAll('.case').forEach(x => x.classList.remove('on'));
+  box.children[target].classList.add('on');
+  S.caseKey = CASE_DEFS[target].key;
+  // 粒子源位置与当前情形保持一致
+  S.entryMode = (cur === 'inside') ? 'interior' : 'boundary';
+  $('entryMode').value = S.entryMode;
+  $('entry-hint').textContent = S.entryMode === 'interior'
+    ? '粒子在区内产生 → 轨迹整圆留在区内（情形①）'
+    : '粒子从边界射入 → 情形②内切 / ③相交';
+}
+
+/**
+ * 切换到指定情形：自动调节参数使其落入该情形。
+ *
+ * 几何依据（粒子从磁场圆边界 P 射入，|OP| = R，速度方向与指向 O 的半径成 φ 角）：
+ *     轨迹圆心 C = P + r·n̂   ⇒   d = |OC| = √(R² + r² + 2Rr·sinφ)
+ *
+ * ① inside   d + r <  R  ⟺ 轨迹圆完全落在磁场区内。
+ *     注意：粒子「从边界射入」时 d ≥ |R − r|，代入可知 d + r ≥ R，
+ *     故 ① 对边界射入在几何上不可达 —— 它对应「粒子在磁场区内产生」，
+ *     即入射点在区内部、轨迹整圆都留在区内。
+ * ② tangent  d + r == R ⟺ 轨迹圆与磁场区内切。
+ *     对边界射入，取「切向射入」(φ = 90°) 得 d = r，故 d + r = 2r = R，
+ *     即 r = R/2。
+ * ③ intersect d + r > R  ⟺ 两圆相交，典型的「过心入射」r > R 情形。
+ */
+function applyCase(key) {
+  if (key === 'inside') {
+    // 粒子在磁场区内产生：圆心到 O 的距离取 R − r，轨迹整圆在区内
+    S.entryMode = 'interior';
+    const r = (S.m * Math.abs(S.v)) / (1 * S.B);
+    // 取 R 略大于 r，使 d = R − r ≥ 0 且 d + r = R（边界内切）→ 需再留余量
+    S.R = Math.max(r * 2.2, 3);
+    syncInputs();
+  } else if (key === 'tangent') {
+    // 切向射入：d = r，要 d + r = R ⟹ r = R/2
+    S.entryMode = 'boundary';
+    S.theta = 90;
+    S.R = 10;
+    // 设 r = R/2 ⟹ v = r·qB/m
+    S.v = Math.max(0.5, (S.R / 2) * 1 * S.B / S.m);
+    syncInputs();
+  } else {
+    // 过心入射且 r > R ⟹ 轨迹圆与磁场区相交
+    S.entryMode = 'boundary';
+    S.theta = 0;
+    S.R = 8;
+    S.v = Math.max(0.5, S.R * 1.8 * 1 * S.B / S.m);
+    syncInputs();
+  }
+  resetPlay();
+  draw();
+}
+
+function syncInputs() {
+  $('v').value = S.v; $('v-val').textContent = S.v.toFixed(1) + ' m/s';
+  $('R').value = S.R; $('R-val').textContent = S.R.toFixed(1) + ' m';
+  $('width').value = S.width; $('width-val').textContent = S.width.toFixed(2) + ' r';
+  $('v1').value = S.v1; $('v1-val').textContent = S.v1.toFixed(1) + ' m/s';
+  $('B').value = S.B; $('B-val').textContent = S.B.toFixed(2) + ' T';
+  $('m').value = S.m; $('m-val').textContent = S.m.toFixed(2) + ' kg';
+  $('n').value = S.n; $('n-val').textContent = String(S.n);
+  $('spread').value = S.spread; $('spread-val').textContent = S.spread.toFixed(0) + '°';
+  $('theta').value = S.theta; $('theta-val').textContent = S.theta.toFixed(0) + '°';
+}
+
+/* 工具栏 */
+$('btn-play').addEventListener('click', () => {
+  S.playing = !S.playing;
+  if (S.playing && S.showResult) { S.showResult = false; $('btn-result').classList.remove('on'); }
+  updatePlayBtn();
+});
+$('btn-step').addEventListener('click', () => {
+  S.playing = false; updatePlayBtn();
+  S.t += 0.25;
+  draw();
+});
+$('btn-reset').addEventListener('click', () => { resetPlay(); draw(); });
+$('btn-result').addEventListener('click', () => {
+  S.showResult = !S.showResult;
+  $('btn-result').classList.toggle('on', S.showResult);
+  if (S.showResult) { S.playing = false; updatePlayBtn(); }
+  draw();
+});
+$('btn-shot').addEventListener('click', () => {
+  S.showAux = !S.showAux;
+  $('btn-shot').classList.toggle('on', S.showAux);
+  draw();
+});
+$('btn-qbank').addEventListener('click', () => {
+  const qb = $('qbank');
+  qb.classList.toggle('collapsed');
+  $('qb-head').classList.toggle('collapsed', qb.classList.contains('collapsed'));
+  setTimeout(resize, 60);
+});
+$('qb-head').addEventListener('click', () => $('btn-qbank').click());
+$('ex-close').addEventListener('click', () => $('examples').classList.add('hidden'));
+
+/* 画布交互：拖拽平移、滚轮缩放 */
+let drag = null;
+cv.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy }; cv.style.cursor = 'grabbing'; });
+window.addEventListener('mouseup', () => { drag = null; cv.style.cursor = 'default'; });
+window.addEventListener('mousemove', e => {
+  if (!drag) return;
+  view.cx = drag.cx - (e.clientX - drag.x) / view.scale;
+  view.cy = drag.cy + (e.clientY - drag.y) / view.scale;
+  draw();
+});
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const f = e.deltaY > 0 ? 0.9 : 1.1;
+  view.scale = Math.max(5, Math.min(120, view.scale * f));
+  draw();
+}, { passive: false });
+
+/* ============================================================
+ * 例题库
+ * ============================================================ */
+const EXAMPLES = {
+  scale: [
+    {
+      tag: '缩放圆', title: '粒子经电场加速射入匀强磁场',
+      q: '如图，一质量 m、电荷量 q 的带电粒子，经电场加速后以速度 v 射入有界匀强磁场区域。已知粒子在磁场中做匀速圆周运动，<b>半径由 r₁ 增大到 r₂</b>。求：<br>① 粒子在磁场中运动的轨迹特征；<br>② 若加速时间 T₁ 与在磁场中运动时间 T₂ 之比为 1:2，求粒子在磁场中转过的圆心角。',
+      ans: '轨迹为<b>半径连续增大的圆弧（缩放圆）</b>，近似对数螺旋。圆心角 Δθ = ω·T₂ = (qB/m)·T₂。',
+      sol: '半径 r = mv/(qB)，电场加速使 v 随时间线性增大，故 r 随时间线性增大；又角速度 ω = qB/m 恒定，所以单位时间转过的角度相同，轨迹呈"半径均匀放大的圆"。',
+    },
+    {
+      tag: '缩放圆', title: '磁聚焦与磁偏转的对比',
+      q: '粒子束经电场加速后进入磁场，能否会聚于一点？为什么"磁聚焦"说法不严谨？',
+      ans: '不能会聚于一点。因为半径 r = mv/qB 随 v 增大而增大，<b>不同速度的粒子半径不同</b>，轨迹不重合，无法聚焦于一点。',
+      sol: '真正的聚焦需要所有粒子半径相同（等速），如速度选择器筛选后等速粒子束；加速电场破坏等速条件，因此无法聚焦。',
+    },
+  ],
+  rotate: [
+    {
+      tag: '情形①', title: '轨迹圆完全在磁场区内',
+      q: '如图，半径为 R 的圆形匀强磁场区内有一粒子源，粒子以速度 v 沿半径方向射入磁场。已知回旋半径 r。若 <b>d + r ≤ R</b>（d 为轨迹圆心到磁场圆心的距离），求粒子的运动轨迹与出射情况。',
+      ans: '粒子在磁场区内做<b>完整圆周运动</b>，转过 360° 后沿原路返回入射点，不离开磁场区。',
+      sol: '当轨迹圆完全包含在磁场圆内时，粒子的圆周轨迹不与边界相交，粒子始终在磁场中做匀速圆周运动，回到出射点。',
+    },
+    {
+      tag: '情形②', title: '轨迹圆与磁场区内切（临界）',
+      q: '如图，粒子射入半径为 R 的圆形磁场区，当轨迹圆与磁场圆<b>内切</b>（d + r = R）时，描述粒子的运动。',
+      ans: '粒子沿圆弧运动到<b>切点</b>处，速度方向恰沿切线（垂直于两圆心连线），粒子沿切线飞出磁场区，此后做匀速直线运动，<b>不再进入磁场</b>。',
+      sol: '内切时两圆只有一个公共点，粒子到达该点时刚好穿越边界。临界条件 d + r = R 是轨迹"擦边"的临界状态。',
+    },
+    {
+      tag: '情形③', title: '出界—直线—再入界（双圆模型）',
+      q: '如图，粒子射入半径为 R 的圆形匀强磁场区，轨迹圆与磁场圆相交于 A、B 两点。已知粒子第一次出界于 A，再入界于 B，最终射出于 C。求证：<b>两段圆弧所对的圆心角相等</b>。并求粒子在磁场中运动的总时间。',
+      ans: '两弧圆心角相等，均为 θ（∠ACB = ∠BAC = θ）。总时间 t = <b>2θ/ω</b>，其中 ω = qB/m。',
+      sol: '两段圆弧是<b>同一</b>轨迹圆上的两段弧，它们所对的弦都是公共弦 AB。同圆中同弦所对的圆心角相等（或圆周角相等），故 θ₁ = θ₂。这也说明粒子在磁场内的运动具有某种"对称性"。',
+    },
+    {
+      tag: '综合', title: '过心入射的偏转角（经典结论）',
+      q: '粒子沿半径方向射入半径 R 的圆形磁场区，磁场垂直纸面向外，粒子带正电，速率为 v，回旋半径 r = mv/(qB)。求粒子出射方向与<b>入射方向</b>的偏转角 β。',
+      ans: '偏转角（速度方向的转向量）<b>β = ∠AOB = 2·arctan(r/R)</b>（A 为入射点、B 为再入界点、O 为磁场圆心）。<br>特例：r = R/2 时 β = 2arctan(0.5) ≈ <b>53.1°</b>；r → R 时 β → 90°；r → 0 时 β → 0°。<br>注意：出射方向与入射方向的<b>几何夹角</b>为 180°−β，二者互为补角，勿混用。',
+      sol: '过心入射时，入射点 A 处的速度沿 AO 方向，故轨迹圆心 C 位于 A 的<b>法线</b>上，AC ⊥ OA，<br>于是 △AOC 为直角三角形，tan∠AOC = AC/OA = r/R。<br>由对称性（A、B 为两圆公共弦的端点），∠AOB = 2∠AOC，<br>而粒子出射方向沿 AB 的延长线，故偏转角恰等于圆周角 ∠AOB = <b>2·arctan(r/R)</b>。<br>模拟器读数中的「转向角 β」即此值，可直接与 2·arctan(r/R) 对照验证。',
+    },
+  ],
+  translate: [
+    {
+      tag: '平移圆', title: '条形磁场中的半圆链与圆心平移',
+      q: '如图，一条宽度恰为 <b>2r</b> 的无限长条形匀强磁场区域（r 为粒子的回旋半径）。粒子以速度 v 沿与边界平行的方向射入磁场。求：<br>① 粒子在磁场中做圆周运动的<b>周期</b>；<br>② 相邻两次进入磁场的<b>时间间隔</b>；<br>③ 相邻两个轨迹圆的<b>圆心间距</b>。',
+      ans: '① 每次在磁场中走<b>半圆</b>，用时 T₁ = <b>πr/v = πm/(qB)</b>（即半个周期）；<br>② 出界后沿边界直线飞行 <b>2r</b>，用时 T₂ = <b>2r/v = 2m/(qB)</b>，故相邻两次入场间隔 T = T₁ + T₂ = <b>3πm/(qB)</b>；<br>③ 相邻圆心间距 Δ = <b>2r</b>（= 2m/(qB)），且各圆心位于<b>同一条直线</b>上。',
+      sol: '粒子入射速度平行于边界，故轨迹圆的圆心恰落在边界所在的中轴线上。粒子在磁场内转过 180°（半圆）后，速度又变为平行于边界，粒子便沿中轴线直线飞行 2r 再次入射。由于每次入射点的速度方向相同，轨迹圆的圆心沿中轴线依次平移 2r —— 这正是「平移圆」的核心图像。',
+    },
+    {
+      tag: '平移圆', title: '圆心平移步长的计算',
+      q: '粒子以与边界成 α 角的速度射入条形磁场，回旋半径为 r。求相邻两次圆心的平移距离。',
+      ans: '圆心平移步长 Δ = <b>2r·cosα</b>（α 为速度与边界的夹角）。',
+      sol: '粒子每次入界速度方向相同，故每次圆心位置是前一次的固定平移。由几何关系，入射点 P 与圆心 C 的连线垂直于速度，长度 r，投影到边界方向即为 r·cosα，两次平移之和为 2r·cosα。当 α = 0（平行入射）时退化为 Δ = 2r，即模拟器中的「一串相切半圆」。',
+    },
+    {
+      tag: '平移圆', title: '粒子束在有界磁场中的圆心排布',
+      q: '一束平行粒子（速度大小相同）射入有界磁场区，每个粒子做半径 r 的圆周运动。求这些粒子<b>轨迹圆心</b>的分布规律，并讨论当相邻入射点间距为 2r、r、0 时的轨迹特征。',
+      ans: '各圆心位于<b>同一条直线</b>上（过入射点、垂直于速度方向），依次排列；间距 2r 时相邻轨迹圆<b>相切</b>；间距 r 时<b>相交</b>；间距 0 时圆心重合（轨迹重合）。',
+      sol: '因为各粒子 v、q、B 相同，回旋半径相同；圆心位于速度方向法线上距入射点 r 处，故圆心排成一条直线。这就是"平移圆"的核心图像。',
+    },
+  ],
+};
+
+function buildExamples() {
+  const box = $('ex-body');
+  const arr = EXAMPLES[S.mode] || [];
+  $('ex-title').textContent = S.mode === 'scale' ? '缩放圆 · 例题'
+    : S.mode === 'rotate' ? '旋转圆 · 例题' : '平移圆 · 例题';
+  box.innerHTML = '';
+  for (const ex of arr) {
+    const el = document.createElement('div');
+    el.className = 'ex-item';
+    el.innerHTML = `<div class="et"><span class="tag">${ex.tag}</span>${ex.title}</div><div class="ed">${ex.q.split('<br>')[0].slice(0, 60)}…</div>`;
+    el.addEventListener('click', () => {
+      el.outerHTML = `<div class="ex-detail">
+        <div class="q"><span class="tag">${ex.tag}</span>${ex.title}<br><br>${ex.q}</div>
+        <div class="ans"><span class="lab">答案</span><br>${ex.ans}</div>
+        <div class="sol"><span class="lab">解析</span><br>${ex.sol}</div>
+      </div>`;
+    });
+    box.appendChild(el);
+  }
+}
+
+/* 题库（底部） */
+const QBANK = [
+  { m: 'rotate', p: 'p3', t: '粒子射入圆形磁场的三种情形', q: '半径为 R 的圆形磁场区内，粒子射入后轨迹圆与磁场圆相交于 A、B。求证两段弧圆心角相等。', a: 'θ₁ = θ₂（同圆同弦所对圆心角相等）', s: '两弧在同一轨迹圆上，所对弦均为公共弦 AB。' },
+  { m: 'rotate', p: 'p2', t: '内切临界条件', q: '轨迹圆与磁场圆内切，粒子在切点擦过边界飞出。求临界条件。', a: 'd + r = R', s: '两圆内切时圆心距 d = R − r。' },
+  { m: 'rotate', p: 'p1', t: '轨迹完全在磁场区内', q: '条件是什么？粒子运动如何？', a: 'd + r ≤ R，粒子转满 360° 后原路返回', s: '轨迹圆不与边界相交。' },
+  { m: 'rotate', p: 'p3', t: '过心入射的出射方向', q: '粒子沿半径射入圆形磁场，求出射方向与入射方向关系。', a: '出射方向为入射方向关于弦 AB 的对称方向', s: '由 ∠CAB = ∠CBA 得两圆心角相等。' },
+  { m: 'translate', p: 'pt', t: '条形磁场中周期与间隔', q: '粒子垂直射入宽 w 的条形磁场，求磁场内运动周期与相邻入场间隔。', a: 'T₁ = πm/(qB)，T₂ = 2m/(qB)', s: '每次走半圆，圆心沿边界平移 2r。' },
+  { m: 'translate', p: 'pt', t: '圆心平移步长', q: '斜射入条形磁场，求相邻圆心平移距离。', a: 'Δ = 2r·cosα', s: '圆心沿边界方向平移，投影长度 r·cosα。' },
+  { m: 'translate', p: 'pt', t: '粒子束圆心排布', q: '一束等速平行粒子射入磁场，圆心如何排列？', a: '圆心位于过入射点垂直于速度的同一直线上', s: '各粒子 r 相同，圆心在入射点法线方向 r 处。' },
+  { m: 'scale', p: 'ps', t: '加速射入磁场的轨迹', q: '粒子经电场加速进入磁场，r 如何变化？轨迹是什么？', a: 'r 随 v 线性增大，轨迹为半径渐增的圆（对数螺旋）', s: 'r = mv/qB，ω = qB/m 恒定。' },
+  { m: 'scale', p: 'ps', t: '磁聚焦是否成立', q: '加速后的粒子束能否会聚于一点？', a: '不能，各粒子 v 不同则 r 不同', s: '等速才会聚，等速条件被电场加速破坏。' },
+];
+
+function buildQBank() {
+  const body = $('qb-body');
+  body.innerHTML = '';
+  for (const it of QBANK) {
+    const el = document.createElement('div');
+    el.className = 'qcard';
+    el.innerHTML = `<div class="qh"><span class="pill ${it.p}">${
+      it.m === 'rotate' ? '旋转圆' : it.m === 'translate' ? '平移圆' : '缩放圆'}</span></div>
+      <div class="qt">${it.t}</div>
+      <div class="qd">${it.q}</div>
+      <div class="qa"><span class="lab">答案：</span>${it.a}<br><span class="sl">解析：</span>${it.s}</div>`;
+    el.addEventListener('click', () => el.classList.toggle('open'));
+    body.appendChild(el);
+  }
+  $('qb-cnt').textContent = `${QBANK.length} 题`;
+}
+
+/* ============================================================
+ * 动画循环
+ * ============================================================ */
+let lastT = 0;
+function loop(ts) {
+  const dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0;
+  lastT = ts;
+  if (S.playing) {
+    S.t += dt * 2.2;
+    const tr = buildTrace();
+    const total = totalLength(tr.segments || []);
+    const vEff = Math.max(1, S.v);
+    if (S.t * vEff > total * 1.35) { S.t = 0; }
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================
+ * 启动
+ * ============================================================ */
+window.addEventListener('resize', () => { resize(); draw(); });
+resize();
+buildQBank();
+syncModeUI();
+draw();
+requestAnimationFrame(loop);
+
+/* 暴露给测试 */
+window.__APP = { S, buildTrace, buildBeam, draw, view };
+
+</script>
+</body>
+</html>
