@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>克拉尼图形 · Chladni Figures · 3D 声学仿真</title>
+<style>
+  :root {
+    --bg-app: #0d1117; --bg-card: rgba(22,27,34,0.88); --bg-card-solid: #161b22;
+    --bg-input: rgba(48,54,61,0.55); --border-subtle: rgba(48,54,61,0.9);
+    --border-strong: rgba(80,90,105,0.9); --text-primary: #e6edf3;
+    --text-secondary: #8b949e; --text-tertiary: #6e7681;
+    --accent: #f0a500; --accent-soft: rgba(240,165,0,0.12);
+    --success: #3fb950; --success-soft: rgba(63,185,80,0.15);
+    --info: #58a6ff; --danger: #f85149;
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.35);
+    --radius-lg: 16px; --radius-md: 12px; --radius-sm: 8px;
+    --font-mono: 'SF Mono','JetBrains Mono','Consolas','Courier New',monospace;
+  }
+  body[data-theme="light"] {
+    --bg-app: #f5f2ed; --bg-card: rgba(255,255,255,0.94); --bg-card-solid: #ffffff;
+    --bg-input: rgba(0,0,0,0.045); --border-subtle: rgba(0,0,0,0.07);
+    --border-strong: rgba(0,0,0,0.12); --text-primary: #1f2328;
+    --text-secondary: #57606a; --text-tertiary: #8b949e;
+    --accent: #d97706; --accent-soft: rgba(217,119,6,0.1);
+    --success: #1a7f37; --success-soft: rgba(26,127,55,0.1);
+    --info: #0969da; --danger: #cf222e;
+    --shadow-lg: 0 12px 32px rgba(80,70,50,0.12), 0 0 0 1px rgba(0,0,0,0.03);
+    --shadow-md: 0 4px 16px rgba(80,70,50,0.08);
+  }
+  body[data-theme="blue"] {
+    --bg-app: #08101e; --bg-card: rgba(15,30,55,0.9); --bg-card-solid: #0f1e37;
+    --bg-input: rgba(60,120,200,0.15); --border-subtle: rgba(60,120,200,0.22);
+    --border-strong: rgba(80,150,230,0.4); --text-primary: #d5e5f7;
+    --text-secondary: #7ba8d4; --text-tertiary: #4a7090;
+    --accent: #22d3ee; --accent-soft: rgba(34,211,238,0.12);
+    --success: #10b981; --success-soft: rgba(16,185,129,0.15);
+    --info: #38bdf8; --danger: #f87171;
+    --shadow-lg: 0 12px 32px rgba(0,40,90,0.55), 0 0 0 1px rgba(100,180,255,0.06);
+    --shadow-md: 0 4px 16px rgba(0,40,90,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    overflow: hidden; background: var(--bg-app);
+    font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    transition: background 0.5s ease; color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+  #header { position: absolute; top: 20px; left: 20px; z-index: 10; pointer-events: none; }
+  #header h1 {
+    font-size: 15px; font-weight: 700; color: var(--text-primary);
+    letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px;
+  }
+  #header h1::before {
+    content: ''; display: inline-block; width: 4px; height: 16px;
+    background: linear-gradient(180deg, var(--accent), var(--success)); border-radius: 2px;
+  }
+  #header p { font-size: 11.5px; color: var(--text-secondary); margin-top: 6px; margin-left: 12px; letter-spacing: 0.2px; }
+
+  #status-card {
+    position: absolute; top: 76px; left: 20px; width: 264px;
+    background: var(--bg-card); backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    padding: 15px; z-index: 10; box-shadow: var(--shadow-lg);
+    transition: background 0.4s, border-color 0.4s;
+  }
+  .card-title {
+    font-size: 10.5px; font-weight: 600; color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title::after {
+    content: 'LIVE'; font-size: 8.5px; padding: 2px 6px; border-radius: 4px;
+    background: var(--success-soft); color: var(--success); letter-spacing: 0.8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 11px; }
+  .stat-item { background: var(--bg-input); border-radius: var(--radius-sm); padding: 7px 9px; }
+  .stat-label { font-size: 9.5px; color: var(--text-tertiary); margin-bottom: 2px; letter-spacing: 0.2px; }
+  .stat-value {
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    color: var(--text-primary); display: flex; align-items: baseline; gap: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-value .unit { font-size: 9px; font-weight: 500; color: var(--text-tertiary); font-family: -apple-system,sans-serif; }
+  .energy-section { border-top: 1px solid var(--border-subtle); padding-top: 10px; }
+  .energy-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
+  .energy-label { font-size: 10.5px; color: var(--text-secondary); }
+  .energy-value {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    color: var(--text-primary); font-variant-numeric: tabular-nums;
+  }
+  .energy-value .u { color: var(--text-tertiary); font-weight: 500; margin-left: 2px; }
+  .bar { height: 4px; background: var(--bg-input); border-radius: 2px; overflow: hidden; margin-bottom: 8px; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width 0.1s linear; width: 0%; }
+  .bar-fill.agg { background: linear-gradient(90deg, var(--accent), #ffcc66); }
+
+  #chart-wrap {
+    position: absolute; bottom: 20px; left: 20px;
+    background: var(--bg-card); backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    padding: 10px; z-index: 10; box-shadow: var(--shadow-lg);
+    transition: background 0.4s, border-color 0.4s;
+  }
+  #chart { display: block; width: 220px; height: 220px; border-radius: var(--radius-sm); }
+
+  #theme-switch {
+    position: absolute; top: 20px; right: 20px; display: flex; gap: 4px; z-index: 15;
+    background: var(--bg-card); backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    padding: 4px; border-radius: 12px; border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md); transition: background 0.4s, border-color 0.4s;
+  }
+  #theme-switch button {
+    width: 30px; height: 30px; border: none; border-radius: 8px; background: transparent;
+    cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.22s cubic-bezier(0.4,0,0.2,1); opacity: 0.4; color: var(--text-primary);
+  }
+  #theme-switch button:hover { opacity: 0.8; }
+  #theme-switch button.active { opacity: 1; background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  #hint {
+    position: absolute; bottom: 20px; right: 20px; color: var(--text-tertiary);
+    font-size: 10.5px; background: var(--bg-card); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-subtle); z-index: 10; letter-spacing: 0.2px;
+    transition: background 0.4s, color 0.4s;
+  }
+  .lil-gui.root {
+    --width: 280px; --background-color: var(--bg-card-solid); --text-color: var(--text-primary);
+    --title-background-color: var(--bg-input); --widget-color: var(--bg-input);
+    --hover-color: var(--border-strong); --focus-color: var(--accent);
+    --number-color: var(--info); --string-color: var(--success);
+    border-radius: var(--radius-md) !important; border: 1px solid var(--border-subtle) !important;
+    box-shadow: var(--shadow-lg) !important; backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px); z-index: 20;
+  }
+  .lil-gui.root, .lil-gui.root * {
+    font-family: -apple-system,'Segoe UI','PingFang SC',sans-serif !important; font-size: 11.5px !important;
+  }
+  .lil-gui .title { font-weight: 600 !important; letter-spacing: 0.5px; }
+  .lil-gui .controller .name { color: var(--text-secondary) !important; }
+</style>
+</head>
+<body data-theme="dark">
+
+<div id="header">
+  <h1>克拉尼图形 · Chladni Figures</h1>
+  <p>二维驻波板 · 颗粒从波腹逃逸、汇聚到节线 · 实时振动变形</p>
+</div>
+
+<div id="status-card">
+  <div class="card-title">实时状态</div>
+  <div class="stat-grid">
+    <div class="stat-item">
+      <div class="stat-label">模式 (n, m)</div>
+      <div class="stat-value"><span id="vMode">3,5</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">节线数</div>
+      <div class="stat-value"><span id="vLines">10</span><span class="unit">条</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">振幅</div>
+      <div class="stat-value"><span id="vAmp">2.5</span><span class="unit">%</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">驱动频率</div>
+      <div class="stat-value"><span id="vFreq">100</span><span class="unit">Hz</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">颗粒数</div>
+      <div class="stat-value"><span id="vCount">2500</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">混合比</div>
+      <div class="stat-value"><span id="vMix">0</span><span class="unit">%</span></div>
+    </div>
+  </div>
+  <div class="energy-section">
+    <div class="energy-row">
+      <span class="energy-label">聚集度</span>
+      <span class="energy-value"><span id="vAgg">0</span><span class="u">%</span></span>
+    </div>
+    <div class="bar"><div class="bar-fill agg" id="barAgg"></div></div>
+  </div>
+</div>
+
+<div id="chart-wrap">
+  <canvas id="chart" width="440" height="440"></canvas>
+</div>
+
+<div id="hint">拖动旋转 · 滚轮缩放 · 调模式看克拉尼图案</div>
+
+<div id="theme-switch">
+  <button data-theme="dark" class="active" title="深色">🌙</button>
+  <button data-theme="light" title="浅色">☀️</button>
+  <button data-theme="blue" title="蓝色">💧</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+    "lil-gui": "https://unpkg.com/lil-gui@0.19.1/dist/lil-gui.esm.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import GUI from 'lil-gui';
+
+/* ============================================================
+   1. 参数
+   ============================================================ */
+const params = {
+  modeN: 3,
+  modeM: 5,
+  mixRatio: 0.0,      // 0=纯(n,m), 1=纯(m,n), 中间=混合
+  amplitude: 0.025,   // 板振动振幅 (米)
+  driveFreq: 100,     // 视觉驱动频率 (Hz)
+  particleCount: 2500,
+  timeScale: 0.08,
+  showBoard: true,
+  showNodalLines: true,
+  showHeatmap: true,
+  particleSize: 0.0035,
+};
+
+const BOARD_SIZE = 0.6;
+
+/* ============================================================
+   2. 物理：二维驻波函数与梯度
+   ============================================================ */
+// 归一化坐标 u,v ∈ [0,1]
+// w(u,v) = (1-r)·sin(nπu)sin(mπv) + r·sin(mπu)sin(nπv)
+function wEnv(u, v) {
+  const n = params.modeN, m = params.modeM, r = params.mixRatio;
+  const s1 = Math.sin(n * Math.PI * u) * Math.sin(m * Math.PI * v);
+  const s2 = Math.sin(m * Math.PI * u) * Math.sin(n * Math.PI * v);
+  return (1 - r) * s1 + r * s2;
+}
+
+function gradWEnv(u, v) {
+  const n = params.modeN, m = params.modeM, r = params.mixRatio;
+  const du1 = n * Math.PI * Math.cos(n * Math.PI * u) * Math.sin(m * Math.PI * v);
+  const dv1 = m * Math.PI * Math.sin(n * Math.PI * u) * Math.cos(m * Math.PI * v);
+  const du2 = m * Math.PI * Math.cos(m * Math.PI * u) * Math.sin(n * Math.PI * v);
+  const dv2 = n * Math.PI * Math.sin(m * Math.PI * u) * Math.cos(n * Math.PI * v);
+  return {
+    du: (1 - r) * du1 + r * du2,
+    dv: (1 - r) * dv1 + r * dv2
+  };
+}
+
+// 节线数量（单模式精确，混合模式估算）
+function countNodalLines() {
+  if (params.mixRatio < 0.01) return params.modeN + params.modeM;
+  if (params.mixRatio > 0.99) return params.modeN + params.modeM;
+  return Math.round(params.modeN + params.modeM + 2 * params.mixRatio * (1 - params.mixRatio) * 8);
+}
+
+/* ============================================================
+   3. 主题
+   ============================================================ */
+const themeConfig = {
+  dark: {
+    bg: 0x0d1117, fog: 0x0d1117, fogDensity: 1.4,
+    ground: 0x151b23, grid1: 0x2d4a7a, grid2: 0x1a2430,
+    board: 0xa0a8b0, boardEmissive: 0x000000,
+    particle: 0xf0dca0, nodal: 0x88ccff,
+    ambient: 0x3a4a6a, ambientI: 0.5, key: 0xfff0dd, keyI: 1.2,
+    rim: 0x5588ff, rimI: 0.8, spot: 0xfff0dd, spotI: 3.0,
+    exposure: 1.05, bloom: { s: 0.35, r: 0.5, t: 0.85 },
+  },
+  light: {
+    bg: 0xf5f2ed, fog: 0xf5f2ed, fogDensity: 1.0,
+    ground: 0xe8e4dc, grid1: 0xa8b0c0, grid2: 0xd8d2c8,
+    board: 0x9098a0, boardEmissive: 0x000000,
+    particle: 0xc8a050, nodal: 0x2266cc,
+    ambient: 0xfff4e0, ambientI: 1.15, key: 0xffffff, keyI: 1.7,
+    rim: 0x7799cc, rimI: 0.35, spot: 0xffffff, spotI: 2.4,
+    exposure: 1.0, bloom: { s: 0.14, r: 0.4, t: 0.92 },
+  },
+  blue: {
+    bg: 0x061428, fog: 0x061428, fogDensity: 1.3,
+    ground: 0x0c1f38, grid1: 0x0088cc, grid2: 0x0f2845,
+    board: 0x8899aa, boardEmissive: 0x000000,
+    particle: 0xa0e0ff, nodal: 0x66eeff,
+    ambient: 0x2a5070, ambientI: 0.6, key: 0xddeeff, keyI: 1.4,
+    rim: 0x00aaff, rimI: 1.0, spot: 0xccf0ff, spotI: 3.4,
+    exposure: 1.1, bloom: { s: 0.45, r: 0.6, t: 0.8 },
+  }
+};
+let currentTheme = 'dark';
+let baseBloom = 0.35;
+
+/* ============================================================
+   4. 场景 / 渲染器
+   ============================================================ */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(themeConfig.dark.bg);
+scene.fog = new THREE.FogExp2(themeConfig.dark.fog, themeConfig.dark.fogDensity);
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.01, 10);
+camera.position.set(0.15, 0.55, 0.42);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 0, 0);
+controls.maxPolarAngle = Math.PI * 0.9;
+controls.minDistance = 0.2;
+controls.maxDistance = 1.5;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.5, 0.85);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+/* ============================================================
+   5. 环境 / 光照
+   ============================================================ */
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+pmrem.dispose();
+
+const ambient = new THREE.AmbientLight(0x3a4a6a, 0.5);
+scene.add(ambient);
+
+const keyLight = new THREE.DirectionalLight(0xfff0dd, 1.2);
+keyLight.position.set(0.4, 0.8, 0.3);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+const sd = 0.6;
+keyLight.shadow.camera.left = -sd; keyLight.shadow.camera.right = sd;
+keyLight.shadow.camera.top = sd; keyLight.shadow.camera.bottom = -sd;
+keyLight.shadow.camera.near = 0.1; keyLight.shadow.camera.far = 2.5;
+keyLight.shadow.bias = -0.0003;
+scene.add(keyLight);
+
+const spotLight = new THREE.SpotLight(0xfff0dd, 3.0, 4.0, Math.PI / 5.0, 0.35, 1.5);
+spotLight.position.set(0.3, 0.8, 0.4);
+spotLight.target.position.set(0, 0, 0);
+spotLight.castShadow = true;
+spotLight.shadow.mapSize.set(2048, 2048);
+spotLight.shadow.bias = -0.0002;
+spotLight.shadow.camera.near = 0.2; spotLight.shadow.camera.far = 3.0;
+scene.add(spotLight); scene.add(spotLight.target);
+
+const rimLight = new THREE.PointLight(0x5588ff, 0.8);
+rimLight.position.set(-0.4, 0.3, -0.3);
+scene.add(rimLight);
+
+/* ============================================================
+   6. 地面 / 网格
+   ============================================================ */
+const groundMat = new THREE.MeshStandardMaterial({
+  color: 0x151b23, roughness: 0.92, metalness: 0.08, transparent: true, opacity: 0.9
+});
+const ground = new THREE.Mesh(new THREE.CircleGeometry(0.8, 64), groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.15;
+ground.receiveShadow = true;
+scene.add(ground);
+
+let grid = new THREE.GridHelper(1.0, 20, 0x2d4a7a, 0x1a2430);
+grid.position.y = -0.149;
+scene.add(grid);
+
+/* ============================================================
+   7. 振动板
+   ============================================================ */
+const BOARD_SEG = 60;
+const boardGeo = new THREE.PlaneGeometry(BOARD_SIZE, BOARD_SIZE, BOARD_SEG, BOARD_SEG);
+boardGeo.rotateX(-Math.PI / 2);
+const boardMat = new THREE.MeshStandardMaterial({
+  color: 0xa0a8b0, roughness: 0.3, metalness: 0.85,
+  envMapIntensity: 1.0, side: THREE.DoubleSide
+});
+const boardMesh = new THREE.Mesh(boardGeo, boardMat);
+boardMesh.castShadow = true;
+boardMesh.receiveShadow = true;
+boardMesh.position.y = 0.05;
+scene.add(boardMesh);
+
+// 保存原始顶点位置
+const boardPositions = boardGeo.attributes.position.array;
+const boardVertexCount = boardGeo.attributes.position.count;
+const boardOrigXZ = new Float32Array(boardVertexCount * 2);
+for (let i = 0; i < boardVertexCount; i++) {
+  boardOrigXZ[i * 2] = boardPositions[i * 3];
+  boardOrigXZ[i * 2 + 1] = boardPositions[i * 3 + 2];
+}
+
+/* ============================================================
+   8. 颗粒
+   ============================================================ */
+const MAX_PARTICLES = 4000;
+const particlePositions = new Float32Array(MAX_PARTICLES * 3);
+const particleVelocities = new Float32Array(MAX_PARTICLES * 2); // vx, vz
+const particleGeo = new THREE.BufferGeometry();
+particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+const particleMat = new THREE.PointsMaterial({
+  color: 0xf0dca0, size: 0.0035, transparent: true, opacity: 0.9,
+  blending: THREE.NormalBlending, depthWrite: true, sizeAttenuation: true
+});
+const particlePoints = new THREE.Points(particleGeo, particleMat);
+particlePoints.position.y = 0.052;
+scene.add(particlePoints);
+
+const particles = [];
+function initParticles() {
+  particles.length = 0;
+  for (let i = 0; i < MAX_PARTICLES; i++) {
+    const x = (Math.random() - 0.5) * BOARD_SIZE * 0.96;
+    const z = (Math.random() - 0.5) * BOARD_SIZE * 0.96;
+    particles.push({ x, z, vx: 0, vz: 0 });
+    particlePositions[i * 3] = x;
+    particlePositions[i * 3 + 1] = 0;
+    particlePositions[i * 3 + 2] = z;
+  }
+  particleGeo.attributes.position.needsUpdate = true;
+  particleGeo.setDrawRange(0, params.particleCount);
+}
+
+/* ============================================================
+   9. 节线（Marching Squares）
+   ============================================================ */
+let nodalLineMesh = null;
+const nodalMat = new THREE.LineBasicMaterial({
+  color: 0x88ccff, transparent: true, opacity: 0.8,
+  blending: THREE.AdditiveBlending, depthWrite: false
+});
+
+function buildNodalLines() {
+  if (nodalLineMesh) { scene.remove(nodalLineMesh); nodalLineMesh.geometry.dispose(); }
+  if (!params.showNodalLines) return;
+
+  const N = 80;
+  const grid = [];
+  for (let j = 0; j <= N; j++) {
+    grid[j] = [];
+    for (let i = 0; i <= N; i++) {
+      grid[j][i] = wEnv(i / N, j / N);
+    }
+  }
+
+  const points = [];
+  const y = 0.051;
+  function interp(v1, v2) {
+    const t = -v1 / (v2 - v1);
+    return Math.max(0, Math.min(1, t));
+  }
+
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const v00 = grid[j][i], v10 = grid[j][i + 1];
+      const v01 = grid[j + 1][i], v11 = grid[j + 1][i + 1];
+      const x0 = (i / N - 0.5) * BOARD_SIZE;
+      const x1 = ((i + 1) / N - 0.5) * BOARD_SIZE;
+      const z0 = (j / N - 0.5) * BOARD_SIZE;
+      const z1 = ((j + 1) / N - 0.5) * BOARD_SIZE;
+
+      const edges = [];
+      if ((v00 >= 0) !== (v10 >= 0)) {
+        const t = interp(v00, v10);
+        edges.push([x0 + (x1 - x0) * t, z0]);
+      }
+      if ((v10 >= 0) !== (v11 >= 0)) {
+        const t = interp(v10, v11);
+        edges.push([x1, z0 + (z1 - z0) * t]);
+      }
+      if ((v11 >= 0) !== (v01 >= 0)) {
+        const t = interp(v11, v01);
+        edges.push([x1 + (x0 - x1) * t, z1]);
+      }
+      if ((v01 >= 0) !== (v00 >= 0)) {
+        const t = interp(v01, v00);
+        edges.push([x0, z1 + (z0 - z1) * t]);
+      }
+
+      if (edges.length === 2) {
+        points.push(edges[0][0], y, edges[0][1]);
+        points.push(edges[1][0], y, edges[1][1]);
+      } else if (edges.length === 4) {
+        points.push(edges[0][0], y, edges[0][1]);
+        points.push(edges[1][0], y, edges[1][1]);
+        points.push(edges[2][0], y, edges[2][1]);
+        points.push(edges[3][0], y, edges[3][1]);
+      }
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  nodalLineMesh = new THREE.LineSegments(geo, nodalMat);
+  scene.add(nodalLineMesh);
+}
+
+/* ============================================================
+   10. 主题应用
+   ============================================================ */
+function applyTheme(name) {
+  currentTheme = name;
+  document.body.dataset.theme = name;
+  const t = themeConfig[name];
+
+  scene.background = new THREE.Color(t.bg);
+  scene.fog = new THREE.FogExp2(t.fog, t.fogDensity);
+
+  groundMat.color.setHex(t.ground);
+  boardMat.color.setHex(t.board);
+  particleMat.color.setHex(t.particle);
+  nodalMat.color.setHex(t.nodal);
+
+  ambient.color.setHex(t.ambient); ambient.intensity = t.ambientI;
+  keyLight.color.setHex(t.key); keyLight.intensity = t.keyI;
+  rimLight.color.setHex(t.rim); rimLight.intensity = t.rimI;
+  spotLight.color.setHex(t.spot); spotLight.intensity = t.spotI;
+
+  renderer.toneMappingExposure = t.exposure;
+  baseBloom = t.bloom.s;
+  bloomPass.strength = t.bloom.s;
+  bloomPass.radius = t.bloom.r;
+  bloomPass.threshold = t.bloom.t;
+
+  scene.remove(grid); grid.geometry.dispose(); grid.material.dispose();
+  grid = new THREE.GridHelper(1.0, 20, t.grid1, t.grid2);
+  grid.position.y = -0.149;
+  scene.add(grid);
+
+  document.querySelectorAll('#theme-switch button').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === name);
+  });
+}
+
+document.querySelectorAll('#theme-switch button').forEach(btn => {
+  btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+});
+
+/* ============================================================
+   11. UI 数值
+   ============================================================ */
+const elMode = document.getElementById('vMode');
+const elLines = document.getElementById('vLines');
+const elAmp = document.getElementById('vAmp');
+const elFreq = document.getElementById('vFreq');
+const elCount = document.getElementById('vCount');
+const elMix = document.getElementById('vMix');
+const elAgg = document.getElementById('vAgg');
+const barAgg = document.getElementById('barAgg');
+
+function updateUI() {
+  elMode.textContent = `${params.modeN},${params.modeM}`;
+  elLines.textContent = countNodalLines();
+  elAmp.textContent = (params.amplitude * 100 / BOARD_SIZE * 10).toFixed(1);
+  elFreq.textContent = params.driveFreq;
+  elCount.textContent = params.particleCount;
+  elMix.textContent = Math.round(params.mixRatio * 100);
+
+  // 聚集度：颗粒所在位置 |w| 的平均值，越小越聚集
+  let sum = 0;
+  const n = params.particleCount;
+  for (let i = 0; i < n; i++) {
+    const p = particles[i];
+    const u = p.x / BOARD_SIZE + 0.5;
+    const v = p.z / BOARD_SIZE + 0.5;
+    sum += Math.abs(wEnv(u, v));
+  }
+  const avg = sum / Math.max(n, 1);
+  const agg = Math.max(0, Math.min(100, (1 - avg * 3) * 100));
+  elAgg.textContent = agg.toFixed(0);
+  barAgg.style.width = agg + '%';
+}
+
+/* ============================================================
+   12. GUI
+   ============================================================ */
+const gui = new GUI({ title: '参数调节' });
+gui.domElement.style.marginTop = '86px';
+
+const fMode = gui.addFolder('振动模式');
+fMode.add(params, 'modeN', 1, 8, 1).name('模式 n').onChange(() => { buildNodalLines(); updateUI(); });
+fMode.add(params, 'modeM', 1, 8, 1).name('模式 m').onChange(() => { buildNodalLines(); updateUI(); });
+fMode.add(params, 'mixRatio', 0, 1, 0.05).name('混合比').onChange(() => { buildNodalLines(); updateUI(); });
+
+const fVib = gui.addFolder('振动参数');
+fVib.add(params, 'amplitude', 0.005, 0.06, 0.001).name('振幅 (m)').onChange(updateUI);
+fVib.add(params, 'driveFreq', 20, 500, 1).name('驱动频率 (Hz)').onChange(updateUI);
+fVib.add(params, 'timeScale', 0.01, 0.3, 0.01).name('时间缩放');
+
+const fParticle = gui.addFolder('颗粒');
+fParticle.add(params, 'particleCount', 100, 4000, 100).name('数量').onChange(() => {
+  particleGeo.setDrawRange(0, params.particleCount);
+  updateUI();
+});
+fParticle.add(params, 'particleSize', 0.001, 0.008, 0.0005).name('大小').onChange(v => {
+  particleMat.size = v;
+});
+
+const fDisplay = gui.addFolder('显示');
+fDisplay.add(params, 'showNodalLines').name('节线').onChange(buildNodalLines);
+fDisplay.add(params, 'showHeatmap').name('热图');
+
+const actions = {
+  resetParticles: () => { initParticles(); },
+  autoResonate: () => {
+    params.modeN = 3; params.modeM = 5; params.mixRatio = 0;
+    syncUI();
+  }
+};
+gui.add(actions, 'resetParticles').name('⟲ 重置颗粒');
+gui.add(actions, 'autoResonate').name('🎯 经典模式 (3,5)');
+
+const presets = {
+  simple: () => { params.modeN = 2; params.modeM = 3; params.mixRatio = 0; syncUI(); },
+  classic: () => { params.modeN = 3; params.modeM = 5; params.mixRatio = 0; syncUI(); },
+  complex: () => { params.modeN = 5; params.modeM = 7; params.mixRatio = 0; syncUI(); },
+  mixed: () => { params.modeN = 3; params.modeM = 5; params.mixRatio = 0.5; syncUI(); },
+};
+function syncUI() {
+  buildNodalLines();
+  gui.controllersRecursive().forEach(c => c.updateDisplay());
+  updateUI();
+}
+const fPreset = gui.addFolder('图案预设');
+fPreset.add(presets, 'simple').name('简单 (2,3)');
+fPreset.add(presets, 'classic').name('经典 (3,5)');
+fPreset.add(presets, 'complex').name('复杂 (5,7)');
+fPreset.add(presets, 'mixed').name('混合 (3,5) 50%');
+
+/* ============================================================
+   13. 动画循环
+   ============================================================ */
+const clock = new THREE.Clock();
+let phase = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  phase += 2 * Math.PI * params.driveFreq * dt * params.timeScale;
+
+  // ---- 板振动变形 ----
+  if (params.showBoard) {
+    const amp = params.amplitude;
+    const cosPhase = Math.cos(phase);
+    const pos = boardGeo.attributes.position.array;
+    for (let i = 0; i < boardVertexCount; i++) {
+      const x = boardOrigXZ[i * 2];
+      const z = boardOrigXZ[i * 2 + 1];
+      const u = x / BOARD_SIZE + 0.5;
+      const v = z / BOARD_SIZE + 0.5;
+      const w = wEnv(u, v);
+      pos[i * 3 + 1] = w * cosPhase * amp;
+    }
+    boardGeo.attributes.position.needsUpdate = true;
+    boardGeo.computeVertexNormals();
+  }
+
+  // ---- 颗粒物理 ----
+  const n = params.particleCount;
+  const dtP = Math.min(dt, 0.033);
+  const kPull = 6.0;
+  const damping = 4.5;
+  const noise = 0.8;
+
+  for (let i = 0; i < n; i++) {
+    const p = particles[i];
+    const u = p.x / BOARD_SIZE + 0.5;
+    const v = p.z / BOARD_SIZE + 0.5;
+
+    if (u < 0.01 || u > 0.99 || v < 0.01 || v > 0.99) {
+      p.x = (Math.random() - 0.5) * BOARD_SIZE * 0.95;
+      p.z = (Math.random() - 0.5) * BOARD_SIZE * 0.95;
+      p.vx = 0; p.vz = 0;
+      continue;
+    }
+
+    const w = wEnv(u, v);
+    const g = gradWEnv(u, v);
+
+    // 声辐射力：推向 -∇(w²) = -2w·∇w（指向节线）
+    const ax = -2 * w * g.du * kPull;
+    const av = -2 * w * g.dv * kPull;
+
+    p.vx += ax * dtP - damping * p.vx * dtP + (Math.random() - 0.5) * noise * dtP * 30;
+    p.vz += av * dtP - damping * p.vz * dtP + (Math.random() - 0.5) * noise * dtP * 30;
+
+    p.x += p.vx * dtP * BOARD_SIZE;
+    p.z += p.vz * dtP * BOARD_SIZE;
+
+    // 边界约束
+    const half = BOARD_SIZE * 0.48;
+    if (p.x < -half) { p.x = -half; p.vx = 0; }
+    if (p.x > half) { p.x = half; p.vx = 0; }
+    if (p.z < -half) { p.z = -half; p.vz = 0; }
+    if (p.z > half) { p.z = half; p.vz = 0; }
+
+    particlePositions[i * 3] = p.x;
+    particlePositions[i * 3 + 2] = p.z;
+  }
+  particleGeo.attributes.position.needsUpdate = true;
+
+  // ---- 节点线可见度 ----
+  if (nodalLineMesh) nodalMat.opacity = 0.4 + 0.4 * Math.abs(Math.cos(phase * 0.5));
+
+  bloomPass.strength = baseBloom + 0.15 * (0.5 + 0.5 * Math.sin(phase * 0.3));
+
+  updateUI();
+  drawChart();
+  controls.update();
+  composer.render();
+}
+
+/* ============================================================
+   14. 图表：热图 + 颗粒散点
+   ============================================================ */
+const chartCanvas = document.getElementById('chart');
+const ctx = chartCanvas.getContext('2d');
+const heatmapCanvas = document.createElement('canvas');
+heatmapCanvas.width = 220;
+heatmapCanvas.height = 220;
+const heatCtx = heatmapCanvas.getContext('2d');
+
+function chartColors() {
+  if (currentTheme === 'light') return {
+    dark: [40, 40, 50], light: [245, 240, 230],
+    particle: 'rgba(180,120,30,0.85)', border: 'rgba(0,0,0,0.15)',
+    text: 'rgba(60,70,90,0.85)'
+  };
+  if (currentTheme === 'blue') return {
+    dark: [6, 20, 42], light: [120, 220, 255],
+    particle: 'rgba(160,224,255,0.85)', border: 'rgba(60,150,220,0.3)',
+    text: 'rgba(160,210,255,0.8)'
+  };
+  return {
+    dark: [15, 20, 30], light: [120, 180, 255],
+    particle: 'rgba(240,220,160,0.85)', border: 'rgba(80,120,180,0.3)',
+    text: 'rgba(180,200,220,0.8)'
+  };
+}
+
+let heatmapDirty = true;
+const origBuildNodal = buildNodalLines;
+buildNodalLines = function() {
+  origBuildNodal();
+  heatmapDirty = true;
+};
+
+function renderHeatmap() {
+  const size = 220;
+  const N = 80;
+  const c = chartColors();
+  const img = heatCtx.createImageData(size, size);
+
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      const u = px / size;
+      const v = py / size;
+      const w = wEnv(u, v);
+      const absW = Math.abs(w);
+      const t = Math.pow(absW, 0.6);
+
+      const r = c.dark[0] + (c.light[0] - c.dark[0]) * t;
+      const g = c.dark[1] + (c.light[1] - c.dark[1]) * t;
+      const b = c.dark[2] + (c.light[2] - c.dark[2]) * t;
+
+      const idx = (py * size + px) * 4;
+      img.data[idx] = r;
+      img.data[idx + 1] = g;
+      img.data[idx + 2] = b;
+      img.data[idx + 3] = 255;
+    }
+  }
+  heatCtx.putImageData(img, 0, 0);
+  heatmapDirty = false;
+}
+
+function drawChart() {
+  const w = chartCanvas.width, h = chartCanvas.height;
+  const c = chartColors();
+
+  ctx.clearRect(0, 0, w, h);
+
+  if (params.showHeatmap && heatmapDirty) {
+    renderHeatmap();
+  }
+
+  // 热图
+  if (params.showHeatmap) {
+    ctx.drawImage(heatmapCanvas, 0, 0, w, h);
+  } else {
+    ctx.fillStyle = currentTheme === 'light' ? '#f5f2ed' : 
+                    currentTheme === 'blue' ? '#061428' : '#0d1117';
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // 颗粒散点
+  ctx.fillStyle = c.particle;
+  const n = params.particleCount;
+  for (let i = 0; i < n; i++) {
+    const p = particles[i];
+    const px = (p.x / BOARD_SIZE + 0.5) * w;
+    const py = (p.z / BOARD_SIZE + 0.5) * h;
+    ctx.beginPath();
+    ctx.arc(px, py, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 边框
+  ctx.strokeStyle = c.border;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, w - 2, h - 2);
+
+  // 标签
+  ctx.fillStyle = c.text;
+  ctx.font = '500 11px "SF Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('颗粒分布 · 暗区 = 节线', 6, 16);
+}
+
+/* ============================================================
+   15. 启动
+   ============================================================ */
+applyTheme('dark');
+initParticles();
+buildNodalLines();
+updateUI();
+heatmapDirty = true;
+
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
