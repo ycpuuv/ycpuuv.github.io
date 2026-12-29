@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光谱的诞生 · 原子跃迁与元素指纹（动画模拟）</title>
+<style>
+:root{--bg:#0c0f16;--panel:#151b26;--panel2:#1b2230;--line:#2b3547;--ink:#e8edf7;
+ --muted:#93a2ba;--accent:#5aa9ff;--warm:#ffb454;--ok:#57d9a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:20px 26px 16px;border-bottom:1px solid var(--line);
+ background:linear-gradient(120deg,#121a2a,#0c0f16)}
+h1{margin:0 0 6px;font-size:23px;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:13.5px;line-height:1.6}
+.wrap{max-width:1460px;margin:0 auto;padding:18px 22px 40px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);
+ border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin-bottom:14px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+ border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.on{background:#1e3a5f;border-color:var(--accent);color:#fff}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.btn.primary:hover{background:#1d4ed8}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.lbl{font-size:12px;color:var(--muted);margin-right:2px}
+input[type=range]{accent-color:var(--accent);width:130px;vertical-align:middle}
+.readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--warm);
+ min-width:210px;text-align:right;margin-left:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.75fr);gap:14px}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card-hd{padding:11px 15px;border-bottom:1px solid var(--line);display:flex;
+ justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.tag{font-size:11px;font-weight:500;color:var(--accent);background:#182b45;
+ border:1px solid #28456b;border-radius:999px;padding:2px 9px}
+canvas{display:block;width:100%}
+#stage{height:470px}
+.info{padding:14px 16px;border-top:1px solid var(--line);font-size:13px;
+ color:var(--muted);line-height:1.7;min-height:76px}
+.info b{color:var(--ink)}
+.steps{padding:10px;display:flex;flex-direction:column;gap:8px;max-height:566px;overflow:auto}
+.step{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;transition:.15s;background:var(--panel2)}
+.step:hover{border-color:#5aa9ff88}
+.step.active{border-color:var(--accent);background:#182b45}
+.step-t{font-weight:650;font-size:13px;color:var(--ink);margin-bottom:4px}
+.step-p{font-size:12px;color:var(--muted);line-height:1.6}
+.section-t{font-size:15px;font-weight:650;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.section-t span{font-size:12px;color:var(--muted);font-weight:400}
+.compare{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px}
+.crow{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;align-items:center;
+ padding:5px 6px;border-radius:8px;cursor:pointer;transition:.15s}
+.crow:hover{background:#ffffff0a}
+.crow.sel{background:#1e3a5f66;outline:1px solid #3b6ea8}
+.cname{font-size:12.5px;color:var(--ink)}
+.ctype{font-size:11px;color:var(--muted);margin-top:2px}
+.cbar{height:26px;border-radius:4px;overflow:hidden;background:#05070b}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px 15px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.note h3{margin:0 0 6px;font-size:13.5px;color:var(--ink)}
+.foot{color:var(--muted);font-size:11.5px;margin-top:20px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>光谱的诞生 · 从原子跃迁到元素指纹</h1>
+  <div class="sub">动画模拟：热辐射连续谱、原子发射线状谱、分子带谱与吸收暗线 · 对照教材中的六种光源光谱</div>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <span class="lbl">光源</span>
+    <div id="srcBtns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <div class="sep"></div>
+    <button class="btn" id="btnMode">切换：吸收谱</button>
+    <button class="btn primary" id="btnPlay">暂停</button>
+    <button class="btn" id="btnReplay">重播</button>
+    <div class="sep"></div>
+    <span class="lbl">速度</span>
+    <button class="btn" id="btnSpeed">1.0×</button>
+    <div class="sep"></div>
+    <span class="lbl">灯丝温度</span>
+    <input type="range" id="temp" min="2000" max="6500" step="100" value="2800">
+    <span id="tempVal" style="font-size:12px;color:var(--warm);width:52px">2800K</span>
+    <span class="readout" id="probe">悬停光谱读取波长 · 380–780 nm</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-hd"><span id="stageTitle">微观机制 → 分光结果</span><span class="tag" id="stageTag">线状光谱</span></div>
+      <canvas id="stage"></canvas>
+      <div class="info" id="info"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span>课堂探究流程</span><span class="tag" id="stepCount">6 步</span></div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+
+  <div class="section-t">教材光谱对照 <span>点击任意一条，主画布立即切换并重新播放动画</span></div>
+  <div class="compare" id="compare"></div>
+
+  <div class="notes">
+    <div class="note"><h3>连续光谱</h3>炽热的固体、液体或高压气体（如钨丝、铁电极弧光）发出覆盖整个可见区的连续光；温度决定能量分布，温度越高峰值越偏向短波（维恩位移）。</div>
+    <div class="note"><h3>线状光谱（发射）</h3>稀薄气态原子受激后，电子从高能级跃迁到低能级，发出特定能量的光子。能级是分立的，因此只出现若干条分立亮线——氢的可见光区即巴耳末系。</div>
+    <div class="note"><h3>带光谱</h3>分子除电子能级外还有振动、转动能级，大量密集跃迁叠加成一段段「带状」结构，如分子状态的氢光谱在紫蓝区呈现明显宽带。</div>
+    <div class="note"><h3>吸收光谱与光谱分析</h3>连续光穿过温度较低的气体时，气体吸收与自己发射线相同波长的光，形成暗线。每种元素都有独一无二的谱线指纹，可用于鉴定天体与样品成分。</div>
+  </div>
+  <div class="foot">物理数据：氢原子巴耳末系 Hα 656.3 nm / Hβ 486.1 nm / Hγ 434.0 nm / Hδ 410.2 nm；汞主要可见线 404.7、435.8、546.1、577.0、579.1 nm。谱线相对强度为教学示意，波长位置按实际值绘制。本页完全离线运行。</div>
+</div>
+
+<script>
+const NM_MIN = 380, NM_MAX = 780;
+const W = 1000, H = 470;
+const SX = 475, SY = 150, SW = 490, SH = 92;   // 主光谱条区域
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+function setupCanvas(c, w, h) {
+  c.width = w * dpr; c.height = h * dpr;
+  c.style.height = h > 100 ? '' : '';
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+const stage = document.getElementById('stage');
+stage.style.aspectRatio = W + ' / ' + H;
+const ctx = setupCanvas(stage, W, H);
+
+function waveRGB(nm) {
+  let r = 0, g = 0, b = 0;
+  if (nm < 440) { r = -(nm - 440) / 60; b = 1; }
+  else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+  else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+  else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+  else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+  else { r = 1; }
+  let f = 1;
+  if (nm < 420) f = 0.35 + 0.65 * (nm - 380) / 40;
+  if (nm > 700) f = 0.35 + 0.65 * (780 - nm) / 80;
+  return [r * f, g * f, b * f];
+}
+function rgbStr(a, mul = 1, alpha = 1) {
+  const v = a.map(x => Math.max(0, Math.min(255, Math.round(x * 255 * mul))));
+  return `rgba(${v[0]},${v[1]},${v[2]},${alpha})`;
+}
+function planck(nm, T) {
+  const x = 1.4388e7 / (nm * T);
+  return 1 / (Math.pow(nm, 5) * (Math.exp(Math.min(x, 700)) - 1));
+}
+function nmToX(nm, x0 = SX, w = SW) { return x0 + (nm - NM_MIN) / (NM_MAX - NM_MIN) * w; }
+function xToNm(x, x0 = SX, w = SW) { return NM_MIN + (x - x0) / w * (NM_MAX - NM_MIN); }
+
+// 固定种子的伪随机，保证每次播放谱线一致
+function rng(seed) { let s = seed; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function makeFeLines() {
+  const r = rng(20261229), out = [];
+  const anchors = [388, 398, 404, 414, 428, 438.4, 440.5, 452.9, 465, 478, 495.8, 510,
+    527.0, 532.8, 545, 558.6, 571, 585, 606.5, 620, 640, 671.0, 698];
+  anchors.forEach(nm => out.push({ nm, i: 0.55 + r() * 0.45 }));
+  for (let k = 0; k < 120; k++) out.push({ nm: 385 + r() * 385, i: 0.2 + r() * 0.6 });
+  return out.sort((a, b) => a.nm - b.nm);
+}
+function makeH2Bands() {
+  const r = rng(77), out = [];
+  [[402, 442, .95], [452, 488, .72], [575, 604, .25], [612, 645, .45]].forEach(([a, b, str]) => {
+    for (let nm = a; nm <= b; nm += 1.8 + r() * 1.4) {
+      out.push({ nm, i: str * (0.35 + r() * 0.65), w: 1.1 + r() * 1.1 });
+    }
+  });
+  return out;
+}
+
+const SOURCES = {
+  hAtom: {
+    name: '原子状态的氢', short: '原子氢', type: '线状光谱',
+    desc: '<b>稀薄氢原子受激发光</b>：电子只能处在分立能级上，从 n=3,4,5,6 跃迁到 n=2 时，分别发出 Hα 656.3 nm（红）、Hβ 486.1 nm（青）、Hγ 434.0 nm（蓝紫）、Hδ 410.2 nm（紫）四条可见光，即巴耳末系。',
+    levels: [1, 2, 3, 4, 5, 6],
+    lines: [
+      { nm: 656.3, i: 1.0, label: 'Hα · n=3→2' },
+      { nm: 486.1, i: 0.82, label: 'Hβ · n=4→2' },
+      { nm: 434.0, i: 0.60, label: 'Hγ · n=5→2' },
+      { nm: 410.2, i: 0.45, label: 'Hδ · n=6→2' }
+    ]
+  },
+  tungsten: {
+    name: '钨丝白炽灯', short: '钨丝灯', type: '连续光谱',
+    desc: '<b>炽热固体热辐射</b>：钨丝通电发热，发出覆盖整个可见光区的连续光谱。温度偏低（约 2800 K）时能量集中在红橙端，所以光谱左暗右亮、整体偏暖；调高温度后蓝紫成分增多，峰值向短波移动。',
+    lines: [], continuum: 0.95
+  },
+  iron: {
+    name: '铁电极弧光灯', short: '铁弧光', type: '连续谱 + 密集谱线',
+    desc: '<b>高温电弧 + 铁蒸气发光</b>：电极间弧光提供连续热辐射背景，气化的铁原子能级极为复杂，叠加出数百条密集的亮线和暗纹，尤其在蓝紫与黄绿区域最密，是光谱分析中经典的复杂谱。',
+    lines: makeFeLines(), continuum: 0.42
+  },
+  h2mol: {
+    name: '分子状态的氢', short: '分子氢', type: '带光谱',
+    desc: '<b>氢分子（H₂）发光</b>：分子除了电子能级，还有振动与转动能级，大量间距极小的跃迁挤在一起，形成一段段连续的「谱带」而非分立细线，紫蓝区尤为明显。',
+    lines: makeH2Bands(), continuum: 0.05, bands: true
+  },
+  mercury: {
+    name: '汞光谱', short: '汞灯', type: '线状光谱',
+    desc: '<b>低压汞蒸气放电</b>：几条醒目的分立谱线——404.7 nm 紫、435.8 nm 蓝、546.1 nm 绿、577.0 / 579.1 nm 黄双线，以及较弱的 623.4 nm 红。汞灯常被用作波长标定的标准光源。',
+    lines: [
+      { nm: 404.7, i: .75, label: '404.7 nm · 紫' },
+      { nm: 435.8, i: .95, label: '435.8 nm · 蓝' },
+      { nm: 546.1, i: 1.0, label: '546.1 nm · 绿' },
+      { nm: 577.0, i: .85, label: '577.0 nm · 黄' },
+      { nm: 579.1, i: .80, label: '579.1 nm · 黄' },
+      { nm: 623.4, i: .35, label: '623.4 nm · 红' }
+    ]
+  },
+  barium: {
+    name: '钡光谱', short: '钡焰', type: '线状光谱 + 背景',
+    desc: '<b>钡盐焰色 / 电弧发光</b>：钡原子在黄绿至红区有特征谱线（553.5 nm 绿、577.8 nm 黄、614.2 nm 橙、649.7 nm 红等），使钡焰呈黄绿色；与氢、汞谱线位置和数量都不同，可据此鉴别元素。',
+    lines: [
+      { nm: 524.2, i: .35, label: '524.2 nm · 绿' },
+      { nm: 553.5, i: 1.0, label: '553.5 nm · 绿（最强）' },
+      { nm: 577.8, i: .55, label: '577.8 nm · 黄' },
+      { nm: 614.2, i: .80, label: '614.2 nm · 橙红' },
+      { nm: 649.7, i: .90, label: '649.7 nm · 红' },
+      { nm: 687.0, i: .45, label: '687.0 nm · 深红' }
+    ], continuum: 0.18
+  }
+};
+const ORDER = ['tungsten', 'iron', 'h2mol', 'hAtom', 'mercury', 'barium'];
+const STEPS = [
+  ['1 · 连续谱从哪来', '先看钨丝白炽灯：热固体发出连续光谱。拖动「灯丝温度」，观察峰值如何向短波移动。', 'tungsten'],
+  ['2 · 原子的「台阶」', '切到原子氢：电子只能在分立能级之间跳跃。每次跃迁放出一个特定波长的光子。', 'hAtom'],
+  ['3 · 数一数亮线', '氢原子在可见区只有 4 条巴耳末系亮线，对比氢的能级差与谱线颜色是否对应。', 'hAtom'],
+  ['4 · 分子为什么成「带」', '切到分子氢：振动与转动能级让谱线密集成带，与原子的分立亮线明显不同。', 'h2mol'],
+  ['5 · 复杂原子的指纹', '对比铁、汞、钡：谱线位置与数量是元素独有的，这就是光谱分析的依据。', 'mercury'],
+  ['6 · 暗线如何形成', '点「切换：吸收谱」：连续光穿过低温氢蒸气，被吸收的波长留下暗线，与发射亮线位置重合。', 'absorb']
+];
+
+let state = {
+  src: 'hAtom', mode: 'emit', playing: true, speed: 1, temp: 2800,
+  t: 0, photons: [], emitTimer: 0, hoverNm: null, absorbKey: 'hAtom'
+};
+
+// 光谱绘制核心：连续谱 + 线状/带状谱 + 吸收暗线
+function drawSpectrum(c, x0, y0, w, h, key, opts = {}) {
+  const src = SOURCES[key];
+  const intensity = opts.intensity !== undefined ? opts.intensity : 1;
+  const sweep = opts.sweep !== undefined ? opts.sweep : 1;
+  const appear = opts.appear !== undefined ? opts.appear : 1;
+  const absorb = opts.absorb || null;
+  const absorbDepth = opts.absorbDepth !== undefined ? opts.absorbDepth : 0;
+
+  c.save();
+  c.beginPath(); c.rect(x0, y0, w, h); c.clip();
+  c.fillStyle = '#070a10'; c.fillRect(x0, y0, w, h);
+
+  // 连续背景（黑体近似）
+  if (src.continuum) {
+    const T = key === 'tungsten' ? state.temp : (key === 'iron' ? 5200 : 4200);
+    let maxB = 0;
+    for (let nm = NM_MIN; nm <= NM_MAX; nm += 5) maxB = Math.max(maxB, planck(nm, T));
+    for (let px = 0; px < w; px++) {
+      const frac = px / w;
+      if (frac > sweep) break;
+      const nm = xToNm(frac * w, 0, w);
+      const rgb = waveRGB(nm);
+      const norm = Math.pow(planck(nm, T) / maxB, 0.55);
+      const amp = src.continuum * intensity * (0.12 + 0.88 * norm);
+      c.fillStyle = rgbStr(rgb, amp * 1.55);
+      c.fillRect(x0 + px, y0, 1.2, h);
+    }
+  } else {
+    // 极暗的参考色底，帮助辨认谱线所在波段
+    for (let px = 0; px < w; px++) {
+      const nm = xToNm(px, 0, w);
+      c.fillStyle = rgbStr(waveRGB(nm), 0.10);
+      c.fillRect(x0 + px, y0, 1.2, h);
+    }
+  }
+
+  // 谱线 / 谱带
+  const lines = src.lines || [];
+  const shown = Math.floor(lines.length * appear);
+  for (let i = 0; i < shown; i++) {
+    const ln = lines[i];
+    const px = nmToX(ln.nm, x0, w);
+    if ((px - x0) / w > sweep) continue;
+    const rgb = waveRGB(ln.nm);
+    const lw = ln.w || (src.bands ? 2.2 : 2.6);
+    const a = Math.min(1, ln.i * intensity * 1.35);
+    const glow = c.createLinearGradient(px - 9, 0, px + 9, 0);
+    glow.addColorStop(0, rgbStr(rgb, 0, 0));
+    glow.addColorStop(.5, rgbStr(rgb, a * .55, .85));
+    glow.addColorStop(1, rgbStr(rgb, 0, 0));
+    c.fillStyle = glow;
+    c.fillRect(px - 9, y0, 18, h);
+    c.fillStyle = rgbStr(rgb, a * 1.35);
+    c.fillRect(px - lw / 2, y0, lw, h);
+    c.fillStyle = `rgba(255,255,255,${Math.min(.75, a * .55)})`;
+    c.fillRect(px - .7, y0 + 4, 1.4, h - 8);
+  }
+
+  // 吸收暗线（连续谱上叠加）
+  if (absorb && absorbDepth > 0) {
+    (SOURCES[absorb].lines || []).forEach(ln => {
+      if (ln.nm < NM_MIN || ln.nm > NM_MAX || (ln.i || 1) < .4) return;
+      const px = nmToX(ln.nm, x0, w);
+      if ((px - x0) / w > sweep) return;
+      const d = Math.min(.96, absorbDepth * (ln.i || 1) * 1.1);
+      c.fillStyle = `rgba(5,7,11,${d})`;
+      c.fillRect(px - 2.4, y0, 4.8, h);
+      c.fillStyle = `rgba(5,7,11,${d * .45})`;
+      c.fillRect(px - 6, y0, 12, h);
+    });
+  }
+  c.restore();
+  c.strokeStyle = '#3a465c'; c.lineWidth = 1;
+  c.strokeRect(x0 + .5, y0 + .5, w - 1, h - 1);
+}
+
+function drawAxis(c, x0, y0, w) {
+  c.font = '11px ui-monospace, monospace'; c.fillStyle = '#8fa0ba';
+  c.strokeStyle = '#4a5a74'; c.lineWidth = 1;
+  [400, 500, 600, 700].forEach(nm => {
+    const x = nmToX(nm, x0, w);
+    c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y0 + 7); c.stroke();
+    c.textAlign = 'center'; c.fillText(nm + ' nm', x, y0 + 20);
+  });
+  c.textAlign = 'left'; c.fillStyle = '#6d7f9c';
+  c.fillText('紫', x0, y0 + 36);
+  c.textAlign = 'right'; c.fillText('红', x0 + w, y0 + 36);
+}
+
+function pointOnPath(pts, p) {
+  const segs = []; let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    segs.push(d); total += d;
+  }
+  let dist = p * total;
+  for (let i = 0; i < segs.length; i++) {
+    if (dist <= segs[i] || i === segs.length - 1) {
+      const f = segs[i] ? Math.min(1, dist / segs[i]) : 0;
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
+              pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+    }
+    dist -= segs[i];
+  }
+  return pts[pts.length - 1];
+}
+function emitPhotons(dt) {
+  state.emitTimer -= dt;
+  if (state.emitTimer > 0) return;
+  state.emitTimer = 0.26;
+  const src = SOURCES[state.src];
+  let nm;
+  if (state.mode === 'absorb') {
+    const absLines = SOURCES[state.absorbKey].lines.filter(l => (l.i || 1) >= .4);
+    const k = Math.floor(state.t / 0.26);
+    nm = (k % 4 === 0) ? absLines[k % absLines.length].nm
+                       : 400 + ((Math.sin(k * 1.7) + 1) / 2) * 360;
+  } else if (state.src === 'tungsten' || state.src === 'iron') {
+    nm = 400 + ((Math.sin(state.t * 9.3) + 1) / 2) * 360;
+  } else {
+    const lines = (src.lines || []).filter(l => !l.w || l.w < 3);
+    nm = lines.length ? lines[Math.floor(state.t / 0.26) % lines.length].nm : 550;
+  }
+  const absorbed = state.mode === 'absorb' &&
+    SOURCES[state.absorbKey].lines.some(l => Math.abs(l.nm - nm) < 3 && (l.i || 1) >= .4);
+  state.photons.push({ nm, p: 0, absorbed });
+}
+function drawPhotons(c) {
+  state.photons.forEach(ph => {
+    const pts = state.mode === 'absorb'
+      ? (ph.absorbed
+          ? [[60, 250], [220, 250]]
+          : [[60, 250], [220, 250], [415, 250], [SX, 250], [nmToX(ph.nm), SY + SH / 2]])
+      : [[280, 250], [415, 250], [SX, 250], [nmToX(ph.nm), SY + SH / 2]];
+    const [x, y] = pointOnPath(pts, Math.min(1, ph.p));
+    const rgb = ph.absorbed && ph.p > .92 ? [1, .25, .25] : waveRGB(ph.nm);
+    c.save();
+    c.shadowBlur = 12; c.shadowColor = rgbStr(rgb, 1, .9);
+    c.fillStyle = rgbStr(rgb, 1.6);
+    c.beginPath(); c.arc(x, y, 3.6, 0, 7); c.fill();
+    if (ph.absorbed && ph.p > .9) {
+      c.strokeStyle = '#ff6b6b'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(x - 6, y - 6); c.lineTo(x + 6, y + 6);
+      c.moveTo(x + 6, y - 6); c.lineTo(x - 6, y + 6); c.stroke();
+    }
+    c.restore();
+  });
+}
+
+// 主舞台动画
+function render() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#0e131c'; ctx.fillRect(0, 0, W, H);
+
+  const src = SOURCES[state.src];
+  const isAbsorb = state.mode === 'absorb';
+  const t = state.t;
+  const period = state.src === 'tungsten' ? 2.4 : 3.6;
+  const phase = (t % period) / period;
+  const sweep = Math.min(1, t / 1.6);
+  const appear = Math.min(1, t / 2.6);
+
+  // 分区标注
+  ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#8fa0ba';
+  ctx.fillText(isAbsorb ? '① 光源与吸收蒸气' : '① 激发与能级跃迁', 24, 30);
+  ctx.fillText('② 分光 / 棱镜', 330, 30);
+  ctx.fillText('③ 观测到的光谱', SX, 30);
+
+  // ===== 左区：微观机制 =====
+  const lx = 30, ly = 60, lw = 250, lh = 350;
+  ctx.fillStyle = '#131a26'; ctx.strokeStyle = '#2b3547';
+  ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 10); ctx.fill(); ctx.stroke();
+
+  if (isAbsorb && state.src === 'tungsten') {
+    // 低温原子蒸气吸收池（必须排在钨丝分支之前）
+    ctx.strokeStyle = '#5aa9ff'; ctx.lineWidth = 2;
+    ctx.strokeRect(lx + 30, ly + 100, 190, 130);
+    ctx.fillStyle = 'rgba(90,169,255,.10)'; ctx.fillRect(lx + 30, ly + 100, 190, 130);
+    ctx.fillStyle = '#d8e5f8'; ctx.font = '13px sans-serif';
+    ctx.fillText('低温 ' + SOURCES[state.absorbKey].short + ' 蒸气', lx + 48, ly + 145);
+    ctx.fillStyle = '#93a2ba'; ctx.font = '11px sans-serif';
+    ctx.fillText('白光穿过 → 特定波长被吸收', lx + 48, ly + 175);
+    ctx.fillText('透射光出现暗线', lx + 48, ly + 198);
+    for (let i = 0; i < 12; i++) {
+      const bx = lx + 42 + ((i * 37 + t * 55) % 160), by = ly + 215 + Math.sin(i * 2 + t * 3) * 6;
+      ctx.fillStyle = `rgba(255,220,150,${.3 + .4 * Math.abs(Math.sin(t * 2 + i))})`;
+      ctx.beginPath(); ctx.arc(bx, by, 2.5, 0, 7); ctx.fill();
+    }
+  } else if (state.src === 'tungsten') {
+    // 炽热灯丝
+    const heat = (state.temp - 2000) / 4500;
+    const col = waveRGB(640 - heat * 220);
+    const pulse = 0.85 + 0.15 * Math.sin(t * 6);
+    ctx.strokeStyle = rgbStr(col, pulse * 1.4);
+    ctx.lineWidth = 5; ctx.shadowBlur = 22; ctx.shadowColor = rgbStr(col, 1, .9);
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const x = lx + 38 + i * 2.9;
+      const y = ly + 175 + Math.sin(i * 1.1) * 16;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#c9d5e8'; ctx.font = '12px sans-serif';
+    ctx.fillText('钨丝（炽热固体）', lx + 56, ly + 225);
+    ctx.fillStyle = '#93a2ba';
+    ctx.fillText(state.temp + ' K', lx + 100, ly + 248);
+    ctx.fillStyle = '#7c8ca6'; ctx.font = '11px sans-serif';
+    ctx.fillText('所有原子热运动 → 连续热辐射', lx + 20, ly + 310);
+  } else if (state.src === 'h2mol') {
+    // 双原子分子 + 振动/转动能级
+    const osc = Math.sin(t * 4) * 6;
+    ctx.fillStyle = '#cfd9ea'; ctx.strokeStyle = '#4a5a74'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(lx + 105 - osc, ly + 120, 22, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(lx + 165 + osc, ly + 120, 22, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1b2230'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('H', lx + 105 - osc, ly + 124); ctx.fillText('H', lx + 165 + osc, ly + 124);
+    ctx.textAlign = 'left';
+    for (let i = 0; i < 22; i++) {
+      const y = ly + 195 + i * 6.2;
+      ctx.strokeStyle = `rgba(120,180,255,${0.28 + (i % 3) * .14})`;
+      ctx.beginPath(); ctx.moveTo(lx + 24, y); ctx.lineTo(lx + 226, y); ctx.stroke();
+    }
+    ctx.fillStyle = '#93a2ba'; ctx.font = '11px sans-serif';
+    ctx.fillText('振动 + 转动能级密集叠加 → 谱带', lx + 20, ly + 340);
+  } else {
+    // 原子能级图
+    const levels = state.src === 'hAtom' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4];
+    const n = levels.length;
+    const yOf = k => ly + 285 - k * (215 / (n - 1));
+    levels.forEach((lv, k) => {
+      const y = yOf(k);
+      ctx.strokeStyle = k === 1 && state.src === 'hAtom' ? '#5aa9ff' : '#4b5c78';
+      ctx.lineWidth = k === 1 && state.src === 'hAtom' ? 2.2 : 1.3;
+      ctx.beginPath(); ctx.moveTo(lx + 34, y); ctx.lineTo(lx + 216, y); ctx.stroke();
+      ctx.fillStyle = '#8fa0ba'; ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText(state.src === 'hAtom' ? 'n=' + lv : 'E' + lv, lx + 224, y + 4);
+    });
+    // 电子跃迁动画
+    const lines = src.lines.filter(l => !l.w || l.w < 3);
+    const idx = Math.floor(t / 0.9) % Math.max(1, lines.length);
+    const local = (t % 0.9) / 0.9;
+    const ln = lines[idx] || lines[0];
+    let hi = 2, lo = 1;
+    if (state.src === 'hAtom') {
+      hi = ({ '656.3': 3, '486.1': 4, '434.0': 5, '410.2': 6 })[String(ln.nm)] || 3;
+      lo = 2;
+    } else {
+      hi = n; lo = Math.max(1, n - 2 - (idx % 2));
+    }
+    const yHi = yOf(hi - 1), yLo = yOf(lo - 1);
+    ctx.strokeStyle = rgbStr(waveRGB(ln.nm), 1, .45); ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lx + 125, yHi); ctx.lineTo(lx + 125, yLo); ctx.stroke();
+    ctx.setLineDash([]);
+    const ey = local < .55 ? yHi + (yLo - yHi) * (local / .55) : yLo + (yHi - yLo) * ((local - .55) / .45);
+    ctx.fillStyle = '#5aa9ff'; ctx.shadowBlur = 12; ctx.shadowColor = '#5aa9ff';
+    ctx.beginPath(); ctx.arc(lx + 125, ey, 6, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    if (local >= .55) {
+      ctx.fillStyle = rgbStr(waveRGB(ln.nm), 1.3);
+      ctx.font = '12px ui-monospace, monospace';
+      ctx.fillText('hν → ' + ln.nm + ' nm', lx + 140, yLo + 4);
+    }
+    ctx.fillStyle = '#93a2ba'; ctx.font = '11px sans-serif';
+    ctx.fillText(state.src === 'hAtom' ? '巴耳末系：跃迁到 n=2' : '受激原子：分立能级跃迁', lx + 20, ly + 330);
+  }
+
+  // ===== 中区：狭缝 + 棱镜 / 吸收池 =====
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(305, 145); ctx.lineTo(305, 235);
+  ctx.moveTo(305, 265); ctx.lineTo(305, 355); ctx.stroke();
+  ctx.fillStyle = '#8fa0ba'; ctx.font = '11px sans-serif'; ctx.fillText('狭缝', 291, 130);
+
+  // 入射光束
+  const beamCol = isAbsorb ? [1, 1, 1] : waveRGB((SOURCES[state.src].lines[0] || {}).nm || 580);
+  ctx.strokeStyle = rgbStr(beamCol, .9, .85); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(280, 250); ctx.lineTo(385, 250); ctx.stroke();
+
+  // 棱镜
+  ctx.beginPath(); ctx.moveTo(385, 200); ctx.lineTo(455, 250); ctx.lineTo(385, 300); ctx.closePath();
+  ctx.fillStyle = 'rgba(120,180,255,.12)'; ctx.fill();
+  ctx.strokeStyle = '#8fb6e8'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#8fa0ba'; ctx.font = '11px sans-serif'; ctx.fillText('棱镜 / 光栅', 340, 328);
+
+  // 出射色散扇形
+  for (let i = 0; i <= 40; i++) {
+    const f = i / 40;
+    const nm = NM_MIN + f * (NM_MAX - NM_MIN);
+    const yEnd = SY + 10 + f * (SH - 20);
+    ctx.strokeStyle = rgbStr(waveRGB(nm), .55, .28 * sweep);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(445, 250); ctx.lineTo(SX - 4, yEnd); ctx.stroke();
+  }
+
+  // 主光谱条
+  const absorbKey = isAbsorb ? state.absorbKey : null;
+  const absorbDepth = isAbsorb ? Math.min(1, t / 2.2) : 0;
+  drawSpectrum(ctx, SX, SY, SW, SH, isAbsorb ? 'tungsten' : state.src,
+    { sweep, appear: isAbsorb ? 1 : appear, absorb: absorbKey, absorbDepth });
+  drawAxis(ctx, SX, SY + SH, SW);
+
+  // 谱线标签
+  if (!isAbsorb && !src.bands && src.lines.length <= 8 && appear > .5) {
+    ctx.font = '10.5px ui-monospace, monospace';
+    src.lines.forEach((ln, i) => {
+      if (i / src.lines.length > appear) return;
+      const x = nmToX(ln.nm);
+      const lyTag = SY - 22 - (i % 2) * 18;
+      ctx.fillStyle = 'rgba(10,14,22,.88)';
+      ctx.fillRect(x - 24, lyTag, 48, 16);
+      ctx.fillStyle = rgbStr(waveRGB(ln.nm), 1.4);
+      ctx.textAlign = 'center'; ctx.fillText(ln.nm.toFixed(1), x, lyTag + 12);
+    });
+    ctx.textAlign = 'left';
+  }
+
+  // 悬停探针
+  if (state.hoverNm !== null) {
+    const x = nmToX(state.hoverNm);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x, SY - 4); ctx.lineTo(x, SY + SH + 4); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = rgbStr(waveRGB(state.hoverNm), 1.2);
+    ctx.beginPath(); ctx.arc(x, SY + SH / 2, 4, 0, 7); ctx.fill();
+  }
+
+  drawPhotons(ctx);
+
+  // 底部状态条
+  ctx.fillStyle = '#8fa0ba'; ctx.font = '12px sans-serif';
+  const tip = isAbsorb
+    ? '吸收演示：白光 → ' + SOURCES[absorbKey].short + ' 蒸气 → 透射光谱出现与发射线同位置的暗线'
+    : (src.bands ? '带光谱：密集跃迁连成谱带' : (src.lines.length ? '每个光子对应一条谱线，波长由能级差决定' : '热辐射：波长连续分布，温度决定峰值'));
+  ctx.fillText(tip, 24, H - 24);
+}
+
+// 对照区（复刻教材图：色标 + 6 种光源）
+function renderCompare() {
+  const box = document.getElementById('compare');
+  box.innerHTML = '';
+  const rows = [{ key: 'ruler', name: '可见光波长参照', type: '380 — 780 nm' }]
+    .concat(ORDER.map(k => ({ key: k, name: SOURCES[k].name, type: SOURCES[k].type })));
+  rows.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'crow' + (r.key === state.src && state.mode === 'emit' ? ' sel' : '');
+    const name = document.createElement('div');
+    name.innerHTML = `<div class="cname">${r.name}</div><div class="ctype">${r.type}</div>`;
+    const cv = document.createElement('canvas');
+    cv.width = 900 * dpr; cv.height = 26 * dpr;
+    cv.style.height = '26px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (r.key === 'ruler') {
+      for (let px = 0; px < 900; px++) {
+        c.fillStyle = rgbStr(waveRGB(xToNm(px, 0, 900)), 1.05);
+        c.fillRect(px, 0, 1.3, 26);
+      }
+    } else {
+      drawSpectrum(c, 0, 0, 900, 26, r.key, { intensity: 1.15 });
+    }
+    row.append(name, cv);
+    row.onclick = () => {
+      state.src = r.key; state.mode = 'emit'; state.t = 0; state.playing = true;
+      document.getElementById('btnPlay').textContent = '暂停';
+      document.getElementById('btnMode').textContent = '切换：吸收谱';
+      syncUI();
+    };
+    cv.addEventListener('mousemove', e => {
+      const nm = Math.round(xToNm((e.offsetX / cv.clientWidth) * 900, 0, 900));
+      document.getElementById('probe').textContent = `λ ≈ ${nm} nm · ${waveName(nm)}`;
+    });
+    box.appendChild(row);
+  });
+}
+function waveName(nm) {
+  if (nm < 430) return '紫'; if (nm < 470) return '蓝'; if (nm < 500) return '青';
+  if (nm < 560) return '绿'; if (nm < 590) return '黄'; if (nm < 620) return '橙'; return '红';
+}
+
+function syncUI() {
+  state.photons = [];
+  document.querySelectorAll('#srcBtns .btn').forEach(b =>
+    b.classList.toggle('on', b.dataset.src === state.src));
+  const src = SOURCES[state.src];
+  document.getElementById('stageTag').textContent = state.mode === 'absorb' ? '吸收光谱（暗线）' : src.type;
+  document.getElementById('info').innerHTML = state.mode === 'absorb'
+    ? `<b>吸收光谱演示</b>：让钨丝白炽灯的连续光穿过低温 <b>${SOURCES[state.absorbKey].short}</b> 蒸气，
+       与 ${SOURCES[state.absorbKey].short} 发射线相同波长的光子被吸收，在连续谱上留下暗线。
+       基尔霍夫定律：每种元素吸收的光，正是它受激时发出的光。`
+    : src.desc;
+  document.getElementById('temp').disabled = state.src !== 'tungsten' || state.mode === 'absorb';
+  renderCompare();
+}
+
+function buildUI() {
+  const btns = document.getElementById('srcBtns');
+  ORDER.forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (k === state.src ? ' on' : '');
+    b.dataset.src = k; b.textContent = SOURCES[k].short;
+    b.onclick = () => { state.src = k; state.mode = 'emit'; state.t = 0; state.playing = true;
+      document.getElementById('btnPlay').textContent = '暂停';
+      document.getElementById('btnMode').textContent = '切换：吸收谱';
+      syncUI(); };
+    btns.appendChild(b);
+  });
+  const stepBox = document.getElementById('steps');
+  STEPS.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'step' + (i === 0 ? ' active' : '');
+    d.innerHTML = `<div class="step-t">${s[0]}</div><div class="step-p">${s[1]}</div>`;
+    d.onclick = () => {
+      document.querySelectorAll('.step').forEach(x => x.classList.remove('active'));
+      d.classList.add('active');
+      if (s[2] === 'absorb') { state.mode = 'absorb'; state.src = 'tungsten'; }
+      else { state.mode = 'emit'; state.src = s[2]; }
+      state.t = 0; state.playing = true;
+      document.getElementById('btnPlay').textContent = '暂停';
+      document.getElementById('btnMode').textContent = state.mode === 'absorb' ? '切换：发射谱' : '切换：吸收谱';
+      syncUI();
+    };
+    stepBox.appendChild(d);
+  });
+  document.getElementById('stepCount').textContent = STEPS.length + ' 步';
+  document.getElementById('btnPlay').onclick = e => {
+    state.playing = !state.playing; e.target.textContent = state.playing ? '暂停' : '播放';
+  };
+  document.getElementById('btnReplay').onclick = () => {
+    state.t = 0; state.playing = true; document.getElementById('btnPlay').textContent = '暂停';
+  };
+  document.getElementById('btnSpeed').onclick = e => {
+    state.speed = state.speed === 1 ? 1.8 : (state.speed === 1.8 ? .5 : 1);
+    e.target.textContent = state.speed.toFixed(1) + '×';
+  };
+  document.getElementById('btnMode').onclick = e => {
+    if (state.mode === 'emit') {
+      state.mode = 'absorb'; state.src = 'tungsten'; state.t = 0;
+      e.target.textContent = '切换：发射谱';
+      if (!state.absorbKey) state.absorbKey = 'hAtom';
+    } else {
+      state.mode = 'emit'; state.src = 'hAtom'; state.t = 0;
+      e.target.textContent = '切换：吸收谱';
+    }
+    state.playing = true; document.getElementById('btnPlay').textContent = '暂停';
+    syncUI();
+  };
+  const temp = document.getElementById('temp');
+  temp.oninput = e => { state.temp = +e.target.value;
+    document.getElementById('tempVal').textContent = state.temp + 'K'; };
+  stage.addEventListener('mousemove', e => {
+    const rect = stage.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * W;
+    if (x >= SX && x <= SX + SW) {
+      state.hoverNm = xToNm(x);
+      let hit = '';
+      const list = state.mode === 'absorb' ? SOURCES[state.absorbKey].lines : SOURCES[state.src].lines;
+      const near = (list || []).find(l => Math.abs(l.nm - state.hoverNm) < 3);
+      if (near) hit = ' · ' + (near.label || near.nm.toFixed(1) + ' nm');
+      document.getElementById('probe').textContent =
+        `λ ≈ ${Math.round(state.hoverNm)} nm（${waveName(state.hoverNm)}）${hit}`;
+    } else state.hoverNm = null;
+  });
+  stage.addEventListener('mouseleave', () => {
+    state.hoverNm = null;
+    document.getElementById('probe').textContent = '悬停光谱读取波长 · 380–780 nm';
+  });
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000);
+  last = now;
+  if (state.playing) {
+    const d = dt * state.speed;
+    state.t += d;
+    emitPhotons(d);
+    state.photons.forEach(ph => ph.p += d * 0.7);
+    state.photons = state.photons.filter(ph => ph.p < 1);
+    if (state.t > 12) { state.t = 0; state.photons = []; }   // 循环演示
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+state.absorbKey = 'hAtom';
+buildUI(); syncUI(); render(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
