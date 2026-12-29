@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>静电滚球 · 交替扇区版 · 纯光照</title>
+<style>
+  :root {
+    --bg-app: #070a10; --bg-card: rgba(14,20,30,0.94); --bg-card-solid: #0e141e;
+    --bg-input: rgba(32,42,58,0.72); --border-subtle: rgba(48,64,88,0.8);
+    --border-strong: rgba(84,108,142,0.9); --text-primary: #e8eef6;
+    --text-secondary: #8a9ab0; --text-tertiary: #5a6a80;
+    --accent: #f0a500; --accent-soft: rgba(240,165,0,0.14);
+    --success: #3fb950; --success-soft: rgba(63,185,80,0.15);
+    --info: #58a6ff; --danger: #f85149;
+    --shadow-lg: 0 20px 56px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.03);
+    --shadow-md: 0 6px 24px rgba(0,0,0,0.45);
+    --radius-lg: 18px; --radius-md: 12px; --radius-sm: 8px;
+    --font-mono: 'SF Mono','JetBrains Mono','Consolas','Courier New',monospace;
+  }
+  body[data-theme="blue"] {
+    --bg-app: #030710; --bg-card: rgba(7,18,36,0.95); --bg-card-solid: #071224;
+    --bg-input: rgba(22,50,88,0.45); --border-subtle: rgba(44,92,150,0.32);
+    --border-strong: rgba(70,142,222,0.55); --text-primary: #d5e5f7;
+    --text-secondary: #7ba8d4; --text-tertiary: #4a7090;
+    --accent: #22d3ee; --accent-soft: rgba(34,211,238,0.12);
+    --success: #10b981; --success-soft: rgba(16,185,129,0.15);
+    --info: #38bdf8; --danger: #f87171;
+    --shadow-lg: 0 20px 56px rgba(0,20,50,0.8), 0 0 0 1px rgba(100,180,255,0.06);
+    --shadow-md: 0 6px 24px rgba(0,20,50,0.6);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    overflow: hidden; background: var(--bg-app);
+    font-family: -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    transition: background 0.6s ease; color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+  #header { position: absolute; top: 20px; left: 20px; z-index: 10; pointer-events: none; }
+  #header h1 {
+    font-size: 15px; font-weight: 700; color: var(--text-primary);
+    letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px;
+  }
+  #header h1::before {
+    content: ''; display: inline-block; width: 4px; height: 16px;
+    background: linear-gradient(180deg, #ff6b6b, #4dabf7); border-radius: 2px;
+  }
+  #header p { font-size: 11.5px; color: var(--text-secondary); margin-top: 6px; margin-left: 12px; letter-spacing: 0.2px; }
+
+  #status-card {
+    position: absolute; top: 76px; left: 20px; width: 296px;
+    background: var(--bg-card); backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    padding: 16px; z-index: 10; box-shadow: var(--shadow-lg);
+  }
+  .card-title {
+    font-size: 10.5px; font-weight: 600; color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title::after {
+    content: 'LIVE'; font-size: 8.5px; padding: 2px 6px; border-radius: 4px;
+    background: var(--success-soft); color: var(--success); letter-spacing: 0.8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 11px; }
+  .stat-item { background: var(--bg-input); border-radius: var(--radius-sm); padding: 7px 9px; }
+  .stat-label { font-size: 9.5px; color: var(--text-tertiary); margin-bottom: 2px; }
+  .stat-value {
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    color: var(--text-primary); display: flex; align-items: baseline; gap: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-value .unit { font-size: 9px; font-weight: 500; color: var(--text-tertiary); font-family: -apple-system,sans-serif; }
+  .energy-section { border-top: 1px solid var(--border-subtle); padding-top: 10px; }
+  .energy-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
+  .energy-label { font-size: 10.5px; color: var(--text-secondary); }
+  .energy-value {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    color: var(--text-primary); font-variant-numeric: tabular-nums;
+  }
+  .energy-value .u { color: var(--text-tertiary); font-weight: 500; margin-left: 2px; }
+  .bar { height: 4px; background: var(--bg-input); border-radius: 2px; overflow: hidden; margin-bottom: 8px; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width 0.1s linear; width: 0%; }
+  .bar-fill.charge { background: linear-gradient(90deg, #4dabf7, #ff6b6b); }
+  .state-pill {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 600;
+  }
+
+  #diag-card {
+    position: absolute; bottom: 252px; left: 20px; width: 296px;
+    background: var(--bg-card); backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    padding: 14px 16px; z-index: 10; box-shadow: var(--shadow-lg);
+  }
+  .diag-title {
+    font-size: 10.5px; font-weight: 600; color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .diag-title::after {
+    content: 'PHYSICS CHECK'; font-size: 7.5px; padding: 2px 5px; border-radius: 3px;
+    background: var(--accent-soft); color: var(--accent); letter-spacing: 0.6px;
+  }
+  .diag-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; margin-bottom: 4px;
+  }
+  .diag-row .lbl { color: var(--text-secondary); }
+  .diag-row .val {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+    color: var(--text-primary); font-variant-numeric: tabular-nums;
+  }
+  .diag-sep { border-top: 1px solid var(--border-subtle); margin: 7px 0; }
+  .contact-badge {
+    font-size: 9.5px; padding: 1px 7px; border-radius: 4px; font-weight: 600;
+  }
+  .contact-badge.plus { background: rgba(255,107,107,0.2); color: #ff6b6b; }
+  .contact-badge.minus { background: rgba(77,171,247,0.2); color: #4dabf7; }
+  .contact-badge.off { background: var(--bg-input); color: var(--text-tertiary); }
+
+  #chart-wrap {
+    position: absolute; bottom: 20px; left: 20px;
+    background: var(--bg-card); backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+    padding: 10px; z-index: 10; box-shadow: var(--shadow-lg);
+  }
+  #chart { display: block; width: 284px; height: 216px; border-radius: var(--radius-sm); }
+
+  #theme-switch {
+    position: absolute; top: 20px; right: 20px; display: flex; gap: 4px; z-index: 15;
+    background: var(--bg-card); backdrop-filter: blur(26px) saturate(160%);
+    padding: 4px; border-radius: 12px; border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md);
+  }
+  #theme-switch button {
+    width: 30px; height: 30px; border: none; border-radius: 8px; background: transparent;
+    cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.25s; opacity: 0.35; color: var(--text-primary);
+  }
+  #theme-switch button:hover { opacity: 0.7; }
+  #theme-switch button.active { opacity: 1; background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  #hint {
+    position: absolute; bottom: 20px; right: 20px; color: var(--text-tertiary);
+    font-size: 10.5px; background: var(--bg-card); backdrop-filter: blur(12px);
+    padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border-subtle); z-index: 10;
+  }
+  .lil-gui.root {
+    --width: 284px; --background-color: var(--bg-card-solid); --text-color: var(--text-primary);
+    --title-background-color: var(--bg-input); --widget-color: var(--bg-input);
+    --hover-color: var(--border-strong); --focus-color: var(--accent);
+    --number-color: var(--info); --string-color: var(--success);
+    border-radius: var(--radius-md) !important; border: 1px solid var(--border-subtle) !important;
+    box-shadow: var(--shadow-lg) !important; backdrop-filter: blur(20px);
+    z-index: 20;
+  }
+  .lil-gui.root, .lil-gui.root * {
+    font-family: -apple-system,'Segoe UI','PingFang SC',sans-serif !important; font-size: 11.5px !important;
+  }
+  .lil-gui .title { font-weight: 600 !important; letter-spacing: 0.5px; }
+  .lil-gui .controller .name { color: var(--text-secondary) !important; }
+</style>
+</head>
+<body data-theme="dark">
+
+<div id="header">
+  <h1>静电滚球 · 交替扇区版</h1>
+  <p>盘底 12 个交替正负扇区 · 球接触带电 · 同号排斥异号吸引 · 绕圈滚动</p>
+</div>
+
+<div id="status-card">
+  <div class="card-title">实时状态</div>
+  <div class="stat-grid">
+    <div class="stat-item">
+      <div class="stat-label">球速</div>
+      <div class="stat-value"><span id="vSpeed">0.00</span><span class="unit">m/s</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">角速度</div>
+      <div class="stat-value"><span id="vOmega">0.00</span><span class="unit">rad/s</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">球电荷</div>
+      <div class="stat-value"><span id="vQ">0.00</span><span class="unit">nC</span></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">当前扇区</div>
+      <div class="stat-value"><span id="vSector">0</span><span class="unit">/12</span></div>
+    </div>
+  </div>
+  <div class="energy-section">
+    <div class="energy-row">
+      <span class="energy-label">电压</span>
+      <span class="energy-value"><span id="vVoltage">25.0</span><span class="u">kV</span></span>
+    </div>
+    <div class="bar"><div class="bar-fill charge" id="barCharge"></div></div>
+    <div class="energy-row">
+      <span class="energy-label">当前状态</span>
+      <span class="energy-value"><span class="state-pill" id="vState" style="background:var(--accent-soft); color:var(--accent);">待命</span></span>
+    </div>
+  </div>
+</div>
+
+<div id="diag-card">
+  <div class="diag-title">力与能量诊断</div>
+  <div class="diag-row">
+    <span class="lbl">F_tangent 切向力</span>
+    <span class="val" id="dFt">0</span>
+  </div>
+  <div class="diag-row">
+    <span class="lbl">F_radial 径向力</span>
+    <span class="val" id="dFr">0</span>
+  </div>
+  <div class="diag-row">
+    <span class="lbl">F_fric 摩擦力</span>
+    <span class="val" id="dFric">0</span>
+  </div>
+  <div class="diag-sep"></div>
+  <div class="diag-row">
+    <span class="lbl">E_k 动能</span>
+    <span class="val" id="dEk">0</span>
+  </div>
+  <div class="diag-row">
+    <span class="lbl">W_diss 累计耗散</span>
+    <span class="val" id="dDiss">0</span>
+  </div>
+  <div class="diag-sep"></div>
+  <div class="diag-row">
+    <span class="lbl">L_z 角动量</span>
+    <span class="val" id="dLz">0</span>
+  </div>
+  <div class="diag-row">
+    <span class="lbl">球带电极性</span>
+    <span class="contact-badge off" id="dPolarity">中性</span>
+  </div>
+</div>
+
+<div id="chart-wrap">
+  <canvas id="chart" width="568" height="432"></canvas>
+</div>
+
+<div id="hint">拖动旋转 · 滚轮缩放 · 默认慢动作 0.2x</div>
+
+<div id="theme-switch">
+  <button data-theme="dark" class="active" title="深色">🌙</button>
+  <button data-theme="blue" title="蓝色">💧</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+    "lil-gui": "https://unpkg.com/lil-gui@0.19.1/dist/lil-gui.esm.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import GUI from 'lil-gui';
+
+/* ============================================================
+   常数
+   ============================================================ */
+const EPS0 = 8.854e-12;
+const K_COULOMB = 8.987e9;
+const G = 9.81;
+
+const DISH_RADIUS = 0.150;
+const DISH_DEPTH = 0.025;
+const R_TRACK = 0.100;
+const R_SECTOR = 0.070;
+const SECTOR_INNER = 0.020;
+const SECTOR_OUTER = 0.140;
+
+/* ============================================================
+   参数（★ 已移除 showChargeShell）
+   ============================================================ */
+const params = {
+  voltage: 25,
+  sectorCount: 12,
+  ballMass: 0.0005,
+  ballRadius: 0.006,
+  qSector: 8.0,
+  rollingMu: 0.0012,
+  contactImpulse: 0.05,
+  teachingScale: 1.0,
+  timeScale: 0.20,
+  autoRun: false,
+  showSectors: true,
+  showTrail: true,
+  showSpark: true,
+  showForceArrows: true,
+};
+
+/* ============================================================
+   派生
+   ============================================================ */
+function ballCapacitance() { return 4 * Math.PI * EPS0 * params.ballRadius; }
+function ballQMax() { return ballCapacitance() * params.voltage * 1000; }
+function qSectorSI() { return params.qSector * 1e-9; }
+
+function sectorPolarity(i) { return i % 2 === 0 ? +1 : -1; }
+function sectorMidAngle(i, n) { return (i + 0.5) * (2 * Math.PI / n); }
+
+/* ============================================================
+   状态
+   ============================================================ */
+const state = {
+  x: R_TRACK, z: 0,
+  vx: 0, vz: 0.30,
+  q: 0,
+  currentSector: 0,
+  status: 'idle',
+};
+
+const diag = {
+  F_t: 0, F_r: 0, F_fric: 0,
+  Lz: 0, Ek: 0, W_diss: 0,
+};
+
+const forceCache = {
+  fx_net: 0, fz_net: 0,
+  fx_sector: 0, fz_sector: 0,
+  fx_fric: 0, fz_fric: 0,
+  mag_sector: 0, mag_fric: 0,
+};
+
+/* ============================================================
+   主题（★ Bloom 参数改为几乎不产生光晕）
+   ============================================================ */
+const themeConfig = {
+  dark: {
+    bg: 0x070a10, fog: 0x070a10, fogDensity: 1.7,
+    ground: 0x0c121c, grid1: 0x243650, grid2: 0x101822,
+    dish: 0x5a6a7a, ball: 0xc8a860,
+    sectorPos: 0xff6b6b, sectorNeg: 0x4dabf7,
+    trail: 0x88ccff, scale: 0x2e3e55,
+    ambient: 0x2a3a55, ambientI: 0.5, key: 0xfff0dd, keyI: 1.35,
+    rim: 0x5588ff, rimI: 0.9, spot: 0xfff0dd, spotI: 3.4,
+    exposure: 1.12,
+    // ★ Bloom 阈值 0.98，强度 0.06——只有极亮点才 Bloom
+    bloom: { s: 0.06, r: 0.20, t: 0.98 },
+  },
+  blue: {
+    bg: 0x030710, fog: 0x030710, fogDensity: 1.6,
+    ground: 0x061222, grid1: 0x0060a0, grid2: 0x081428,
+    dish: 0x4a5a6a, ball: 0xccaa66,
+    sectorPos: 0xf472b6, sectorNeg: 0x38bdf8,
+    trail: 0x00ddff, scale: 0x1e3a5a,
+    ambient: 0x1a3a60, ambientI: 0.6, key: 0xddeeff, keyI: 1.65,
+    rim: 0x00aaff, rimI: 1.25, spot: 0xccf0ff, spotI: 4.0,
+    exposure: 1.2,
+    bloom: { s: 0.08, r: 0.24, t: 0.98 },
+  }
+};
+let currentTheme = 'dark';
+let baseBloom = 0.06;
+
+/* ============================================================
+   场景
+   ============================================================ */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(themeConfig.dark.bg);
+scene.fog = new THREE.FogExp2(themeConfig.dark.fog, themeConfig.dark.fogDensity);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.01, 10);
+camera.position.set(0.10, 0.22, 0.26);
+camera.lookAt(0, 0.01, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 0.01, 0);
+controls.maxPolarAngle = Math.PI * 0.85;
+controls.minDistance = 0.08;
+controls.maxDistance = 1.0;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+// ★ Bloom 强度 0.06，阈值 0.98
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.06, 0.20, 0.98);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+/* ============================================================
+   光照
+   ============================================================ */
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+pmrem.dispose();
+
+const ambient = new THREE.AmbientLight(0x2a3a55, 0.5);
+scene.add(ambient);
+
+const keyLight = new THREE.DirectionalLight(0xfff0dd, 1.35);
+keyLight.position.set(0.4, 0.8, 0.3);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+const sd = 0.4;
+keyLight.shadow.camera.left = -sd; keyLight.shadow.camera.right = sd;
+keyLight.shadow.camera.top = sd; keyLight.shadow.camera.bottom = -sd;
+keyLight.shadow.camera.near = 0.05; keyLight.shadow.camera.far = 1.5;
+keyLight.shadow.bias = -0.0003;
+scene.add(keyLight);
+
+const spotLight = new THREE.SpotLight(0xfff0dd, 3.2, 3.0, Math.PI / 5.0, 0.35, 1.5);
+spotLight.position.set(0.22, 0.65, 0.28);
+spotLight.target.position.set(0, 0.01, 0);
+spotLight.castShadow = true;
+spotLight.shadow.mapSize.set(2048, 2048);
+spotLight.shadow.bias = -0.0002;
+spotLight.shadow.camera.near = 0.15;
+spotLight.shadow.camera.far = 2.5;
+scene.add(spotLight); scene.add(spotLight.target);
+
+const rimLight = new THREE.PointLight(0x5588ff, 0.9);
+rimLight.position.set(-0.25, 0.22, -0.25);
+scene.add(rimLight);
+
+/* ============================================================
+   地面
+   ============================================================ */
+const groundMat = new THREE.MeshStandardMaterial({
+  color: 0x0c121c, roughness: 0.95, metalness: 0.05, transparent: true, opacity: 0.9
+});
+const ground = new THREE.Mesh(new THREE.CircleGeometry(0.4, 64), groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -DISH_DEPTH - 0.005;
+ground.receiveShadow = true;
+scene.add(ground);
+
+let grid = new THREE.GridHelper(0.5, 20, 0x243650, 0x101822);
+grid.position.y = -DISH_DEPTH - 0.004;
+scene.add(grid);
+
+/* ============================================================
+   浅盘
+   ============================================================ */
+const dishGroup = new THREE.Group();
+scene.add(dishGroup);
+
+const dishMat = new THREE.MeshStandardMaterial({
+  color: 0x5a6a7a, roughness: 0.35, metalness: 0.65, side: THREE.DoubleSide
+});
+const dishBottom = new THREE.Mesh(
+  new THREE.CylinderGeometry(DISH_RADIUS, DISH_RADIUS * 0.95, 0.003, 72),
+  dishMat
+);
+dishBottom.position.y = -0.0015;
+dishBottom.receiveShadow = true;
+dishGroup.add(dishBottom);
+
+const wallMat = new THREE.MeshStandardMaterial({
+  color: 0x4a5a6a, roughness: 0.4, metalness: 0.6,
+  side: THREE.DoubleSide, transparent: true, opacity: 0.85
+});
+const wall = new THREE.Mesh(
+  new THREE.CylinderGeometry(DISH_RADIUS, DISH_RADIUS, DISH_DEPTH, 72, 1, true),
+  wallMat
+);
+wall.position.y = DISH_DEPTH / 2 - 0.0015;
+wall.receiveShadow = true;
+dishGroup.add(wall);
+
+const rimMesh = new THREE.Mesh(
+  new THREE.TorusGeometry(DISH_RADIUS, 0.0015, 8, 72),
+  wallMat
+);
+rimMesh.rotation.x = Math.PI / 2;
+rimMesh.position.y = DISH_DEPTH - 0.0015;
+dishGroup.add(rimMesh);
+
+/* ============================================================
+   盘底交替扇区（低透明度，不加 AdditiveBlending）
+   ============================================================ */
+const sectorGroup = new THREE.Group();
+scene.add(sectorGroup);
+const sectorMeshes = [];
+
+function buildSectors() {
+  for (const m of sectorMeshes) {
+    sectorGroup.remove(m);
+    m.geometry.dispose();
+    m.material.dispose();
+  }
+  sectorMeshes.length = 0;
+
+  const n = params.sectorCount;
+  const dPhi = 2 * Math.PI / n;
+
+  for (let i = 0; i < n; i++) {
+    const pol = sectorPolarity(i);
+    const startAngle = i * dPhi;
+    const span = dPhi * 0.92;
+
+    const geo = new THREE.RingGeometry(
+      SECTOR_INNER, SECTOR_OUTER,
+      Math.max(8, Math.floor(48 / n)), 1,
+      startAngle, span
+    );
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, 0.0018, 0);
+
+    const color = pol > 0 ? themeConfig[currentTheme].sectorPos : themeConfig[currentTheme].sectorNeg;
+    // ★ 改用普通混合，不用 AdditiveBlending——避免“发光”感
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.renderOrder = 1;
+    sectorGroup.add(mesh);
+    sectorMeshes.push(mesh);
+  }
+}
+buildSectors();
+
+/* ============================================================
+   极性符号（普通混合，不发光）
+   ============================================================ */
+const signGroup = new THREE.Group();
+scene.add(signGroup);
+const signSprites = [];
+
+function makeSignSprite(isPlus) {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 64, 64);
+  ctx.strokeStyle = isPlus ? '#ff6b6b' : '#4dabf7';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(16, 32); ctx.lineTo(48, 32);
+  ctx.stroke();
+  if (isPlus) {
+    ctx.beginPath();
+    ctx.moveTo(32, 16); ctx.lineTo(32, 48);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  // ★ 普通混合，不发光
+  const mat = new THREE.SpriteMaterial({
+    map: tex, transparent: true, opacity: 0.50,
+    depthWrite: false
+  });
+  return new THREE.Sprite(mat);
+}
+
+function buildSigns() {
+  for (const s of signSprites) signGroup.remove(s);
+  signSprites.length = 0;
+  const n = params.sectorCount;
+  for (let i = 0; i < n; i++) {
+    const pol = sectorPolarity(i);
+    const sprite = makeSignSprite(pol > 0);
+    const mid = sectorMidAngle(i, n);
+    const r = R_SECTOR;
+    sprite.position.set(r * Math.cos(mid), 0.004, r * Math.sin(mid));
+    sprite.scale.set(0.012, 0.012, 1);
+    signGroup.add(sprite);
+    signSprites.push(sprite);
+  }
+}
+buildSigns();
+
+/* ============================================================
+   金属球（★ 移除电荷层 shellMesh）
+   ============================================================ */
+function makeBallTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(100, 100, 10, 128, 128, 180);
+  grad.addColorStop(0, '#e8c880');
+  grad.addColorStop(1, '#a08040');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = 'rgba(60,45,15,0.9)';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(256, 128); ctx.stroke();
+  for (const x of [43, 85, 128, 171, 213]) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(50,38,12,0.95)';
+  for (let i = 0; i < 12; i++) {
+    ctx.beginPath();
+    ctx.arc(20 + (i % 4) * 64, 40 + Math.floor(i / 4) * 64, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+const ballTex = makeBallTexture();
+let ballGeo = new THREE.SphereGeometry(params.ballRadius, 32, 24);
+const ballMat = new THREE.MeshStandardMaterial({
+  map: ballTex, color: 0xffffff, roughness: 0.28, metalness: 0.92,
+  emissive: new THREE.Color(0x000000), envMapIntensity: 1.2
+});
+const ballMesh = new THREE.Mesh(ballGeo, ballMat);
+ballMesh.castShadow = true;
+ballMesh.receiveShadow = true;
+scene.add(ballMesh);
+
+function ballY() { return params.ballRadius + 0.0018; }
+function updateBallPosition() {
+  ballMesh.position.set(state.x, ballY(), state.z);
+}
+updateBallPosition();
+
+/* ============================================================
+   火花（★ 只保留 PointLight，无可见 mesh）
+   ============================================================ */
+const sparkGroup = new THREE.Group();
+scene.add(sparkGroup);
+const sparkEffects = [];
+
+function spawnSpark(x, z, intensity, color) {
+  if (!params.showSpark) return;
+  // ★ 只创建 PointLight，不创建任何可见球体
+  const light = new THREE.PointLight(color, 2.5 * intensity, 0.06);
+  light.position.set(x, ballY(), z);
+  sparkGroup.add(light);
+  sparkEffects.push({ light, t: 0, life: 0.22 });
+}
+
+function updateSparks(dt) {
+  for (let i = sparkEffects.length - 1; i >= 0; i--) {
+    const s = sparkEffects[i];
+    s.t += dt;
+    const p = s.t / s.life;
+    if (p >= 1) {
+      sparkGroup.remove(s.light);
+      sparkEffects.splice(i, 1);
+      continue;
+    }
+    s.light.intensity = (1 - p) * 2.5;
+  }
+}
+
+/* ============================================================
+   轨迹（★ 普通混合，不发光）
+   ============================================================ */
+const TRAIL_MAX = 400;
+const trailPoints = [];
+const trailGeo = new THREE.BufferGeometry();
+const trailPositions = new Float32Array(TRAIL_MAX * 3);
+trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+trailGeo.setDrawRange(0, 0);
+const trailMat = new THREE.LineBasicMaterial({
+  color: 0x88ccff, transparent: true, opacity: 0.30,
+  depthWrite: false
+});
+const trailLine = new THREE.Line(trailGeo, trailMat);
+scene.add(trailLine);
+
+/* ============================================================
+   力矢量箭头
+   ============================================================ */
+const arrowGroup = new THREE.Group();
+scene.add(arrowGroup);
+
+const arrowNet = new THREE.ArrowHelper(
+  new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 1, 0xffcc00, 0.02, 0.012
+);
+const arrowSector = new THREE.ArrowHelper(
+  new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 1, 0xff8866, 0.015, 0.009
+);
+const arrowFric = new THREE.ArrowHelper(
+  new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 1, 0x33aaff, 0.015, 0.009
+);
+arrowGroup.add(arrowNet);
+arrowGroup.add(arrowSector);
+arrowGroup.add(arrowFric);
+
+function updateArrows() {
+  arrowGroup.visible = params.showForceArrows;
+  if (!params.showForceArrows) return;
+
+  const bx = state.x, bz = state.z;
+  const by = ballY();
+  const maxF = Math.max(
+    Math.abs(forceCache.mag_sector),
+    Math.abs(forceCache.mag_fric),
+    Math.abs(Math.hypot(forceCache.fx_net, forceCache.fz_net)),
+    1e-9
+  );
+  const scale = 0.05 / maxF;
+
+  function setArrow(arrow, fx, fz, minLen = 0.006) {
+    const mag = Math.hypot(fx, fz);
+    if (mag < 1e-12) { arrow.visible = false; return; }
+    arrow.visible = true;
+    arrow.position.set(bx, by, bz);
+    arrow.setDirection(new THREE.Vector3(fx, 0, fz).normalize());
+    const L = Math.max(minLen, mag * scale);
+    arrow.setLength(L, L * 0.3, L * 0.18);
+  }
+
+  setArrow(arrowNet, forceCache.fx_net, forceCache.fz_net, 0.010);
+  setArrow(arrowSector, forceCache.fx_sector, forceCache.fz_sector);
+  setArrow(arrowFric, forceCache.fx_fric, forceCache.fz_fric);
+}
+
+/* ============================================================
+   主题切换
+   ============================================================ */
+function applyTheme(name) {
+  currentTheme = name;
+  document.body.dataset.theme = name;
+  const t = themeConfig[name];
+
+  scene.background = new THREE.Color(t.bg);
+  scene.fog = new THREE.FogExp2(t.fog, t.fogDensity);
+  groundMat.color.setHex(t.ground);
+  dishMat.color.setHex(t.dish);
+  wallMat.color.setHex(t.dish);
+  trailMat.color.setHex(t.trail);
+
+  sectorMeshes.forEach((m, i) => {
+    const pol = sectorPolarity(i);
+    m.material.color.setHex(pol > 0 ? t.sectorPos : t.sectorNeg);
+  });
+
+  signSprites.forEach((s, i) => {
+    const pol = sectorPolarity(i);
+    s.material.color.setHex(pol > 0 ? t.sectorPos : t.sectorNeg);
+  });
+
+  ambient.color.setHex(t.ambient); ambient.intensity = t.ambientI;
+  keyLight.color.setHex(t.key); keyLight.intensity = t.keyI;
+  rimLight.color.setHex(t.rim); rimLight.intensity = t.rimI;
+  spotLight.color.setHex(t.spot); spotLight.intensity = t.spotI;
+
+  renderer.toneMappingExposure = t.exposure;
+  baseBloom = t.bloom.s;
+  bloomPass.strength = t.bloom.s;
+  bloomPass.radius = t.bloom.r;
+  bloomPass.threshold = t.bloom.t;
+
+  scene.remove(grid); grid.geometry.dispose(); grid.material.dispose();
+  grid = new THREE.GridHelper(0.5, 20, t.grid1, t.grid2);
+  grid.position.y = -DISH_DEPTH - 0.004;
+  scene.add(grid);
+
+  document.querySelectorAll('#theme-switch button').forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === name);
+  });
+}
+
+document.querySelectorAll('#theme-switch button').forEach(btn => {
+  btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+});
+
+/* ============================================================
+   力计算
+   ============================================================ */
+function computeForces() {
+  const { x, z, vx, vz, q } = state;
+  const n = params.sectorCount;
+  const Qs = qSectorSI();
+
+  let fx_sector = 0, fz_sector = 0;
+
+  for (let i = 0; i < n; i++) {
+    const pol = sectorPolarity(i);
+    const mid = sectorMidAngle(i, n);
+    const sx = R_SECTOR * Math.cos(mid);
+    const sz = R_SECTOR * Math.sin(mid);
+
+    const dx = x - sx;
+    const dz = z - sz;
+    const d2 = dx * dx + dz * dz + 0.0004;
+    const d = Math.sqrt(d2);
+
+    const Q_j = pol * Qs;
+    const F = K_COULOMB * q * Q_j / d2;
+
+    fx_sector += F * dx / d;
+    fz_sector += F * dz / d;
+  }
+
+  const r = Math.hypot(x, z);
+  const nx = r > 1e-6 ? x / r : 0;
+  const nz = r > 1e-6 ? z / r : 0;
+  const rSpring = (R_TRACK - r) * 0.5;
+  fx_sector += rSpring * nx;
+  fz_sector += rSpring * nz;
+
+  const speed = Math.hypot(vx, vz);
+  let fx_fric = 0, fz_fric = 0;
+  if (speed > 1e-6) {
+    const F_fric = params.rollingMu * params.ballMass * G * Math.tanh(speed / 0.003);
+    fx_fric = -F_fric * vx / speed;
+    fz_fric = -F_fric * vz / speed;
+  }
+
+  const s = params.teachingScale;
+  const fx_net = (fx_sector + fx_fric) * s;
+  const fz_net = (fz_sector + fz_fric) * s;
+
+  const limit = DISH_RADIUS - params.ballRadius - 0.003;
+  let fx_total = fx_net, fz_total = fz_net;
+  if (r > limit) {
+    const over = r - limit;
+    fx_total += -nx * over * 500;
+    fz_total += -nz * over * 500;
+    const vOut = vx * nx + vz * nz;
+    if (vOut > 0) {
+      state.vx -= nx * vOut * 1.7;
+      state.vz -= nz * vOut * 1.7;
+    }
+  }
+
+  forceCache.fx_sector = fx_sector * s;
+  forceCache.fz_sector = fz_sector * s;
+  forceCache.fx_fric = fx_fric * s;
+  forceCache.fz_fric = fz_fric * s;
+  forceCache.fx_net = fx_total;
+  forceCache.fz_net = fz_total;
+  forceCache.mag_sector = Math.hypot(fx_sector, fz_sector) * s;
+  forceCache.mag_fric = Math.hypot(fx_fric, fz_fric) * s;
+
+  const tx = -nz, tz = nx;
+  diag.F_t = fx_total * tx + fz_total * tz;
+  diag.F_r = fx_total * nx + fz_total * nz;
+  diag.F_fric = Math.hypot(fx_fric, fz_fric) * s;
+
+  return { fx: fx_total, fz: fz_total };
+}
+
+/* ============================================================
+   RK4
+   ============================================================ */
+function derivState(s) {
+  const [x, z, vx, vz] = s;
+  const saved = { x: state.x, z: state.z, vx: state.vx, vz: state.vz };
+  state.x = x; state.z = z; state.vx = vx; state.vz = vz;
+  const { fx, fz } = computeForces();
+  state.x = saved.x; state.z = saved.z; state.vx = saved.vx; state.vz = saved.vz;
+  return [vx, vz, fx / params.ballMass, fz / params.ballMass];
+}
+
+function rk4Step(h) {
+  const s = [state.x, state.z, state.vx, state.vz];
+  const k1 = derivState(s);
+  const s2 = s.map((v, i) => v + 0.5 * h * k1[i]);
+  const k2 = derivState(s2);
+  const s3 = s.map((v, i) => v + 0.5 * h * k2[i]);
+  const k3 = derivState(s3);
+  const s4 = s.map((v, i) => v + h * k3[i]);
+  const k4 = derivState(s4);
+
+  state.x += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+  state.z += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+  state.vx += h / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+  state.vz += h / 6 * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+}
+
+/* ============================================================
+   接触与状态
+   ============================================================ */
+function getSectorIndex(phi) {
+  const phiNorm = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  return Math.floor(phiNorm / (2 * Math.PI / params.sectorCount)) % params.sectorCount;
+}
+
+function updateContacts() {
+  const { x, z } = state;
+  const phi = Math.atan2(z, x);
+  const idx = getSectorIndex(phi);
+
+  if (idx !== state.currentSector) {
+    state.currentSector = idx;
+
+    const pol = sectorPolarity(idx);
+    const qMax = ballQMax();
+    state.q = pol * qMax * 0.95;
+
+    spawnSpark(
+      x, z, Math.abs(state.q) / qMax,
+      pol > 0 ? 0xff6b6b : 0x4dabf7
+    );
+
+    const tx = -Math.sin(phi);
+    const tz = Math.cos(phi);
+    const vT = state.vx * tx + state.vz * tz;
+    if (Math.abs(vT) > 0.005) {
+      const sign = vT > 0 ? 1 : -1;
+      state.vx += tx * params.contactImpulse * sign;
+      state.vz += tz * params.contactImpulse * sign;
+    }
+  }
+}
+
+function updateStatus() {
+  const speed = Math.hypot(state.vx, state.vz);
+  const r = Math.hypot(state.x, state.z);
+  const rSafe = Math.max(r, 0.001);
+  const omega = (state.x * state.vz - state.z * state.vx) / (rSafe * rSafe);
+  const vT = Math.abs(omega * r);
+
+  if (vT > 0.05) state.status = 'orbit';
+  else if (speed > 0.02) state.status = 'inertia';
+  else state.status = 'idle';
+}
+
+/* ============================================================
+   动画循环
+   ============================================================ */
+const clock = new THREE.Clock();
+let paused = false;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.04);
+  const simDt = dt * params.timeScale;
+
+  if (!paused) {
+    const r = Math.hypot(state.x, state.z);
+    const dToTrack = Math.abs(r - R_TRACK);
+    let hMax = 4e-4;
+    if (dToTrack < 0.015) hMax = 1e-4;
+
+    const nSub = Math.min(2000, Math.max(1, Math.ceil(simDt / hMax)));
+    const h = simDt / nSub;
+    for (let i = 0; i < nSub; i++) {
+      rk4Step(h);
+    }
+
+    updateContacts();
+    updateStatus();
+
+    if (params.autoRun) {
+      const speed = Math.hypot(state.vx, state.vz);
+      if (speed < 0.02) {
+        const r0 = Math.hypot(state.x, state.z);
+        if (r0 > 0.01) {
+          state.vx += -state.z / r0 * 0.2;
+          state.vz += state.x / r0 * 0.2;
+        }
+      }
+    }
+
+    const sp = Math.hypot(state.vx, state.vz);
+    if (sp > 1e-6) {
+      const F = params.rollingMu * params.ballMass * G * Math.tanh(sp / 0.003);
+      diag.W_diss += F * sp * simDt;
+    }
+  }
+
+  updateBallPosition();
+  updateArrows();
+
+  // 球滚动
+  const speed = Math.hypot(state.vx, state.vz);
+  if (speed > 0.003 && !paused) {
+    const axis = new THREE.Vector3(state.vz, 0, -state.vx).normalize();
+    const angle = speed / params.ballRadius * simDt;
+    const dq = new THREE.Quaternion().setFromAxisAngle(axis, angle);
+    ballMesh.quaternion.premultiply(dq);
+  }
+
+  // ★ 球体极弱 emissive——几乎不发光，只做颜色提示
+  const qNorm = Math.abs(state.q) / ballQMax();
+  ballMat.emissive.setRGB(
+    state.q > 0 ? qNorm * 0.08 : 0,
+    qNorm * 0.01,
+    state.q < 0 ? qNorm * 0.08 : 0
+  );
+
+  updateSparks(dt);
+
+  // ★ 动态 Bloom 几乎恒定，不随电荷/速度变化
+  bloomPass.strength = baseBloom + qNorm * 0.01 + speed * 0.001;
+
+  if (params.showTrail && !paused) {
+    trailPoints.push({ x: state.x, z: state.z, q: state.q / ballQMax() });
+    if (trailPoints.length > TRAIL_MAX) trailPoints.shift();
+    const arr = trailGeo.attributes.position.array;
+    for (let i = 0; i < trailPoints.length; i++) {
+      arr[i * 3] = trailPoints[i].x;
+      arr[i * 3 + 1] = ballY();
+      arr[i * 3 + 2] = trailPoints[i].z;
+    }
+    trailGeo.attributes.position.needsUpdate = true;
+    trailGeo.setDrawRange(0, trailPoints.length);
+  }
+
+  diag.Lz = params.ballMass * (state.x * state.vz - state.z * state.vx);
+  diag.Ek = 0.5 * params.ballMass * speed * speed;
+
+  updateUI();
+  drawChart();
+  controls.update();
+  composer.render();
+}
+
+/* ============================================================
+   UI 更新
+   ============================================================ */
+const elSpeed = document.getElementById('vSpeed');
+const elOmega = document.getElementById('vOmega');
+const elQ = document.getElementById('vQ');
+const elSector = document.getElementById('vSector');
+const elVoltage = document.getElementById('vVoltage');
+const elState = document.getElementById('vState');
+const barCharge = document.getElementById('barCharge');
+
+const dFt = document.getElementById('dFt');
+const dFr = document.getElementById('dFr');
+const dFric = document.getElementById('dFric');
+const dEk = document.getElementById('dEk');
+const dDiss = document.getElementById('dDiss');
+const dLz = document.getElementById('dLz');
+const dPolarity = document.getElementById('dPolarity');
+
+function fmtF(v) {
+  if (Math.abs(v) < 1e-9) return '0';
+  return v.toExponential(2);
+}
+
+function updateUI() {
+  const speed = Math.hypot(state.vx, state.vz);
+  const r = Math.hypot(state.x, state.z);
+  const rSafe = Math.max(r, 0.001);
+  const omega = (state.x * state.vz - state.z * state.vx) / (rSafe * rSafe);
+
+  elSpeed.textContent = speed.toFixed(3);
+  elOmega.textContent = omega.toFixed(2);
+  elQ.textContent = (state.q * 1e9).toFixed(1);
+  elSector.textContent = state.currentSector;
+  elVoltage.textContent = params.voltage.toFixed(1);
+  barCharge.style.width = Math.min(100, (params.voltage / 40) * 100) + '%';
+
+  const stateMap = {
+    idle: { text: '待命', color: 'var(--text-tertiary)', bg: 'var(--bg-input)' },
+    inertia: { text: '惯性滚动', color: 'var(--text-secondary)', bg: 'var(--bg-input)' },
+    orbit: { text: '绕圈滚动', color: 'var(--accent)', bg: 'var(--accent-soft)' },
+  };
+  const s = stateMap[state.status] || stateMap.idle;
+  elState.textContent = s.text;
+  elState.style.color = s.color;
+  elState.style.background = s.bg;
+
+  dFt.textContent = fmtF(diag.F_t);
+  dFr.textContent = fmtF(diag.F_r);
+  dFric.textContent = fmtF(diag.F_fric);
+  dEk.textContent = (diag.Ek * 1e6).toFixed(2) + ' μJ';
+  dDiss.textContent = (diag.W_diss * 1e6).toFixed(1) + ' μJ';
+  dLz.textContent = diag.Lz.toExponential(2);
+
+  const pol = state.q / ballQMax();
+  if (pol > 0.05) {
+    dPolarity.textContent = '正电 +';
+    dPolarity.className = 'contact-badge plus';
+  } else if (pol < -0.05) {
+    dPolarity.textContent = '负电 −';
+    dPolarity.className = 'contact-badge minus';
+  } else {
+    dPolarity.textContent = '中性';
+    dPolarity.className = 'contact-badge off';
+  }
+}
+
+/* ============================================================
+   GUI（★ 已移除 showChargeShell 选项）
+   ============================================================ */
+const gui = new GUI({ title: '参数调节' });
+gui.domElement.style.marginTop = '86px';
+
+const fMain = gui.addFolder('核心');
+fMain.add(params, 'voltage', 5, 40, 0.5).name('电压 (kV)');
+fMain.add(params, 'sectorCount', 6, 20, 2).name('扇区数').onChange(() => {
+  buildSectors(); buildSigns();
+  state.currentSector = -1;
+  applyTheme(currentTheme);
+});
+fMain.add(params, 'qSector', 2, 25, 0.5).name('扇区电荷 (nC)');
+
+const fBall = gui.addFolder('金属球');
+fBall.add(params, 'ballMass', 0.0002, 0.003, 0.0001).name('质量 (kg)');
+fBall.add(params, 'ballRadius', 0.004, 0.012, 0.0005).name('半径 (m)').onChange(() => {
+  ballGeo.dispose();
+  ballGeo = new THREE.SphereGeometry(params.ballRadius, 32, 24);
+  ballMesh.geometry = ballGeo;
+});
+fBall.add(params, 'rollingMu', 0.0002, 0.005, 0.0001).name('滚动摩擦');
+fBall.add(params, 'contactImpulse', 0, 0.15, 0.005).name('跨扇区冲量 (m/s)');
+
+const fSim = gui.addFolder('模拟');
+fSim.add(params, 'teachingScale', 1, 200, 1).name('教学力缩放');
+fSim.add(params, 'timeScale', 0.02, 1.0, 0.01).name('时间缩放 ⏱');
+fSim.add(params, 'autoRun').name('自动恢复运动');
+
+const fDisplay = gui.addFolder('显示');
+fDisplay.add(params, 'showSectors').name('扇区着色').onChange(v => {
+  sectorGroup.visible = v;
+  signGroup.visible = v;
+});
+fDisplay.add(params, 'showTrail').name('轨迹').onChange(v => { trailLine.visible = v; });
+fDisplay.add(params, 'showSpark').name('火花照明');
+fDisplay.add(params, 'showForceArrows').name('力矢量箭头');
+
+const actions = {
+  reset: () => {
+    state.x = R_TRACK; state.z = 0;
+    state.vx = 0; state.vz = 0.30;
+    state.q = 0;
+    state.currentSector = -1;
+    state.status = 'idle';
+    diag.W_diss = 0;
+    trailPoints.length = 0;
+    trailGeo.setDrawRange(0, 0);
+    ballMesh.quaternion.identity();
+    updateBallPosition();
+  },
+  kick: () => {
+    const r = Math.hypot(state.x, state.z);
+    if (r > 0.01) {
+      state.vx += -state.z / r * 0.2;
+      state.vz += state.x / r * 0.2;
+    }
+  },
+  pause: () => { paused = !paused; },
+  reverse: () => { state.vx = -state.vx; state.vz = -state.vz; },
+};
+gui.add(actions, 'reset').name('⟲ 重置');
+gui.add(actions, 'kick').name('👆 切向轻推');
+gui.add(actions, 'pause').name('⏸ 暂停/继续');
+gui.add(actions, 'reverse').name('⇄ 反向');
+
+/* ============================================================
+   图表
+   ============================================================ */
+const chartCanvas = document.getElementById('chart');
+const ctx = chartCanvas.getContext('2d');
+
+function chartColors() {
+  if (currentTheme === 'blue') return {
+    bg: 'rgba(0,30,60,0.4)', border: 'rgba(60,150,220,0.22)',
+    grid: 'rgba(80,160,255,0.08)', text: 'rgba(123,168,212,0.85)',
+    trail: '#22d3ee', pos: '#f472b6', neg: '#38bdf8',
+    ball: '#ffffff', ballEdge: '#22d3ee', sectorPos: '#f472b6', sectorNeg: '#38bdf8'
+  };
+  return {
+    bg: 'rgba(14,20,30,0.55)', border: 'rgba(80,120,180,0.2)',
+    grid: 'rgba(120,160,220,0.08)', text: 'rgba(139,148,158,0.85)',
+    trail: '#58a6ff', pos: '#ff6b6b', neg: '#4dabf7',
+    ball: '#ffffff', ballEdge: '#88ccff', sectorPos: '#ff6b6b', sectorNeg: '#4dabf7'
+  };
+}
+
+function drawChart() {
+  const w = chartCanvas.width, h = chartCanvas.height;
+  const c = chartColors();
+  ctx.clearRect(0, 0, w, h);
+
+  const topH = h * 0.72;
+  const botY = topH + 10;
+  const botH = h - botY - 2;
+
+  ctx.fillStyle = c.bg;
+  ctx.fillRect(0, 0, w, topH);
+  ctx.strokeStyle = c.border;
+  ctx.strokeRect(0.5, 0.5, w - 1, topH - 1);
+
+  const cx = w / 2, cy = topH / 2;
+  const scale = Math.min(w, topH) * 0.46 / DISH_RADIUS;
+
+  ctx.strokeStyle = c.grid;
+  ctx.lineWidth = 1;
+  for (let i = -3; i <= 3; i++) {
+    const y = cy + i * scale * 0.05;
+    ctx.beginPath(); ctx.moveTo(cx - DISH_RADIUS * scale, y); ctx.lineTo(cx + DISH_RADIUS * scale, y); ctx.stroke();
+    const x = cx + i * scale * 0.05;
+    ctx.beginPath(); ctx.moveTo(x, cy - DISH_RADIUS * scale); ctx.lineTo(x, cy + DISH_RADIUS * scale); ctx.stroke();
+  }
+
+  ctx.strokeStyle = c.border;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, DISH_RADIUS * scale, 0, Math.PI * 2);
+  ctx.stroke();
+
+  const n = params.sectorCount;
+  for (let i = 0; i < n; i++) {
+    const a0 = i * 2 * Math.PI / n;
+    const pol = sectorPolarity(i);
+    ctx.strokeStyle = pol > 0 ? c.sectorPos : c.sectorNeg;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a0) * SECTOR_INNER * scale, cy + Math.sin(a0) * SECTOR_INNER * scale);
+    ctx.lineTo(cx + Math.cos(a0) * SECTOR_OUTER * scale, cy + Math.sin(a0) * SECTOR_OUTER * scale);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.strokeStyle = c.grid;
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, R_TRACK * scale, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (trailPoints.length > 1) {
+    ctx.lineWidth = 1.8;
+    for (let i = 1; i < trailPoints.length; i++) {
+      const p0 = trailPoints[i - 1];
+      const p1 = trailPoints[i];
+      ctx.strokeStyle = p1.q > 0.1 ? c.pos : (p1.q < -0.1 ? c.neg : c.trail);
+      ctx.globalAlpha = i / trailPoints.length * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(cx + p0.x * scale, cy + p0.z * scale);
+      ctx.lineTo(cx + p1.x * scale, cy + p1.z * scale);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  const bx = cx + state.x * scale;
+  const by = cy + state.z * scale;
+  const ballR = Math.max(4, params.ballRadius * scale);
+  const qNorm = state.q / ballQMax();
+  ctx.fillStyle = qNorm > 0.1 ? c.pos : (qNorm < -0.1 ? c.neg : c.ball);
+  ctx.beginPath(); ctx.arc(bx, by, ballR, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = c.ballEdge; ctx.lineWidth = 1.5; ctx.stroke();
+
+  if (Math.hypot(state.vx, state.vz) > 0.01) {
+    ctx.strokeStyle = c.ballEdge;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + state.vx * 40, by + state.vz * 40);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = c.text;
+  ctx.font = '600 10px -apple-system, "PingFang SC", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('盘底交替扇区 · 球绕圈', 6, 13);
+  ctx.textAlign = 'right';
+  ctx.fillText(`L_z=${diag.Lz.toExponential(2)}`, w - 6, 13);
+
+  ctx.fillStyle = c.bg;
+  ctx.fillRect(0, botY, w, botH);
+  ctx.strokeStyle = c.border;
+  ctx.strokeRect(0.5, botY + 0.5, w - 1, botH - 1);
+
+  const labels = ['E_k', 'W_diss'];
+  const vals = [diag.Ek, diag.W_diss];
+  const maxE = Math.max(1e-9, ...vals.map(Math.abs));
+  const barW = (w - 15) / 2;
+  for (let i = 0; i < 2; i++) {
+    const x = 5 + i * (barW + 5);
+    const hh = Math.abs(vals[i]) / maxE * (botH - 20);
+    ctx.fillStyle = i === 0 ? c.pos : c.trail;
+    ctx.globalAlpha = 0.7;
+    ctx.fillRect(x, botY + botH - 5 - hh, barW - 5, hh);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = c.text;
+    ctx.font = '500 9px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(labels[i], x + (barW - 5) / 2, botY + botH - 2);
+  }
+}
+
+/* ============================================================
+   启动
+   ============================================================ */
+applyTheme('dark');
+updateUI();
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
