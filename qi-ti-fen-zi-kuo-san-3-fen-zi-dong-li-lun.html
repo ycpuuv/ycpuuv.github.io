@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>气体分子扩散 · 3D 分子动理论演示</title>
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; overflow:hidden; background:#04060c; }
+  body{
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color:#dbe8ff; -webkit-font-smoothing:antialiased;
+  }
+  canvas#scene{ position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  canvas#scene:active{ cursor:grabbing; }
+
+  .hud{ position:fixed; top:26px; left:32px; pointer-events:none; }
+  .hud h1{
+    margin:0; font-size:21px; font-weight:600; letter-spacing:.6px; color:#eaf3ff;
+    text-shadow:0 0 26px rgba(80,150,255,.45);
+  }
+  .hud .sub{ margin-top:7px; font-size:12px; color:#7c92ba; letter-spacing:.4px; }
+  .legend{ display:flex; gap:18px; margin-top:15px; font-size:12px; color:#a7bcdf; }
+  .legend span{ display:flex; align-items:center; gap:7px; }
+  .legend i{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .dotA{ background:#ff5e78; box-shadow:0 0 12px rgba(255,94,120,.9); }
+  .dotB{ background:#4fd8ff; box-shadow:0 0 12px rgba(79,216,255,.9); }
+
+  .panel{
+    position:fixed; right:26px; top:50%; transform:translateY(-50%);
+    width:300px; padding:20px 20px 16px;
+    background:linear-gradient(165deg, rgba(17,26,44,.90), rgba(9,14,25,.94));
+    border:1px solid rgba(110,170,255,.16);
+    border-radius:16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    user-select:none; max-height:92vh; overflow:auto;
+  }
+  .panel::-webkit-scrollbar{ width:6px; }
+  .panel::-webkit-scrollbar-thumb{ background:rgba(110,170,255,.25); border-radius:3px; }
+
+  .gtitle{
+    font-size:10.5px; letter-spacing:1.6px; color:#61799f; margin-bottom:12px;
+    text-transform:uppercase; font-weight:600;
+  }
+  .group + .group{ margin-top:17px; padding-top:15px; border-top:1px solid rgba(110,170,255,.10); }
+
+  .ctrl + .ctrl{ margin-top:13px; }
+  .row{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; }
+  .row span{ font-size:12.5px; color:#b3c6e4; }
+  .row b{
+    font-size:12px; font-weight:500; color:#7fe3ff;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric:tabular-nums;
+  }
+
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:18px;
+    background:transparent; cursor:pointer; display:block; margin:0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:4px; border-radius:2px; background:rgba(120,160,230,.20);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:13px; height:13px; border-radius:50%;
+    background:#e9f5ff; margin-top:-4.5px;
+    box-shadow:0 0 0 3px rgba(79,216,255,.18), 0 0 12px rgba(79,216,255,.6);
+    transition:box-shadow .15s ease;
+  }
+  input[type=range]:hover::-webkit-slider-thumb{ box-shadow:0 0 0 5px rgba(79,216,255,.22), 0 0 16px rgba(79,216,255,.85); }
+  input[type=range]::-moz-range-track{ height:4px; border-radius:2px; background:rgba(120,160,230,.20); }
+  input[type=range]::-moz-range-thumb{
+    width:13px; height:13px; border:0; border-radius:50%; background:#e9f5ff;
+    box-shadow:0 0 0 3px rgba(79,216,255,.18), 0 0 12px rgba(79,216,255,.6);
+  }
+
+  .btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .btns button{
+    padding:9px 4px; font-size:12px; border-radius:9px; cursor:pointer; color:#cfe4ff;
+    background:rgba(64,120,220,.13); border:1px solid rgba(110,170,255,.24);
+    transition:all .16s ease; font-family:inherit; letter-spacing:.3px;
+  }
+  .btns button:hover{ background:rgba(80,150,255,.24); border-color:rgba(140,200,255,.5); color:#fff; }
+  .btns button:active{ transform:translateY(1px); }
+  .btns button.wide{ grid-column:span 2; }
+  .btns button.active{
+    background:rgba(79,216,255,.20); border-color:rgba(79,216,255,.55); color:#ddfaff;
+    box-shadow:0 0 16px rgba(79,216,255,.18) inset;
+  }
+
+  .stat{ display:flex; justify-content:space-between; align-items:baseline; padding:4.5px 0; }
+  .stat span{ font-size:12.5px; color:#8fa6c9; }
+  .stat b{
+    font-weight:500; color:#dff1ff; font-size:12.5px;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric:tabular-nums;
+  }
+  .bar{ height:5px; border-radius:3px; background:rgba(120,160,230,.15); overflow:hidden; margin:7px 0 13px; }
+  .bar i{
+    display:block; height:100%; width:0%; border-radius:3px;
+    background:linear-gradient(90deg,#4fd8ff,#7dffc4);
+    transition:width .25s ease;
+  }
+  #chart{ display:block; width:100%; height:70px; margin-top:2px; }
+
+  .hint{
+    position:fixed; left:32px; bottom:24px; font-size:11.5px; color:#5a7099; letter-spacing:.5px;
+  }
+
+  @media (max-width: 900px){
+    .hud{ top:16px; left:18px; }
+    .hud h1{ font-size:17px; }
+    .panel{
+      top:auto; bottom:10px; left:10px; right:10px; width:auto;
+      transform:none; max-height:48vh; padding:15px 16px 12px;
+    }
+    .hint{ display:none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div class="hud">
+  <h1>气体分子扩散</h1>
+  <div class="sub">Gas Diffusion · 3D 分子动理论演示</div>
+  <div class="legend">
+    <span><i class="dotA"></i>气体 A</span>
+    <span><i class="dotB"></i>气体 B</span>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="group">
+    <div class="gtitle">参数调节</div>
+
+    <div class="ctrl">
+      <div class="row"><span>分子数量</span><b id="vN">240</b></div>
+      <input id="sN" type="range" min="80" max="520" step="40" value="240">
+    </div>
+
+    <div class="ctrl">
+      <div class="row"><span>温度</span><b id="vT">300 K</b></div>
+      <input id="sT" type="range" min="80" max="1200" step="10" value="300">
+    </div>
+
+    <div class="ctrl">
+      <div class="row"><span>分子半径</span><b id="vR">0.26</b></div>
+      <input id="sR" type="range" min="0.12" max="0.46" step="0.01" value="0.26">
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="gtitle">操作</div>
+    <div class="btns">
+      <button id="btnPlay">暂停</button>
+      <button id="btnReset">重置</button>
+      <button id="btnBarrier" class="wide active">抽去隔板</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="gtitle">实时数据</div>
+    <div class="stat"><span>实测温度</span><b id="sTemp">300 K</b></div>
+    <div class="stat"><span>平均速率</span><b id="sSpeed">— m/s</b></div>
+    <div class="stat"><span>混合度</span><b id="sMix">0 %</b></div>
+    <div class="bar"><i id="mixBar"></i></div>
+    <canvas id="chart"></canvas>
+  </div>
+</div>
+
+<div class="hint">拖动旋转 · 滚轮缩放 · 空格暂停 · R 重置 · B 隔板</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ============================================================
+  //  基础常量
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d', { alpha:false });
+
+  const BOX = { x: 6, y: 4.5, z: 4.5 };   // 盒子半边长（模拟长度单位）
+  const T_REF = 300;                       // 参考温度 K
+  const V_SIGMA_REF = 1.85;                // 300K 时速度分量的高斯标准差（模拟单位/秒）
+  const SPEED_TO_SI = 161;                 // 模拟速度 -> 真实速度（m/s）换算系数
+
+  const state = {
+    N: 240,
+    T: 300,
+    radius: 0.26,
+    barrier: true,
+    running: true,
+    time: 0,
+    mix: 0
+  };
+
+  const mols = [];
+  let maxSpeed = 3;
+
+  // ============================================================
+  //  尺寸 / 屏幕
+  // ============================================================
+  let W = 1, H = 1, DPR = 1, focal = 1000, ox = 0, oy = 6, bgGrad = null;
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    ox = W > 1040 ? -152 : 0;
+    oy = 6;
+    focal = (H * 0.5) / Math.tan(21 * Math.PI / 180);
+
+    buildBg();
+    sizeChart();
+  }
+
+  function buildBg(){
+    bgGrad = ctx.createRadialGradient(
+      W * 0.46 + ox * 0.5, H * 0.40, 30,
+      W * 0.50, H * 0.52, Math.max(W, H) * 0.86
+    );
+    bgGrad.addColorStop(0, '#152340');
+    bgGrad.addColorStop(0.42, '#0a1122');
+    bgGrad.addColorStop(1, '#04060c');
+  }
+
+  // ============================================================
+  //  相机
+  // ============================================================
+  const cam = { yaw: 0.62, pitch: 0.30, dist: 21 };
+  let camPos = { x: 0, y: 0, z: 0 };
+  let bxx = 1, bxy = 0, bxz = 0;
+  let byx = 0, byy = 1, byz = 0;
+  let bzx = 0, bzy = 0, bzz = 1;
+
+  function updateCamera(){
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const cyw = Math.cos(cam.yaw), syw = Math.sin(cam.yaw);
+
+    camPos.x = cam.dist * cp * syw;
+    camPos.y = cam.dist * sp;
+    camPos.z = cam.dist * cp * cyw;
+
+    const zx = cp * syw, zy = sp, zz = cp * cyw;   // 指向相机的单位向量
+    const inv = 1 / Math.max(1e-4, cp);
+
+    bxx = zz * inv;  bxy = 0;             bxz = -zx * inv;
+    byx = -zy * zx * inv; byy = cp;        byz = -zy * zz * inv;
+    bzx = zx;        bzy = zy;             bzz = zz;
+  }
+
+  function project(x, y, z, out){
+    const dx = x - camPos.x, dy = y - camPos.y, dz = z - camPos.z;
+    const X = dx * bxx + dy * bxy + dz * bxz;
+    const Y = dx * byx + dy * byy + dz * byz;
+    const Z = dx * bzx + dy * bzy + dz * bzz;
+    const depth = -Z;
+    out.d = depth;
+    if (depth < 0.35){ out.ok = false; return out; }
+    const s = focal / depth;
+    out.x = W * 0.5 + ox + X * s;
+    out.y = H * 0.5 + oy - Y * s;
+    out.s = s;
+    out.ok = true;
+    return out;
+  }
+
+  // ============================================================
+  //  分子精灵（预渲染球体）
+  // ============================================================
+  const SPRITE_S = 160;
+  const SPRITE_BODY = 0.60;   // 球体直径占精灵宽度比例
+
+  function shade(c, f, a){
+    return 'rgba(' + Math.round(c[0]*f) + ',' + Math.round(c[1]*f) + ',' + Math.round(c[2]*f) + ',' + (a === undefined ? 1 : a) + ')';
+  }
+
+  function makeSprite(rgb){
+    const c = document.createElement('canvas');
+    c.width = c.height = SPRITE_S;
+    const g = c.getContext('2d');
+    const cx = SPRITE_S / 2, cy = SPRITE_S / 2;
+    const R = SPRITE_S * SPRITE_BODY / 2;
+
+    // 外发光
+    const glow = g.createRadialGradient(cx, cy, R * 0.55, cx, cy, SPRITE_S * 0.5);
+    glow.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.34)');
+    glow.addColorStop(0.5, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.09)');
+    glow.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, SPRITE_S, SPRITE_S);
+
+    // 球体本体（左上方光源）
+    const body = g.createRadialGradient(
+      cx - R * 0.38, cy - R * 0.42, R * 0.04,
+      cx, cy, R * 1.02
+    );
+    body.addColorStop(0.00, 'rgba(255,255,255,0.94)');
+    body.addColorStop(0.13, shade(rgb, 1.45));
+    body.addColorStop(0.48, shade(rgb, 1.00));
+    body.addColorStop(0.82, shade(rgb, 0.50));
+    body.addColorStop(1.00, shade(rgb, 0.26));
+    g.beginPath();
+    g.arc(cx, cy, R, 0, Math.PI * 2);
+    g.fillStyle = body;
+    g.fill();
+
+    // 边缘微光
+    g.beginPath();
+    g.arc(cx, cy, R * 0.97, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(255,255,255,0.14)';
+    g.lineWidth = R * 0.07;
+    g.stroke();
+
+    return c;
+  }
+
+  const sprites = [
+    makeSprite([255, 94, 120]),
+    makeSprite([79, 216, 255])
+  ];
+
+  // ============================================================
+  //  物理：初始化
+  // ============================================================
+  function gauss(){
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function clampWalls(m, r){
+    const lx = BOX.x - r, ly = BOX.y - r, lz = BOX.z - r;
+    if (m.x > lx){ m.x = lx; if (m.vx > 0) m.vx = -m.vx; }
+    else if (m.x < -lx){ m.x = -lx; if (m.vx < 0) m.vx = -m.vx; }
+    if (m.y > ly){ m.y = ly; if (m.vy > 0) m.vy = -m.vy; }
+    else if (m.y < -ly){ m.y = -ly; if (m.vy < 0) m.vy = -m.vy; }
+    if (m.z > lz){ m.z = lz; if (m.vz > 0) m.vz = -m.vz; }
+    else if (m.z < -lz){ m.z = -lz; if (m.vz < 0) m.vz = -m.vz; }
+  }
+
+  function addSpecies(s, n, x0, x1){
+    const r = state.radius;
+    const sigma = V_SIGMA_REF * Math.sqrt(state.T / T_REF);
+    for (let i = 0; i < n; i++){
+      mols.push({
+        x: x0 + Math.random() * (x1 - x0),
+        y: -BOX.y + r + Math.random() * (2 * BOX.y - 2 * r),
+        z: -BOX.z + r + Math.random() * (2 * BOX.z - 2 * r),
+        vx: gauss() * sigma,
+        vy: gauss() * sigma,
+        vz: gauss() * sigma,
+        s: s
+      });
+    }
+  }
+
+  function relax(iterations){
+    const r = state.radius, d0 = 2 * r, d2min = d0 * d0;
+    for (let k = 0; k < iterations; k++){
+      for (let i = 0; i < mols.length; i++){
+        const a = mols[i];
+        for (let j = i + 1; j < mols.length; j++){
+          const b = mols[j];
+          const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= d2min || d2 < 1e-9) continue;
+          const d = Math.sqrt(d2);
+          const push = (d0 - d) * 0.5 / d;
+          const px = dx * push, py = dy * push, pz = dz * push;
+          a.x -= px; a.y -= py; a.z -= pz;
+          b.x += px; b.y += py; b.z += pz;
+        }
+      }
+      for (let i = 0; i < mols.length; i++){
+        clampWalls(mols[i], r);
+        if (state.barrier){
+          const m = mols[i];
+          if (m.s === 0){ if (m.x > -r) m.x = -r; }
+          else { if (m.x < r) m.x = r; }
+        }
+      }
+    }
+  }
+
+  // 将整体速度归一到设定温度（消除有限样本的涨落，使 实测温度 = 设定温度）
+  function normalizeSpeeds(){
+    if (!mols.length) return;
+    const sigma = V_SIGMA_REF * Math.sqrt(state.T / T_REF);
+    const target = 3 * sigma * sigma;
+    let sum = 0;
+    for (let i = 0; i < mols.length; i++){
+      const m = mols[i];
+      sum += m.vx * m.vx + m.vy * m.vy + m.vz * m.vz;
+    }
+    if (sum <= 0) return;
+    const f = Math.sqrt(target * mols.length / sum);
+    for (let i = 0; i < mols.length; i++){
+      const m = mols[i];
+      m.vx *= f; m.vy *= f; m.vz *= f;
+    }
+  }
+
+  function rebuild(){
+    mols.length = 0;
+    const r = state.radius;
+    const nA = Math.ceil(state.N / 2);
+    const nB = state.N - nA;
+    addSpecies(0, nA, -BOX.x + r + 0.02, -r - 0.02);
+    addSpecies(1, nB, r + 0.02, BOX.x - r - 0.02);
+    relax(6);
+    normalizeSpeeds();
+    computeMaxSpeed();
+    state.time = 0;
+    state.mix = 0;
+    samples.length = 0;
+    lastSample = -1;
+    updateStats();
+  }
+
+  function computeMaxSpeed(){
+    let m = 0;
+    for (let i = 0; i < mols.length; i++){
+      const p = mols[i];
+      const v2 = p.vx * p.vx + p.vy * p.vy + p.vz * p.vz;
+      if (v2 > m) m = v2;
+    }
+    maxSpeed = Math.sqrt(m) || 1;
+  }
+
+  // ============================================================
+  //  物理：步进
+  // ============================================================
+  function applyBarrier(r){
+    for (let i = 0; i < mols.length; i++){
+      const m = mols[i];
+      if (m.x >= 0){
+        if (m.x < r){ m.x = r; if (m.vx < 0) m.vx = -m.vx; }
+      } else {
+        if (m.x > -r){ m.x = -r; if (m.vx > 0) m.vx = -m.vx; }
+      }
+    }
+  }
+
+  function collide(r){
+    const d0 = 2 * r, d2min = d0 * d0;
+    const n = mols.length;
+    for (let i = 0; i < n; i++){
+      const a = mols[i];
+      for (let j = i + 1; j < n; j++){
+        const b = mols[j];
+        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 >= d2min || d2 < 1e-9) continue;
+
+        const d = Math.sqrt(d2);
+        const nx = dx / d, ny = dy / d, nz = dz / d;
+        const rvx = b.vx - a.vx, rvy = b.vy - a.vy, rvz = b.vz - a.vz;
+        const vn = rvx * nx + rvy * ny + rvz * nz;
+
+        if (vn < 0){              // 等质量完全弹性碰撞：交换法向分量
+          a.vx += vn * nx; a.vy += vn * ny; a.vz += vn * nz;
+          b.vx -= vn * nx; b.vy -= vn * ny; b.vz -= vn * nz;
+        }
+        // 位置分离，避免重叠堆积
+        const push = (d0 - d) * 0.5;
+        a.x -= nx * push; a.y -= ny * push; a.z -= nz * push;
+        b.x += nx * push; b.y += ny * push; b.z += nz * push;
+      }
+    }
+  }
+
+  function stepPhysics(dt){
+    if (mols.length === 0) return;
+    const r = state.radius;
+    const sub = Math.max(1, Math.min(6, Math.ceil(maxSpeed * dt / (r * 0.55))));
+    const h = dt / sub;
+
+    for (let k = 0; k < sub; k++){
+      for (let i = 0; i < mols.length; i++){
+        const m = mols[i];
+        m.x += m.vx * h;
+        m.y += m.vy * h;
+        m.z += m.vz * h;
+        clampWalls(m, r);
+      }
+      if (state.barrier) applyBarrier(r);
+      collide(r);
+      for (let i = 0; i < mols.length; i++){
+        clampWalls(mols[i], r);
+      }
+    }
+    state.time += dt;
+  }
+
+  // ============================================================
+  //  绘制
+  // ============================================================
+  const CORDER = [
+    [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+    [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
+  ];
+  const FLOOR_QUAD = [0,1,5,4];
+
+  // 茶色玻璃外壳：玻璃层在物理边界之外，厚度不占用气体空间
+  const WALL = 0.40;
+  const OUT = { x: BOX.x + WALL, y: BOX.y + WALL, z: BOX.z + WALL };
+  const FACES = [
+    [0,3,7,4],   // -X
+    [1,5,6,2],   // +X
+    [0,4,5,1],   // -Y
+    [3,2,6,7],   // +Y
+    [0,1,2,3],   // -Z
+    [4,7,6,5]    // +Z
+  ];
+  const FACE_NORMAL = [
+    [-1,0,0],[1,0,0],[0,-1,0],[0,1,0],[0,0,-1],[0,0,1]
+  ];
+
+  const cornerOut = [];
+  const cornerIn = [];
+  for (let i = 0; i < 8; i++){
+    cornerOut.push({ x:0, y:0, d:0, s:0, ok:false });
+    cornerIn.push({ x:0, y:0, d:0, s:0, ok:false });
+  }
+  const tmpP = { x:0, y:0, d:0, s:0, ok:false };
+  const tmpP2 = { x:0, y:0, d:0, s:0, ok:false };
+
+  // 玻璃配色（茶色 / amber）
+  const GLASS = {
+    rimBack:  'rgba(216,168,98,0.175)',
+    rimFront: 'rgba(216,168,98,0.105)',
+    paneBack: 'rgba(255,214,152,0.055)',
+    paneFront:'rgba(255,216,160,0.042)',
+    edgeOutBack:  'rgba(255,214,158,0.62)',
+    edgeOutFront: 'rgba(255,220,170,0.42)',
+    edgeInBack:   'rgba(255,228,186,0.26)',
+    edgeInFront:  'rgba(255,232,196,0.20)',
+    glow: 'rgba(255,176,96,0.55)'
+  };
+
+  const pool = [];
+  const idxBuf = new Int32Array(700);
+
+  let barrierAnim = 0;          // 0 = 存在
+  const BARRIER_ANIM_SPEED = 2.2;
+
+  function drawFloor(){
+    // 底面（容器内底）
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < 4; i++){
+      const p = cornerIn[FLOOR_QUAD[i]];
+      if (!p.ok) { started = false; continue; }
+      if (!started){ ctx.moveTo(p.x, p.y); started = true; }
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(38,26,14,0.55)';
+    ctx.fill();
+
+    // 网格
+    const STEP = 1.5;
+    ctx.lineWidth = 1;
+    for (let x = -BOX.x; x <= BOX.x + 1e-6; x += STEP){
+      const a = project(x, -BOX.y, -BOX.z, tmpP);
+      const b = project(x, -BOX.y, BOX.z, tmpP2);
+      if (!a.ok || !b.ok) continue;
+      const depth = (a.d + b.d) * 0.5;
+      const t = Math.min(1, Math.max(0, (depth - (cam.dist - 12)) / 24));
+      ctx.strokeStyle = 'rgba(198,158,104,' + (0.22 * (1 - t * 0.78)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (let z = -BOX.z; z <= BOX.z + 1e-6; z += STEP){
+      const a = project(-BOX.x, -BOX.y, z, tmpP);
+      const b = project(BOX.x, -BOX.y, z, tmpP2);
+      if (!a.ok || !b.ok) continue;
+      const depth = (a.d + b.d) * 0.5;
+      const t = Math.min(1, Math.max(0, (depth - (cam.dist - 12)) / 24));
+      ctx.strokeStyle = 'rgba(198,158,104,' + (0.22 * (1 - t * 0.78)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+
+  function drawGroundGlow(){
+    project(0, -BOX.y, 0, tmpP);
+    if (!tmpP.ok) return;
+    const R = 9.5 * tmpP.s;
+    ctx.save();
+    ctx.translate(tmpP.x, tmpP.y);
+    ctx.scale(1, 0.32);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+    g.addColorStop(0, 'rgba(226,152,72,0.16)');
+    g.addColorStop(0.55, 'rgba(180,110,50,0.06)');
+    g.addColorStop(1, 'rgba(150,90,40,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function quadPath(a, b, c, d){
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.lineTo(d.x, d.y);
+    ctx.closePath();
+  }
+
+  function drawGlass(front, centerDepth){
+    for (let f = 0; f < FACES.length; f++){
+      const idx = FACES[f];
+      const o0 = cornerOut[idx[0]], o1 = cornerOut[idx[1]];
+      const o2 = cornerOut[idx[2]], o3 = cornerOut[idx[3]];
+      if (!o0.ok || !o1.ok || !o2.ok || !o3.ok) continue;
+
+      const i0 = cornerIn[idx[0]], i1 = cornerIn[idx[1]];
+      const i2 = cornerIn[idx[2]], i3 = cornerIn[idx[3]];
+      if (!i0.ok || !i1.ok || !i2.ok || !i3.ok) continue;
+
+      const isFront = ((o0.d + o1.d + o2.d + o3.d) * 0.25) < centerDepth;
+      if (isFront !== front) continue;
+
+      // ---- 玻璃截面（外框与内框之间的厚壁） ----
+      ctx.beginPath();
+      quadPath(o0, o1, o2, o3);
+      quadPath(i0, i1, i2, i3);
+      ctx.fillStyle = front ? GLASS.rimFront : GLASS.rimBack;
+      ctx.fill('evenodd');
+
+      // ---- 窗面薄雾 ----
+      ctx.beginPath();
+      quadPath(i0, i1, i2, i3);
+      const pg = ctx.createLinearGradient(o0.x, o0.y, o2.x, o2.y);
+      const pa = front ? 0.075 : 0.050;
+      pg.addColorStop(0, 'rgba(255,226,178,' + (pa * 1.4).toFixed(3) + ')');
+      pg.addColorStop(0.55, 'rgba(240,196,138,' + (pa * 0.55).toFixed(3) + ')');
+      pg.addColorStop(1, 'rgba(255,226,178,' + (pa * 1.1).toFixed(3) + ')');
+      ctx.fillStyle = pg;
+      ctx.fill();
+
+      // ---- 斜向反光条（模拟茶玻璃反光） ----
+      const nrm = FACE_NORMAL[f];
+      const fcx = (o0.x + o1.x + o2.x + o3.x) * 0.25;
+      const fcy = (o0.y + o1.y + o2.y + o3.y) * 0.25;
+      const wcx = (CORDER[idx[0]][0] + CORDER[idx[1]][0] + CORDER[idx[2]][0] + CORDER[idx[3]][0]) * 0.25 * OUT.x;
+      const wcy = (CORDER[idx[0]][1] + CORDER[idx[1]][1] + CORDER[idx[2]][1] + CORDER[idx[3]][1]) * 0.25 * OUT.y;
+      const wcz = (CORDER[idx[0]][2] + CORDER[idx[1]][2] + CORDER[idx[2]][2] + CORDER[idx[3]][2]) * 0.25 * OUT.z;
+      const vdx = camPos.x - wcx, vdy = camPos.y - wcy, vdz = camPos.z - wcz;
+      const vlen = Math.max(1e-6, Math.sqrt(vdx * vdx + vdy * vdy + vdz * vdz));
+      const align = Math.abs(nrm[0] * vdx + nrm[1] * vdy + nrm[2] * vdz) / vlen;
+      if (front && align > 0.25){
+        const sa = 0.10 * align * align;
+        const sg = ctx.createLinearGradient(o0.x, o0.y, o2.x, o2.y);
+        sg.addColorStop(0.00, 'rgba(255,242,214,0)');
+        sg.addColorStop(0.22, 'rgba(255,242,214,' + (sa).toFixed(3) + ')');
+        sg.addColorStop(0.34, 'rgba(255,242,214,0)');
+        sg.addColorStop(0.55, 'rgba(255,242,214,' + (sa * 0.55).toFixed(3) + ')');
+        sg.addColorStop(0.66, 'rgba(255,242,214,0)');
+        sg.addColorStop(1.00, 'rgba(255,242,214,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        quadPath(i0, i1, i2, i3);
+        ctx.fill();
+      }
+
+      // ---- 外棱（高光） ----
+      ctx.beginPath();
+      quadPath(o0, o1, o2, o3);
+      ctx.strokeStyle = front ? GLASS.edgeOutFront : GLASS.edgeOutBack;
+      ctx.lineWidth = front ? 1.3 : 1.6;
+      ctx.shadowColor = GLASS.glow;
+      ctx.shadowBlur = front ? 6 : 10;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // ---- 内棱（壁厚分界） ----
+      ctx.beginPath();
+      quadPath(i0, i1, i2, i3);
+      ctx.strokeStyle = front ? GLASS.edgeInFront : GLASS.edgeInBack;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  function drawBarrier(){
+    const k = Math.min(1, Math.max(0, barrierAnim));
+    if (k >= 0.999) return;
+    const alpha = 1 - k;
+    const hy = BOX.y * (1 - k * 0.85);
+
+    const p1 = project(0, -hy, -BOX.z, { x:0,y:0,d:0,s:0,ok:false });
+    const p2 = project(0,  hy, -BOX.z, { x:0,y:0,d:0,s:0,ok:false });
+    const p3 = project(0,  hy,  BOX.z, { x:0,y:0,d:0,s:0,ok:false });
+    const p4 = project(0, -hy,  BOX.z, { x:0,y:0,d:0,s:0,ok:false });
+    if (!p1.ok || !p2.ok || !p3.ok || !p4.ok) return;
+
+    const g = ctx.createLinearGradient(p1.x, p1.y, p4.x, p4.y);
+    g.addColorStop(0, 'rgba(120,220,255,' + (0.16 * alpha).toFixed(3) + ')');
+    g.addColorStop(0.5, 'rgba(90,190,255,' + (0.07 * alpha).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(120,220,255,' + (0.15 * alpha).toFixed(3) + ')');
+
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.lineTo(p3.x, p3.y);
+    ctx.lineTo(p4.x, p4.y);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(130,225,255,' + (0.42 * alpha).toFixed(3) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = 'rgba(90,200,255,' + (0.8 * alpha).toFixed(3) + ')';
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  function drawMolecules(){
+    const n = mols.length;
+    while (pool.length < n) pool.push({ x:0, y:0, d:0, s:0, k:0 });
+
+    for (let i = 0; i < n; i++){
+      const m = mols[i], o = pool[i];
+      const dx = m.x - camPos.x, dy = m.y - camPos.y, dz = m.z - camPos.z;
+      const X = dx * bxx + dy * bxy + dz * bxz;
+      const Y = dx * byx + dy * byy + dz * byz;
+      const Z = dx * bzx + dy * bzy + dz * bzz;
+      const depth = -Z;
+      o.k = m.s;
+      if (depth < 0.4){ o.d = -1; o.s = 0; continue; }
+      const s = focal / depth;
+      o.x = W * 0.5 + ox + X * s;
+      o.y = H * 0.5 + oy - Y * s;
+      o.d = depth;
+      o.s = s;
+    }
+
+    for (let i = 0; i < n; i++) idxBuf[i] = i;
+    const view = idxBuf.subarray(0, n);
+    view.sort(function(a, b){ return pool[b].d - pool[a].d; });   // 远 -> 近
+
+    const near = cam.dist - 12, far = cam.dist + 12;
+    const dia = 2 * state.radius;
+
+    for (let i = 0; i < n; i++){
+      const o = pool[idxBuf[i]];
+      if (o.d < 0) continue;
+      const size = (dia * o.s) / SPRITE_BODY;
+      const t = Math.min(1, Math.max(0, (o.d - near) / (far - near)));
+      ctx.globalAlpha = 1 - 0.55 * t;
+      ctx.drawImage(sprites[o.k], o.x - size * 0.5, o.y - size * 0.5, size, size);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw(dt){
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    updateCamera();
+
+    // 隔板动画
+    const target = state.barrier ? 0 : 1;
+    if (barrierAnim < target) barrierAnim = Math.min(target, barrierAnim + dt * BARRIER_ANIM_SPEED);
+    else if (barrierAnim > target) barrierAnim = Math.max(target, barrierAnim - dt * BARRIER_ANIM_SPEED * 1.6);
+
+    drawGroundGlow();
+
+    // 角点投影（玻璃外表面 / 气体边界）
+    for (let i = 0; i < 8; i++){
+      const c = CORDER[i];
+      project(c[0] * OUT.x, c[1] * OUT.y, c[2] * OUT.z, cornerOut[i]);
+      project(c[0] * BOX.x, c[1] * BOX.y, c[2] * BOX.z, cornerIn[i]);
+    }
+    project(0, 0, 0, tmpP);
+    const centerDepth = tmpP.ok ? tmpP.d : cam.dist;
+
+    drawFloor();
+    drawGlass(false, centerDepth);
+    drawBarrier();
+    drawMolecules();
+    drawGlass(true, centerDepth);
+
+    // 底部柔光遮罩，增强纵深感
+    const vg = ctx.createRadialGradient(W * 0.5 + ox, H * 0.52, Math.min(W, H) * 0.32,
+                                        W * 0.5 + ox, H * 0.52, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.42)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // ============================================================
+  //  统计与图表
+  // ============================================================
+  const elTemp = document.getElementById('sTemp');
+  const elSpeed = document.getElementById('sSpeed');
+  const elMix = document.getElementById('sMix');
+  const elBar = document.getElementById('mixBar');
+  const chart = document.getElementById('chart');
+  const chartCtx = chart.getContext('2d');
+  let chartW = 200, chartH = 70;
+  const samples = [];
+  let lastSample = -1;
+
+  function sizeChart(){
+    const w = chart.clientWidth || 200;
+    chartW = w; chartH = 70;
+    chart.width = Math.round(w * DPR);
+    chart.height = Math.round(chartH * DPR);
+    chartCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawChart();
+  }
+
+  function updateStats(){
+    const n = mols.length;
+    if (!n) return;
+    let vsum = 0, v2sum = 0;
+    let aT = 0, aL = 0, bT = 0, bL = 0;
+    for (let i = 0; i < n; i++){
+      const m = mols[i];
+      const v2 = m.vx * m.vx + m.vy * m.vy + m.vz * m.vz;
+      v2sum += v2;
+      vsum += Math.sqrt(v2);
+      if (m.s === 0){ aT++; if (m.x < 0) aL++; }
+      else { bT++; if (m.x < 0) bL++; }
+    }
+    const meanV2 = v2sum / n;
+    const tempMeas = T_REF * meanV2 / (3 * V_SIGMA_REF * V_SIGMA_REF);
+    const meanV = (vsum / n) * SPEED_TO_SI;
+
+    const fA = aT ? aL / aT : 0.5;
+    const fB = bT ? bL / bT : 0.5;
+    const mix = Math.max(0, Math.min(1, 1 - (Math.abs(fA - 0.5) + Math.abs(fB - 0.5))));
+    state.mix = mix;
+
+    elTemp.textContent = Math.round(tempMeas) + ' K';
+    elSpeed.textContent = Math.round(meanV) + ' m/s';
+    elMix.textContent = Math.round(mix * 100) + ' %';
+    elBar.style.width = (mix * 100).toFixed(1) + '%';
+
+    if (state.time - lastSample > 0.22){
+      lastSample = state.time;
+      samples.push({ t: state.time, v: mix });
+      if (samples.length > 320){
+        for (let i = 0; i < samples.length; i += 2) samples[i >> 1] = samples[i];
+        samples.length = Math.ceil(samples.length / 2);
+      }
+      drawChart();
+    }
+  }
+
+  function drawChart(){
+    const w = chartW, h = chartH;
+    chartCtx.clearRect(0, 0, w, h);
+
+    // 网格
+    chartCtx.strokeStyle = 'rgba(110,170,255,0.10)';
+    chartCtx.lineWidth = 1;
+    for (let i = 0; i <= 2; i++){
+      const y = 6 + (h - 16) * i / 2;
+      chartCtx.beginPath();
+      chartCtx.moveTo(0, y);
+      chartCtx.lineTo(w, y);
+      chartCtx.stroke();
+    }
+    // 100% 基准线
+    chartCtx.setLineDash([3, 4]);
+    chartCtx.strokeStyle = 'rgba(125,255,196,0.22)';
+    chartCtx.beginPath();
+    chartCtx.moveTo(0, 6);
+    chartCtx.lineTo(w, 6);
+    chartCtx.stroke();
+    chartCtx.setLineDash([]);
+
+    if (samples.length < 2) return;
+
+    const tMax = Math.max(8, samples[samples.length - 1].t);
+    const yFor = function(v){ return (h - 10) - v * (h - 16); };
+    const xFor = function(t){ return (t / tMax) * w; };
+
+    chartCtx.beginPath();
+    chartCtx.moveTo(xFor(samples[0].t), yFor(samples[0].v));
+    for (let i = 1; i < samples.length; i++){
+      chartCtx.lineTo(xFor(samples[i].t), yFor(samples[i].v));
+    }
+
+    const stroke = chartCtx.createLinearGradient(0, 0, w, 0);
+    stroke.addColorStop(0, 'rgba(79,216,255,0.85)');
+    stroke.addColorStop(1, 'rgba(125,255,196,0.9)');
+    chartCtx.strokeStyle = stroke;
+    chartCtx.lineWidth = 1.8;
+    chartCtx.lineJoin = 'round';
+    chartCtx.shadowColor = 'rgba(79,216,255,0.55)';
+    chartCtx.shadowBlur = 8;
+    chartCtx.stroke();
+    chartCtx.shadowBlur = 0;
+
+    // 面积填充
+    chartCtx.lineTo(xFor(samples[samples.length - 1].t), h - 6);
+    chartCtx.lineTo(xFor(samples[0].t), h - 6);
+    chartCtx.closePath();
+    const fill = chartCtx.createLinearGradient(0, 0, 0, h);
+    fill.addColorStop(0, 'rgba(79,216,255,0.22)');
+    fill.addColorStop(1, 'rgba(79,216,255,0)');
+    chartCtx.fillStyle = fill;
+    chartCtx.fill();
+  }
+
+  // ============================================================
+  //  UI 绑定
+  // ============================================================
+  const sN = document.getElementById('sN');
+  const sT = document.getElementById('sT');
+  const sR = document.getElementById('sR');
+  const vN = document.getElementById('vN');
+  const vT = document.getElementById('vT');
+  const vR = document.getElementById('vR');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnReset = document.getElementById('btnReset');
+  const btnBarrier = document.getElementById('btnBarrier');
+
+  sN.addEventListener('input', function(){
+    state.N = parseInt(sN.value, 10);
+    vN.textContent = state.N;
+    rebuild();
+  });
+
+  sT.addEventListener('input', function(){
+    const T = parseInt(sT.value, 10);
+    const factor = Math.sqrt(T / state.T);
+    for (let i = 0; i < mols.length; i++){
+      const m = mols[i];
+      m.vx *= factor; m.vy *= factor; m.vz *= factor;
+    }
+    state.T = T;
+    vT.textContent = T + ' K';
+    computeMaxSpeed();
+  });
+
+  sR.addEventListener('input', function(){
+    state.radius = parseFloat(sR.value);
+    vR.textContent = state.radius.toFixed(2);
+    const r = state.radius;
+    for (let i = 0; i < mols.length; i++){
+      clampWalls(mols[i], r);
+      if (state.barrier){
+        const m = mols[i];
+        if (m.s === 0 && m.x > -r) m.x = -r;
+        if (m.s === 1 && m.x < r) m.x = r;
+      }
+    }
+  });
+
+  function setRunning(v){
+    state.running = v;
+    btnPlay.textContent = v ? '暂停' : '继续';
+    btnPlay.classList.toggle('active', !v);
+  }
+
+  btnPlay.addEventListener('click', function(){ setRunning(!state.running); });
+
+  btnReset.addEventListener('click', function(){
+    state.time = 0;
+    rebuild();
+  });
+
+  btnBarrier.addEventListener('click', function(){
+    state.barrier = !state.barrier;
+    if (state.barrier){
+      // 装回隔板：把仍在中间区域的分子推回各自一侧
+      const r = state.radius;
+      for (let i = 0; i < mols.length; i++){
+        const m = mols[i];
+        if (m.s === 0 && m.x > -r) m.x = -r;
+        if (m.s === 1 && m.x < r) m.x = r;
+      }
+      btnBarrier.textContent = '抽去隔板';
+      btnBarrier.classList.add('active');
+    } else {
+      btnBarrier.textContent = '装回隔板';
+      btnBarrier.classList.remove('active');
+      lastSample = state.time - 1;   // 立刻记录新曲线起点
+    }
+  });
+
+  window.addEventListener('keydown', function(e){
+    if (e.code === 'Space'){ e.preventDefault(); setRunning(!state.running); }
+    else if (e.key === 'r' || e.key === 'R'){ state.time = 0; rebuild(); }
+    else if (e.key === 'b' || e.key === 'B'){ btnBarrier.click(); }
+  });
+
+  // ============================================================
+  //  鼠标 / 触摸 旋转缩放
+  // ============================================================
+  let dragging = false, lastX = 0, lastY = 0;
+
+  canvas.addEventListener('pointerdown', function(e){
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    cam.yaw -= dx * 0.006;
+    cam.pitch = Math.max(-1.30, Math.min(1.30, cam.pitch + dy * 0.005));
+  });
+  canvas.addEventListener('pointerup', function(e){
+    dragging = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch(err){}
+  });
+  canvas.addEventListener('pointercancel', function(){ dragging = false; });
+
+  canvas.addEventListener('wheel', function(e){
+    e.preventDefault();
+    cam.dist = Math.max(11, Math.min(46, cam.dist * Math.exp(e.deltaY * 0.0011)));
+  }, { passive: false });
+
+  window.addEventListener('resize', resize);
+
+  // ============================================================
+  //  主循环
+  // ============================================================
+  let last = performance.now();
+  let statTimer = 0;
+
+  function frame(now){
+    let rawDt = (now - last) / 1000;
+    last = now;
+    if (!isFinite(rawDt) || rawDt < 0) rawDt = 0;
+    rawDt = Math.min(rawDt, 0.05);
+
+    if (state.running && rawDt > 0) stepPhysics(rawDt);
+    if (state.running) computeMaxSpeed();
+
+    draw(rawDt);
+
+    statTimer += rawDt;
+    if (statTimer > 0.16){
+      statTimer = 0;
+      updateStats();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // 启动
+  resize();
+  rebuild();
+  updateStats();
+  requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
