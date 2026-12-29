@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>完全弹性碰撞 - 全手势交互与实时质心追踪</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --panel-bg: rgba(30, 41, 59, 0.85);
+            --border: rgba(71, 85, 105, 0.5);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --orange: #f97316;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+            --green: #10b981;
+            --yellow: #eab308;
+            --red: #ef4444;
+        }
+        body {
+            margin: 0; overflow: hidden; background: var(--bg); color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none; -webkit-user-select: none;
+        }
+        
+        /* 侧边面板基础样式 */
+        .panel {
+            position: absolute; top: 20px; 
+            width: 320px; height: 600px;
+            min-width: 280px; min-height: 200px; max-width: 90vw; max-height: 90vh;
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border); border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column; z-index: 10;
+            transition: width 0.1s, height 0.1s;
+        }
+        #panel-left { left: 20px; }
+        #panel-right { right: 20px; }
+
+        .panel-header {
+            padding: 15px 20px; background: rgba(15, 23, 42, 0.6);
+            border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; font-weight: 600; font-size: 15px;
+        }
+        .panel-header:hover { background: rgba(30, 41, 59, 0.8); }
+        
+        .panel-body {
+            padding: 20px; overflow-y: auto; overflow-x: hidden;
+            display: flex; flex-direction: column; gap: 15px; flex-grow: 1;
+        }
+        .collapsed { height: 56px !important; min-height: 56px; }
+        .collapsed .panel-body { display: none; }
+
+        /* 自定义拖拽手柄 */
+        .drag-handle {
+            position: absolute; bottom: 0; right: 0; width: 24px; height: 24px;
+            cursor: nwse-resize; z-index: 20;
+            background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.2) 50%);
+            border-radius: 0 0 12px 0;
+        }
+
+        /* 控件 */
+        .control-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+        .control-row label { color: var(--text-sub); }
+        input[type="range"] { -webkit-appearance: none; width: 120px; height: 4px; background: #334155; border-radius: 2px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--blue); border-radius: 50%; cursor: pointer; }
+        .val-num { width: 40px; text-align: right; color: #fbbf24; font-family: monospace; font-weight: bold; }
+        
+        .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+        button {
+            flex: 1 1 45%; padding: 10px; border: none; border-radius: 6px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; color: white;
+        }
+        .btn-pre { background: #1e293b; border: 1px solid var(--border); color: var(--text-sub); }
+        .btn-pre:hover { background: #334155; color: white; }
+        .btn-act { background: var(--blue); }
+        .btn-act:hover { background: #2563eb; }
+        .btn-warn { background: var(--red); }
+        .btn-warn:hover { background: #dc2626; }
+        .btn-center { background: #059669; flex: 1 1 100%; }
+        .btn-center:hover { background: #047857; }
+
+        /* 数据看板 */
+        .data-block { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; border: 1px solid #334155; }
+        .data-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+        .data-val { font-family: monospace; font-weight: bold; font-size: 14px; }
+        .c-orange { color: var(--orange); }
+        .c-blue { color: var(--blue); }
+        .c-purple { color: var(--purple); }
+        .c-green { color: var(--green); }
+        .c-yellow { color: var(--yellow); }
+
+        #status {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+            padding: 12px 30px; border-radius: 30px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 10; pointer-events: none;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+    <!-- 左侧参数面板 -->
+    <div class="panel" id="panel-left">
+        <div class="panel-header" onclick="toggle('panel-left')">
+            <span>参数控制台</span>
+            <span>▼</span>
+        </div>
+        <div class="panel-body">
+            <div class="btn-group">
+                <button class="btn-pre" onclick="preset('equal')">等质量 (m₁=m₂)</button>
+                <button class="btn-pre" onclick="preset('heavy')">大碰小 (m₁>m₂)</button>
+                <button class="btn-pre" onclick="preset('light')">小碰大 (m₁<m₂)</button>
+                <button class="btn-pre" style="color:var(--purple); border-color:var(--purple);" onclick="preset('diff')">不同悬点高度</button>
+            </div>
+
+            <div class="control-row"><label>m₁ 质量 (kg)</label><input type="range" id="m1" min="0.5" max="5" step="0.1" value="1.0"><span class="val-num" id="m1v">1.0</span></div>
+            <div class="control-row"><label>m₂ 质量 (kg)</label><input type="range" id="m2" min="0.5" max="5" step="0.1" value="1.0"><span class="val-num" id="m2v">1.0</span></div>
+            
+            <div style="border-top:1px dashed var(--border); margin: 5px 0;"></div>
+            
+            <div class="control-row"><label>H₁ C球悬点 (m)</label><input type="range" id="h1" min="2" max="6" step="0.1" value="4.0"><span class="val-num" id="h1v">4.0</span></div>
+            <div class="control-row"><label>H₂ B球悬点 (m)</label><input type="range" id="h2" min="2" max="6" step="0.1" value="4.0"><span class="val-num" id="h2v">4.0</span></div>
+            
+            <div style="border-top:1px dashed var(--border); margin: 5px 0;"></div>
+            
+            <div class="control-row"><label>释放角度 θ₁ (°)</label><input type="range" id="angle" min="5" max="60" step="1" value="45"><span class="val-num" id="angv">45</span></div>
+
+            <div class="btn-group" style="margin-top: 10px;">
+                <button class="btn-act" onclick="resetSim()">重置释放</button>
+                <button class="btn-warn" id="btn-pause" onclick="togglePause()">暂停</button>
+                <button class="btn-act" style="background: #475569;" onclick="toggleView()">2D/3D 视角</button>
+                <button class="btn-center" onclick="centerView()">强制画面居中</button>
+            </div>
+        </div>
+        <div class="drag-handle" onmousedown="initDrag(event,'panel-left')" ontouchstart="initDrag(event,'panel-left')"></div>
+    </div>
+
+    <!-- 右侧数据面板 -->
+    <div class="panel" id="panel-right">
+        <div class="panel-header" onclick="toggle('panel-right')">
+            <span>实时物理监测</span>
+            <span>▼</span>
+        </div>
+        <div class="panel-body">
+            <div class="data-block" style="border-color: var(--purple);">
+                <div class="data-row"><span>实时质心高度</span><span class="data-val c-yellow" id="ycm">--</span></div>
+                <div class="data-row"><span>初始质心高度</span><span class="data-val c-green" id="ycm0">--</span></div>
+            </div>
+
+            <div class="data-block">
+                <div class="data-row"><span>C球速度 v₁</span><span class="data-val c-orange" id="v1">0.00</span></div>
+                <div class="data-row"><span>B球速度 v₂</span><span class="data-val c-blue" id="v2">0.00</span></div>
+            </div>
+
+            <div class="data-block" style="background: rgba(0,0,0,0.4);">
+                <div class="data-row"><span>C球碰后最高点</span><span class="data-val c-orange" id="maxy1">--</span></div>
+                <div class="data-row"><span>B球碰后最高点</span><span class="data-val c-blue" id="maxy2">--</span></div>
+                <div class="data-row" style="border-top:1px solid #334155; margin-top:5px; padding-top:8px;">
+                    <span>质心碰后最高点</span><span class="data-val c-purple" id="maxycm">--</span>
+                </div>
+            </div>
+
+            <div class="data-block">
+                <div class="data-row"><span>总动量 (p)</span><span class="data-val" id="p">0.00</span></div>
+                <div class="data-row"><span>总机械能 (E)</span><span class="data-val c-green" id="et">0.00</span></div>
+            </div>
+            
+            <div class="data-row"><span>碰撞次数</span><span class="data-val c-orange" id="count" style="font-size:18px;">0</span></div>
+        </div>
+        <div class="drag-handle" onmousedown="initDrag(event,'panel-right')" ontouchstart="initDrag(event,'panel-right')"></div>
+    </div>
+
+    <div id="status">就绪 - 请使用手势进行平移、旋转或缩放</div>
+
+    <!-- 引入 Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // ================= 物理参数配置 =================
+        const g = 9.8;
+        const R = 0.15;          
+        const Y_COL = 0.3;       
+        const PIVOT1_X = -R;     
+        const PIVOT2_X = R;
+
+        let m1 = 1.0, m2 = 1.0;
+        let H1 = 4.0, H2 = 4.0;
+        let L1 = 3.7, L2 = 3.7;
+        let theta1 = -45 * Math.PI/180, theta2 = 0;
+        let omega1 = 0, omega2 = 0;
+
+        let initialYcm = 0;
+        let maxYcm = 0, maxY1 = 0, maxY2 = 0;
+        let collisionCount = 0;
+        let isColliding = false;
+        let isPaused = false;
+
+        // ================= Three.js 场景 =================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b1120);
+        scene.fog = new THREE.FogExp2(0x0b1120, 0.03);
+
+        const aspect = window.innerWidth / window.innerHeight;
+        const camera3D = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
+        camera3D.position.set(0, -4, 8); 
+        
+        const d = 4;
+        const camera2D = new THREE.OrthographicCamera(-d * aspect, d * aspect, d, -d, 0.1, 1000);
+        camera2D.position.set(0, -1.5, 10); 
+        camera2D.lookAt(0, -1.5, 0);
+        let activeCamera = camera3D;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        // 控制器：开启平移，自定义手势映射
+        const controls = new THREE.OrbitControls(activeCamera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.enablePan = true; // 开启平移
+        
+        // 手机端手势映射：单指平移，双指旋转+缩放
+        controls.touches.ONE = THREE.TOUCH.PAN;
+        controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+        
+        // 鼠标端映射：左键旋转，右键平移
+        controls.mouseButtons = {
+            LEFT: THREE.MOUSE.ROTATE,
+            MIDDLE: THREE.MOUSE.DOLLY,
+            RIGHT: THREE.MOUSE.PAN
+        };
+
+        controls.target.set(0, -1.5, 0);
+
+        // 光照
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(5, 10, 7);
+        scene.add(dirLight);
+
+        // ================= 物体对象 =================
+        let ball1, ball2, line1, line2, arrow1, arrow2;
+        let planeCM, borderCM, initLine;
+        let liveCMLine; 
+        let planeC_max, borderC_max, planeB_max, borderB_max; 
+
+        const planeGeo = new THREE.PlaneGeometry(10, 0.02);
+
+        function buildScene() {
+            scene.children = scene.children.filter(c => c.type === 'AmbientLight' || c.type === 'DirectionalLight');
+
+            L1 = H1 - Y_COL;
+            L2 = H2 - Y_COL;
+
+            const pMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), pMat).translateX(PIVOT1_X).translateY(H1));
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), pMat).translateX(PIVOT2_X).translateY(H2));
+
+            const colGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-5, Y_COL, 0), new THREE.Vector3(5, Y_COL, 0)]);
+            scene.add(new THREE.Line(colGeo, new THREE.LineDashedMaterial({color: 0x334155, dashSize: 0.1, gapSize: 0.1})));
+
+            ball1 = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 32), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.2 }));
+            ball2 = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 32), new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.2 }));
+            scene.add(ball1); scene.add(ball2);
+
+            const lMat = new THREE.LineBasicMaterial({ color: 0x94a3b8 });
+            line1 = new THREE.Line(new THREE.BufferGeometry(), lMat);
+            line2 = new THREE.Line(new THREE.BufferGeometry(), lMat);
+            scene.add(line1); scene.add(line2);
+
+            arrow1 = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(), 1, 0xf97316, 0.1, 0.05);
+            arrow2 = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(), 1, 0x3b82f6, 0.1, 0.05);
+            scene.add(arrow1); scene.add(arrow2);
+
+            const y1_init = H1 - L1 * Math.cos(theta1);
+            const y2_init = H2 - L2 * Math.cos(theta2);
+            initialYcm = (m1 * y1_init + m2 * y2_init) / (m1 + m2);
+            maxYcm = initialYcm;
+            maxY1 = y1_init;
+            maxY2 = y2_init;
+
+            const initGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-5, initialYcm, 0), new THREE.Vector3(5, initialYcm, 0)]);
+            initLine = new THREE.Line(initGeo, new THREE.LineDashedMaterial({ color: 0x10b981, dashSize: 0.2, gapSize: 0.1 }));
+            initLine.computeLineDistances();
+            scene.add(initLine);
+
+            const liveGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-5, 0, 0), new THREE.Vector3(5, 0, 0)]);
+            liveCMLine = new THREE.Line(liveGeo, new THREE.LineBasicMaterial({ color: 0xeab308 }));
+            scene.add(liveCMLine);
+
+            planeCM = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.4, side: THREE.DoubleSide }));
+            borderCM = new THREE.LineSegments(new THREE.EdgesGeometry(planeGeo), new THREE.LineBasicMaterial({ color: 0xa855f7 }));
+            planeCM.visible = false; borderCM.visible = false;
+            scene.add(planeCM); scene.add(borderCM);
+
+            planeC_max = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.15, side: THREE.DoubleSide }));
+            borderC_max = new THREE.LineSegments(new THREE.EdgesGeometry(planeGeo), new THREE.LineBasicMaterial({ color: 0xf97316 }));
+            planeC_max.visible = false; borderC_max.visible = false;
+            scene.add(planeC_max); scene.add(borderC_max);
+
+            planeB_max = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.15, side: THREE.DoubleSide }));
+            borderB_max = new THREE.LineSegments(new THREE.EdgesGeometry(planeGeo), new THREE.LineBasicMaterial({ color: 0x3b82f6 }));
+            planeB_max.visible = false; borderB_max.visible = false;
+            scene.add(planeB_max); scene.add(borderB_max);
+        }
+
+        // ================= 物理计算引擎 =================
+        function updateVisuals() {
+            const x1 = PIVOT1_X + L1 * Math.sin(theta1);
+            const y1 = H1 - L1 * Math.cos(theta1);
+            ball1.position.set(x1, y1, 0);
+            line1.geometry.setFromPoints([new THREE.Vector3(PIVOT1_X, H1, 0), ball1.position.clone()]);
+
+            const x2 = PIVOT2_X + L2 * Math.sin(theta2);
+            const y2 = H2 - L2 * Math.cos(theta2);
+            ball2.position.set(x2, y2, 0);
+            line2.geometry.setFromPoints([new THREE.Vector3(PIVOT2_X, H2, 0), ball2.position.clone()]);
+
+            updateArrow(arrow1, ball1.position, omega1 * L1 * Math.cos(theta1));
+            updateArrow(arrow2, ball2.position, omega2 * L2 * Math.cos(theta2));
+
+            const currentYcm = (m1 * y1 + m2 * y2) / (m1 + m2);
+            
+            liveCMLine.position.set(0, currentYcm, 0);
+            liveCMLine.geometry.attributes.position.needsUpdate = true;
+
+            if (currentYcm > maxYcm) maxYcm = currentYcm;
+            if (y1 > maxY1) maxY1 = y1;
+            if (y2 > maxY2) maxY2 = y2;
+
+            if (collisionCount > 0) {
+                planeCM.position.set(0, maxYcm, 0); planeCM.visible = true;
+                borderCM.position.set(0, maxYcm, 0); borderCM.visible = true;
+                planeC_max.position.set(0, maxY1, 0); planeC_max.visible = true;
+                borderC_max.position.set(0, maxY1, 0); borderC_max.visible = true;
+                planeB_max.position.set(0, maxY2, 0); planeB_max.visible = true;
+                borderB_max.position.set(0, maxY2, 0); borderB_max.visible = true;
+            }
+        }
+
+        function updateArrow(arrow, pos, vx) {
+            if (Math.abs(vx) > 0.05) {
+                const dir = new THREE.Vector3(vx > 0 ? 1 : -1, 0, 0);
+                arrow.position.copy(pos);
+                arrow.position.x += (vx > 0 ? 1 : -1) * R;
+                arrow.setDirection(dir);
+                arrow.setLength(Math.min(Math.abs(vx) * 0.25, 1.5), 0.1, 0.05);
+                arrow.visible = true;
+            } else { arrow.visible = false; }
+        }
+
+        const FIXED_DT = 0.004; 
+        let accumulator = 0;
+        let lastTime = performance.now();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const now = performance.now();
+            let dt = (now - lastTime) / 1000;
+            lastTime = now;
+            if (dt > 0.1) dt = 0.1;
+
+            if (!isPaused) {
+                accumulator += dt;
+                while (accumulator >= FIXED_DT) {
+                    stepPhysics(FIXED_DT);
+                    accumulator -= FIXED_DT;
+                }
+            }
+
+            updateVisuals();
+            updateUI();
+            controls.update();
+            renderer.render(scene, activeCamera);
+        }
+
+        function stepPhysics(dt) {
+            omega1 += -(g / L1) * Math.sin(theta1) * dt;
+            theta1 += omega1 * dt;
+
+            omega2 += -(g / L2) * Math.sin(theta2) * dt;
+            theta2 += omega2 * dt;
+
+            const x1 = PIVOT1_X + L1 * Math.sin(theta1);
+            const y1 = H1 - L1 * Math.cos(theta1);
+            const x2 = PIVOT2_X + L2 * Math.sin(theta2);
+            const y2 = H2 - L2 * Math.cos(theta2);
+
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist <= 2 * R) {
+                const v1x = omega1 * L1 * Math.cos(theta1);
+                const v1y = omega1 * L1 * Math.sin(theta1);
+                const v2x = omega2 * L2 * Math.cos(theta2);
+                const v2y = omega2 * L2 * Math.sin(theta2);
+
+                const nx = dx / dist;
+                const ny = dy / dist;
+                
+                const relVn = (v2x - v1x) * nx + (v2y - v1y) * ny;
+
+                if (relVn < 0 && !isColliding) {
+                    isColliding = true;
+                    collisionCount++;
+
+                    const v1n = v1x * nx + v1y * ny;
+                    const v2n = v2x * nx + v2y * ny;
+                    const v1t = v1x * (-ny) + v1y * nx; 
+                    const v2t = v2x * (-ny) + v2y * nx;
+
+                    const u1n = ((m1 - m2) * v1n + 2 * m2 * v2n) / (m1 + m2);
+                    const u2n = ((m2 - m1) * v2n + 2 * m1 * v1n) / (m1 + m2);
+
+                    const newV1x = u1n * nx + v1t * (-ny);
+                    const newV1y = u1n * ny + v1t * nx;
+                    const newV2x = u2n * nx + v2t * (-ny);
+                    const newV2y = u2n * ny + v2t * nx;
+
+                    omega1 = (newV1x * Math.cos(theta1) + newV1y * Math.sin(theta1)) / L1;
+                    omega2 = (newV2x * Math.cos(theta2) + newV2y * Math.sin(theta2)) / L2;
+
+                    const overlap = 2 * R - dist;
+                    theta1 -= (overlap / 2) / L1;
+                    theta2 += (overlap / 2) / L2;
+
+                    maxYcm = (m1 * y1 + m2 * y2) / (m1 + m2);
+                    maxY1 = y1;
+                    maxY2 = y2;
+
+                    document.getElementById('status').innerText = `发生第 ${collisionCount} 次碰撞！各平面开始记录新高度`;
+                }
+            } else {
+                if (dist > 2 * R + 0.05) isColliding = false;
+            }
+        }
+
+        // ================= UI 与数据更新 =================
+        function updateUI() {
+            const x1 = PIVOT1_X + L1 * Math.sin(theta1);
+            const y1 = H1 - L1 * Math.cos(theta1);
+            const x2 = PIVOT2_X + L2 * Math.sin(theta2);
+            const y2 = H2 - L2 * Math.cos(theta2);
+
+            const v1x = omega1 * L1 * Math.cos(theta1);
+            const v2x = omega2 * L2 * Math.cos(theta2);
+            
+            document.getElementById('v1').innerText = (v1x > 0 ? '→' : (v1x < 0 ? '←' : '')) + Math.abs(v1x).toFixed(2) + " m/s";
+            document.getElementById('v2').innerText = (v2x > 0 ? '→' : (v2x < 0 ? '←' : '')) + Math.abs(v2x).toFixed(2) + " m/s";
+
+            const p = m1 * v1x + m2 * v2x;
+            const ek = 0.5 * m1 * v1x * v1x + 0.5 * m2 * v2x * v2x;
+            const ep = m1 * g * (y1 - Y_COL) + m2 * g * (y2 - Y_COL);
+            const et = ek + ep;
+
+            document.getElementById('p').innerText = p.toFixed(2) + " kg·m/s";
+            document.getElementById('et').innerText = et.toFixed(2) + " J";
+
+            const currentYcm = (m1 * y1 + m2 * y2) / (m1 + m2);
+            document.getElementById('ycm').innerText = currentYcm.toFixed(3) + " m";
+            document.getElementById('ycm0').innerText = initialYcm.toFixed(3) + " m";
+            document.getElementById('maxy1').innerText = maxY1.toFixed(3) + " m";
+            document.getElementById('maxy2').innerText = maxY2.toFixed(3) + " m";
+            document.getElementById('maxycm').innerText = maxYcm.toFixed(3) + " m";
+            
+            document.getElementById('count').innerText = collisionCount;
+        }
+
+        function resetSim() {
+            m1 = parseFloat(document.getElementById('m1').value);
+            m2 = parseFloat(document.getElementById('m2').value);
+            H1 = parseFloat(document.getElementById('h1').value);
+            H2 = parseFloat(document.getElementById('h2').value);
+            let deg = parseFloat(document.getElementById('angle').value);
+            
+            theta1 = -deg * Math.PI / 180; 
+            theta2 = 0;
+            omega1 = 0;
+            omega2 = 0;
+            isColliding = false;
+            collisionCount = 0;
+
+            buildScene();
+            updateVisuals();
+            document.getElementById('status').innerText = "已重置 - 观察黄线的实时升降";
+        }
+
+        // ================= 交互逻辑 =================
+        function togglePause() {
+            isPaused = !isPaused;
+            const btn = document.getElementById('btn-pause');
+            btn.innerText = isPaused ? "继续" : "暂停";
+            btn.style.background = isPaused ? "var(--green)" : "var(--red)";
+            document.getElementById('status').innerText = isPaused ? "已暂停" : "运行中...";
+        }
+
+        function toggleView() {
+            activeCamera = (activeCamera === camera3D) ? camera2D : camera3D;
+            controls.object = activeCamera;
+            activeCamera.updateProjectionMatrix();
+            
+            // 视角切换时自动居中
+            centerView();
+        }
+
+        // 强制视角居中并重置手势状态
+        function centerView() {
+            controls.target.set(0, -1.5, 0);
+            if (activeCamera === camera3D) {
+                camera3D.position.set(0, -4, 8);
+            } else {
+                camera2D.position.set(0, -1.5, 10);
+            }
+            controls.update();
+            document.getElementById('status').innerText = "视角已强制居中";
+        }
+
+        function preset(type) {
+            if (type === 'equal') {
+                document.getElementById('m1').value = 1.0; document.getElementById('m2').value = 1.0;
+                document.getElementById('h1').value = 4.0; document.getElementById('h2').value = 4.0;
+            } else if (type === 'heavy') {
+                document.getElementById('m1').value = 2.0; document.getElementById('m2').value = 1.0;
+                document.getElementById('h1').value = 4.0; document.getElementById('h2').value = 4.0;
+            } else if (type === 'light') {
+                document.getElementById('m1').value = 1.0; document.getElementById('m2').value = 2.0;
+                document.getElementById('h1').value = 4.0; document.getElementById('h2').value = 4.0;
+            } else if (type === 'diff') {
+                document.getElementById('m1').value = 1.0; document.getElementById('m2').value = 1.0;
+                document.getElementById('h1').value = 5.5; document.getElementById('h2').value = 3.0;
+            }
+            ['m1','m2','h1','h2'].forEach(id => document.getElementById(id).dispatchEvent(new Event('input')));
+            resetSim();
+        }
+
+        function toggle(id) {
+            document.getElementById(id).classList.toggle('collapsed');
+        }
+
+        ['m1','m2','h1','h2','angle'].forEach(id => {
+            const el = document.getElementById(id);
+            const vEl = document.getElementById(id + 'v');
+            el.addEventListener('input', (e) => {
+                vEl.innerText = parseFloat(e.target.value).toFixed(1);
+                resetSim();
+            });
+        });
+
+        // ================= 卡片拖拽调整大小 =================
+        let isDragging = false;
+        let currentPanel = null;
+        let startX, startY, startW, startH;
+
+        function initDrag(e, id) {
+            e.stopPropagation();
+            isDragging = true;
+            currentPanel = document.getElementById(id);
+            const ev = e.touches ? e.touches[0] : e;
+            startX = ev.clientX;
+            startY = ev.clientY;
+            startW = currentPanel.offsetWidth;
+            startH = currentPanel.offsetHeight;
+
+            document.addEventListener('mousemove', doDrag);
+            document.addEventListener('touchmove', doDrag, {passive: false});
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+        }
+
+        function doDrag(e) {
+            if (!isDragging) return;
+            if (e.cancelable) e.preventDefault();
+            const ev = e.touches ? e.touches[0] : e;
+            
+            let deltaX = ev.clientX - startX;
+            let deltaY = ev.clientY - startY;
+            
+            if (currentPanel.id === 'panel-right') {
+                deltaX = -deltaX;
+            }
+
+            currentPanel.style.width = Math.max(280, startW + deltaX) + 'px';
+            currentPanel.style.height = Math.max(200, startH + deltaY) + 'px';
+        }
+
+        function endDrag() {
+            isDragging = false;
+            document.removeEventListener('mousemove', doDrag);
+            document.removeEventListener('touchmove', doDrag);
+            document.removeEventListener('mouseup', endDrag);
+            document.removeEventListener('touchend', endDrag);
+        }
+
+        // 初始化
+        preset('equal');
+        animate();
+
+        window.addEventListener('resize', () => {
+            const aspect = window.innerWidth / window.innerHeight;
+            camera3D.aspect = aspect;
+            camera3D.updateProjectionMatrix();
+            camera2D.left = -d * aspect;
+            camera2D.right = d * aspect;
+            camera2D.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
