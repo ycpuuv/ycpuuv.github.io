@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机械波的干涉 · 动态演示</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1f2733; --muted:#6b7688;
+    --line:#e6eaf1; --crest:#d92d20; --trough:#1570ef;
+    --hot:#f97316; --strong:#e11d48; --weak:#3b82f6;
+    --accent:#6d28d9; --shadow:0 4px 18px rgba(30,41,59,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Microsoft YaHei","PingFang SC",sans-serif;}
+  .app{max-width:1480px;margin:0 auto;padding:22px 26px 34px}
+  .topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+  .badge{display:inline-block;background:#ede9fe;color:var(--accent);font-size:12px;font-weight:700;
+    padding:4px 10px;border-radius:999px;letter-spacing:.5px}
+  h1{font-size:25px;margin:8px 0 4px;letter-spacing:.5px}
+  .subtitle{margin:0;color:var(--muted);font-size:14px}
+  .top-note{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);
+    padding:8px 12px;border-radius:10px;max-width:390px;line-height:1.6}
+  .main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+  @media(max-width:1080px){.main{grid-template-columns:1fr}}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:12px;overflow:hidden}
+  canvas{width:100%;height:auto;display:block;border-radius:10px;background:#fbfcff}
+  .stage-caption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin-top:10px;padding:0 4px;font-size:12px;color:var(--muted)}
+  .stage-caption b{color:var(--ink)}
+  .panel{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:15px 16px}
+  .card h3{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:7px}
+  .card h3::before{content:"";width:4px;height:14px;border-radius:3px;background:var(--accent)}
+  .btn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .btn{border:1px solid var(--line);background:#f8fafc;border-radius:9px;padding:10px 4px;font-size:14px;
+    font-weight:700;cursor:pointer;transition:.15s;color:var(--ink)}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-play{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn-pause{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+  .btn-reset{background:#f1f5f9}
+  .btn.active{box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+  .status{margin-top:11px;font-size:12px;color:var(--muted);line-height:1.7}
+  .status b{color:var(--ink)}
+  .ctl{margin-bottom:13px}
+  .ctl:last-child{margin-bottom:0}
+  .ctl label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .ctl label b{color:var(--accent);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+  .ticks{display:flex;justify-content:space-between;font-size:10px;color:#9aa5b5;margin-top:2px}
+  .switch{display:flex;align-items:center;gap:9px;font-size:13px;margin:9px 0;cursor:pointer}
+  .switch input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;font-size:12px;color:var(--muted)}
+  .legend div{display:flex;align-items:center;gap:7px}
+  .swatch{width:26px;height:0;flex:none}
+  .ln-solid{border-top:3px solid var(--crest)}
+  .ln-dash{border-top:3px dashed var(--trough)}
+  .ln-strong{border-top:3px solid var(--strong)}
+  .ln-weak{border-top:3px dashed var(--weak)}
+  .box{width:18px;height:12px;border-radius:3px;flex:none}
+  .box-strong{background:linear-gradient(90deg,#fecaca,#f97316)}
+  .box-weak{background:#eff6ff;border:1px solid #bfdbfe}
+  .box-quiet{background:#f8fafc;border:1px solid var(--line)}
+  .tip{font-size:12px;line-height:1.8;color:#374151}
+  .tip .k{display:inline-block;background:#fef3c7;color:#92400e;padding:0 5px;border-radius:4px;font-weight:600}
+  .tip ul{margin:6px 0 0;padding-left:17px}
+  .tip li{margin:3px 0}
+  .formula{background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:9px;
+    font-size:12px;color:#0f172a;line-height:1.9}
+  .formula em{font-style:normal;color:var(--crest);font-weight:700}
+  .formula i{font-style:normal;color:var(--trough);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <span class="badge">高中物理 · 机械波 · 交互仿真</span>
+      <h1>机械波的干涉 · 动态演示</h1>
+      <p class="subtitle">两列相干波相遇 · 从波源起振到稳定干涉图样</p>
+    </div>
+    <div class="top-note"><b>重置</b> → 波尚未形成的空白画面；再按 <b>开始</b> → 波源起振，波一圈圈向外传播，干涉图样逐渐形成；<b>暂停</b> 定格观察。</div>
+  </div>
+
+  <div class="main">
+    <section class="stage">
+      <canvas id="cv"></canvas>
+      <div class="stage-caption">
+        <span>波程差 <b>Δr = |S₁P − S₂P|</b>：Δr = nλ 处<b>加强</b>，Δr = (n+½)λ 处<b>减弱</b></span>
+        <span id="meta">间距 d = 3.0λ ｜ 加强线 3 条 ｜ 减弱线 3 条</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="card">
+        <h3>播放控制</h3>
+        <div class="btn-row">
+          <button class="btn btn-reset" id="btnReset">重置</button>
+          <button class="btn btn-play active" id="btnPlay">开始</button>
+          <button class="btn btn-pause" id="btnPause">暂停</button>
+        </div>
+        <div class="status">状态：<b id="stat">播放中</b> ｜ 时刻 t = <b id="tm">0.00</b> T ｜ 波已传播 <b id="rp">0.0</b> λ<br>重置后按「开始」，波从波源重新形成。</div>
+      </div>
+
+      <div class="card">
+        <h3>参数设置</h3>
+        <div class="ctl">
+          <label>波源间距 S₁S₂ <b id="dVal">3.0 λ</b></label>
+          <input type="range" id="dSlider" min="0.5" max="8" step="0.1" value="3">
+          <div class="ticks"><span>0.5λ</span><span>4λ</span><span>8λ</span></div>
+        </div>
+        <div class="ctl">
+          <label>波长 λ <b id="lVal">46 px</b></label>
+          <input type="range" id="lSlider" min="26" max="70" step="1" value="46">
+          <div class="ticks"><span>短</span><span>长</span></div>
+        </div>
+        <div class="ctl">
+          <label>播放速度 <b id="sVal">1.0 ×</b></label>
+          <input type="range" id="sSlider" min="0.1" max="2" step="0.1" value="1">
+          <div class="ticks"><span>0.1× 慢放</span><span>2× 快放</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>显示选项</h3>
+        <label class="switch"><input type="checkbox" id="cFront" checked> 波峰实线 / 波谷虚线</label>
+        <label class="switch"><input type="checkbox" id="cRegion" checked> 加强 / 减弱区域色带</label>
+        <label class="switch"><input type="checkbox" id="cInst" checked> 瞬时波动（动态流动）</label>
+        <label class="switch"><input type="checkbox" id="cLines" checked> 加强线 / 减弱线</label>
+      </div>
+
+      <div class="card">
+        <h3>图例</h3>
+        <div class="legend">
+          <div><span class="swatch ln-solid"></span>波峰</div>
+          <div><span class="swatch ln-dash"></span>波谷</div>
+          <div><span class="swatch ln-strong"></span>加强线</div>
+          <div><span class="swatch ln-weak"></span>减弱线</div>
+          <div><span class="box box-strong"></span>加强区</div>
+          <div><span class="box box-weak"></span>减弱区</div>
+          <div><span class="box box-quiet"></span>波未到达</div>
+        </div>
+      </div>
+
+      <div class="card tip">
+        <h3>原理速记</h3>
+        <ul>
+          <li>波源起振后，扰动以 <span class="k">v = λ/T</span> 向外传播；<b>未到达处介质静止</b>。</li>
+          <li>两波源<span class="k">同频同相</span>（相干波源），发出的圆形波在空间叠加。</li>
+          <li>峰峰相遇 / 谷谷相遇 → <b>振动加强</b>，合振幅 <b>2A</b>（浓红蓝交替）。</li>
+          <li>峰谷相遇 → <b>振动减弱</b>，合振幅 <b>0</b>（始终近白）。</li>
+          <li>波源间距 d 越大（d/λ 越大），干涉条纹越<b>密集</b>。</li>
+        </ul>
+        <div class="formula">
+          加强：<em>|S₁P − S₂P| = nλ</em>　(n = 0,1,2…)<br>
+          减弱：<i>|S₁P − S₂P| = (n+½)λ</i>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const CFG = { W:1000, H:660, lambdaPx:46, dLambda:3.0, speed:1.0, T:1.0 };
+  // simTime 从 0 开始表示"波源刚起振"；phase 不再取模，波前随时间不断外扩
+  let simTime = 0, running = true, last = 0;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = CFG.W * dpr; cv.height = CFG.H * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  const OFF_W = 300, OFF_H = 198;
+  const off = document.createElement('canvas'); off.width=OFF_W; off.height=OFF_H;
+  const offCtx = off.getContext('2d');
+  const img = offCtx.createImageData(OFF_W, OFF_H);
+
+  const $ = id => document.getElementById(id);
+  function sources(){
+    const cx=CFG.W/2, cy=CFG.H/2, d=CFG.dLambda*CFG.lambdaPx;
+    return [{x:cx-d/2,y:cy},{x:cx+d/2,y:cy}];
+  }
+  function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];}
+
+  // 干涉场：严格按"波是否已到达该点"分区渲染
+  // 双波区 → 干涉（浓红蓝 / 包络）；单波区 → 一列行波（淡）；未到达 → 透明（静止）
+  let fieldKey = '';
+  function renderField(S, phase, Rmax, instant){
+    const [s1,s2]=S, lam=CFG.lambdaPx, data=img.data;
+    for(let iy=0;iy<OFF_H;iy++){
+      const py=(iy+0.5)*CFG.H/OFF_H;
+      for(let ix=0;ix<OFF_W;ix++){
+        const px=(ix+0.5)*CFG.W/OFF_W;
+        const d1=Math.hypot(px-s1.x,py-s1.y), d2=Math.hypot(px-s2.x,py-s2.y);
+        const a1=d1<=Rmax, a2=d2<=Rmax;
+        let c=[255,255,255], a=0;
+        if(a1 && a2){
+          const r1=d1/lam, r2=d2/lam;
+          if(instant){
+            const y=Math.sin(2*Math.PI*(phase-r1))+Math.sin(2*Math.PI*(phase-r2)); // -2..2
+            const u=(y/2+1)/2;
+            c = u>=0.5 ? lerp([255,255,255],[225,29,72],(u-0.5)*1.84)
+                       : lerp([255,255,255],[29,78,216],(0.5-u)*1.84);
+            a=195;
+          }else{
+            const env=Math.abs(Math.cos(Math.PI*(r1-r2)));
+            const t=Math.pow(env,1.6);
+            c=lerp([255,255,255],[249,115,22],t);
+            a=Math.round(t*150);
+          }
+        }else if(a1 || a2){
+          const r=(a1?d1:d2)/lam;
+          const y=Math.sin(2*Math.PI*(phase-r)); // -1..1
+          const u=(y+1)/2;
+          const k=instant?0.52:0;
+          c = u>=0.5 ? lerp([255,255,255],[225,29,72],(u-0.5)*2*k)
+                     : lerp([255,255,255],[29,78,216],(0.5-u)*2*k);
+          a=instant?135:0;
+        }
+        const idx=(iy*OFF_W+ix)*4;
+        data[idx]=c[0]; data[idx+1]=c[1]; data[idx+2]=c[2]; data[idx+3]=a;
+      }
+    }
+    offCtx.putImageData(img,0,0);
+  }
+
+  function insideBoth(x,y,S,Rmax){
+    return Math.hypot(x-S[0].x,y-S[0].y)<=Rmax && Math.hypot(x-S[1].x,y-S[1].y)<=Rmax;
+  }
+  function drawHyperbola(S,cx,cy,c,Rmax,color,lw,dash){
+    const d=Math.hypot(S[1].x-S[0].x,S[1].y-S[0].y);
+    const a=c/2, f=d/2, b=Math.sqrt(Math.max(0,f*f-a*a));
+    ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.setLineDash(dash);
+    const xmax=Math.max(CFG.W,CFG.H)+40;
+    for(const sx of [1,-1]) for(const sy of [1,-1]){
+      ctx.beginPath(); let started=false;
+      for(let x=a;x<=xmax;x+=2){
+        const y=b*Math.sqrt(Math.max(0,(x*x)/(a*a)-1));
+        const X=cx+sx*x, Y=cy+sy*y;
+        if(X<0||X>CFG.W||Y<0||Y>CFG.H || !insideBoth(X,Y,S,Rmax)){started=false;continue;}
+        if(!started){ctx.moveTo(X,Y);started=true;}else ctx.lineTo(X,Y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawLines(S,Rmax){
+    const [s1,s2]=S, cx=(s1.x+s2.x)/2, cy=(s1.y+s2.y)/2;
+    const d=Math.hypot(s2.x-s1.x,s1.y-s1.y), lam=CFG.lambdaPx;
+    if(Rmax<=d/2+1) return; // 波前尚未到达两波源之间的中点
+    ctx.save();
+    // 中垂线（n=0 加强线）：只画两列波都已到达的部分
+    const halfD=d/2, yr=Math.sqrt(Math.max(0,Rmax*Rmax-halfD*halfD));
+    if(yr>1){
+      // 正中间的 n=0 加强线（中垂线）用实线表示
+      ctx.strokeStyle='rgba(225,29,72,.9)'; ctx.lineWidth=2.2; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(cx,cy-yr); ctx.lineTo(cx,cy+yr); ctx.stroke();
+    }
+    for(let n=1;n<60;n++){const c=n*lam; if(c>=d-2)break;
+      drawHyperbola(S,cx,cy,c,Rmax,'rgba(225,29,72,.55)',1.7,[]);}
+    for(let n=0;n<60;n++){const c=(n+0.5)*lam; if(c>=d-2)break;
+      drawHyperbola(S,cx,cy,c,Rmax,'rgba(59,130,246,.55)',1.5,[7,6]);}
+    ctx.restore();
+  }
+
+  function drawWavefront(S,phase){
+    const lam=CFG.lambdaPx, maxR=Math.hypot(CFG.W,CFG.H)+lam;
+    // 波源 t=0 起振：波峰 r=(phase−n−0.25)λ，波谷 r=(phase−n−0.75)λ，只画 r≥0 的波前
+    for(const s of S){
+      if(!$('cFront').checked) continue;
+      ctx.strokeStyle='rgba(217,45,32,.85)'; ctx.lineWidth=2.3; ctx.setLineDash([]);
+      const nP=Math.max(0,Math.floor(phase-0.25-maxR/lam));
+      for(let n=nP;;n++){const r=(phase-n-0.25)*lam; if(r<1)break; if(r>maxR)continue;
+        ctx.beginPath(); ctx.arc(s.x,s.y,r,0,Math.PI*2); ctx.stroke();}
+      ctx.strokeStyle='rgba(21,112,239,.72)'; ctx.lineWidth=1.7; ctx.setLineDash([8,6]);
+      const nT=Math.max(0,Math.floor(phase-0.75-maxR/lam));
+      for(let n=nT;;n++){const r=(phase-n-0.75)*lam; if(r<1)break; if(r>maxR)continue;
+        ctx.beginPath(); ctx.arc(s.x,s.y,r,0,Math.PI*2); ctx.stroke();}
+    }
+    ctx.setLineDash([]);
+  }
+
+  function drawSources(S){
+    const color=['#d92d20','#1570ef'];
+    S.forEach((s,i)=>{
+      ctx.save();
+      ctx.fillStyle=color[i]+'22'; ctx.beginPath(); ctx.arc(s.x,s.y,15,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=color[i]; ctx.beginPath(); ctx.arc(s.x,s.y,6.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(s.x,s.y,2.4,0,Math.PI*2); ctx.fill();
+      ctx.font='700 16px "Microsoft YaHei",sans-serif'; ctx.fillStyle=color[i];
+      ctx.textAlign=s.x<CFG.W/2?'right':'left'; ctx.textBaseline='middle';
+      const lx=s.x+(s.x<CFG.W/2?-20:20);
+      ctx.fillText('S'+(i+1),lx,s.y-16);
+      ctx.restore();
+    });
+  }
+
+  function updateMeta(S){
+    const d=Math.hypot(S[1].x-S[0].x,S[1].y-S[0].y)/CFG.lambdaPx;
+    const ns=Math.ceil(d-0.001), nw=Math.ceil(d-0.5-0.001);
+    $('meta').textContent=`间距 d = ${d.toFixed(1)}λ ｜ 加强线 ${Math.max(1,ns)} 条 ｜ 减弱线 ${Math.max(0,nw)} 条`;
+  }
+
+  function frame(now){
+    if(!last) last=now;
+    const dt=(now-last)/1000; last=now;
+    if(running) simTime+=dt*CFG.speed;
+    const phase=simTime/CFG.T;
+    const Rmax=phase*CFG.lambdaPx;   // 扰动已传播的距离
+    const S=sources();
+
+    ctx.clearRect(0,0,CFG.W,CFG.H);
+    const inst=$('cInst').checked;
+    if($('cRegion').checked){
+      const key=(inst?'i':'e')+'|'+Rmax.toFixed(1)+'|'+CFG.lambdaPx+'|'+CFG.dLambda.toFixed(2);
+      if(key!==fieldKey){ renderField(S,phase,Rmax,inst); fieldKey=key; }
+      ctx.save(); ctx.globalAlpha=inst?0.6:0.95;
+      ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(off,0,0,CFG.W,CFG.H); ctx.restore();
+    }
+    if($('cLines').checked && Rmax>0) drawLines(S,Rmax);
+    drawWavefront(S,phase);
+    drawSources(S);
+    $('tm').textContent=phase.toFixed(2);
+    $('rp').textContent=phase.toFixed(1);
+    requestAnimationFrame(frame);
+  }
+
+  // 播放控制：三按钮语义独立
+  function setBtn(which){
+    $('btnReset').classList.toggle('active',which==='reset');
+    $('btnPlay').classList.toggle('active',which==='play');
+    $('btnPause').classList.toggle('active',which==='pause');
+  }
+  $('btnReset').onclick=()=>{
+    simTime=0; running=false; fieldKey='';
+    $('stat').textContent='已重置（波未形成）'; $('tm').textContent='0.00'; $('rp').textContent='0.0';
+    setBtn('reset');
+  };
+  $('btnPlay').onclick =()=>{running=true;$('stat').textContent='播放中';setBtn('play');};
+  $('btnPause').onclick=()=>{running=false;$('stat').textContent='已暂停';setBtn('pause');};
+
+  // 参数联动
+  $('dSlider').oninput=e=>{CFG.dLambda=+e.target.value;$('dVal').textContent=CFG.dLambda.toFixed(1)+' λ';fieldKey='';updateMeta(sources());};
+  $('lSlider').oninput=e=>{CFG.lambdaPx=+e.target.value;$('lVal').textContent=CFG.lambdaPx+' px';fieldKey='';updateMeta(sources());};
+  $('sSlider').oninput=e=>{CFG.speed=+e.target.value;$('sVal').textContent=CFG.speed.toFixed(1)+' ×';};
+  $('cRegion').onchange=()=>{fieldKey='';};
+  $('cInst').onchange=()=>{fieldKey='';};
+
+  updateMeta(sources());
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
