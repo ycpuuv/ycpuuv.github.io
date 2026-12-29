@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>粗糙斜面物块 · 3D 动画与 f-a、F_N-a 图像</title>
+<style>
+  :root{
+    --bg:#0d1a19; --panel:#142724; --line:#26423d; --chalk:#eef0e8;
+    --dim:#a9bcb4; --yellow:#f7d660; --cyan:#78d6d6; --pink:#f294a8;
+    --green:#96d68c; --orange:#f5b06e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--chalk);
+       font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:18px 20px 40px}
+  header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+         border-bottom:3px solid var(--yellow);padding-bottom:12px;margin-bottom:16px}
+  header h1{font-size:26px;margin:0;color:var(--yellow)}
+  header .sub{color:var(--dim);font-size:14px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h2{margin:0 0 10px;font-size:17px;color:var(--cyan);font-weight:600}
+  canvas{display:block;width:100%;background:#0f201e;border-radius:8px}
+  #scene{height:430px}
+  .ctrl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  button{background:var(--yellow);color:#1a2420;border:0;border-radius:8px;
+         padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  button:hover{filter:brightness(1.1)}
+  button.sec{background:var(--line);color:var(--chalk)}
+  label{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:8px}
+  input[type=range]{width:140px;accent-color:var(--cyan)}
+  .val{color:var(--yellow);font-weight:700;min-width:52px;text-align:right;
+       font-variant-numeric:tabular-nums}
+  .chart-row{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+  .chart-row canvas{flex:1 1 60%;width:60%;height:245px;margin-bottom:0}
+  .chart-eq{flex:0 0 38%;font-size:14px;line-height:1.6}
+  .eq-title{font-weight:700;font-size:18px;margin-bottom:8px}
+  .eq-line{color:var(--dim);margin-top:7px}
+  .pq{font-family:"Times New Roman",Times,serif;font-style:italic}
+  .eq-formula{font-family:"Times New Roman",Times,serif;font-style:italic;color:var(--yellow);
+              background:#0f201e;border-radius:6px;padding:4px 8px;margin-top:3px;
+              display:block;word-break:break-word;font-size:15px}
+  .eq-formula sub{font-style:normal}
+  .fn{font-style:normal}
+  .sqrt{white-space:nowrap}
+  .sqrt .body{border-top:1.2px solid currentColor;padding:0 3px 0 1px;margin-left:-1px}
+  .hint{color:var(--dim);font-size:13px;margin-top:10px;line-height:1.7}
+  @media(max-width:1000px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>粗糙斜面物块 · 3D 动画与函数图像</h1>
+    <span class="sub">粗糙斜面 · 水平推力 F 向左 · 物块与斜面相对静止　（拖动 3D 画面可旋转视角）</span>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>① 3D 动画：推力增大时，摩擦力换向、支持力增大</h2>
+      <canvas id="scene"></canvas>
+      <div class="ctrl">
+        <button id="play">▶ 播放</button>
+        <button id="reset" class="sec">重置</button>
+        <label>加速度 <span class="pq">a</span> <input type="range" id="sliderA" min="0" max="40" step="0.1" value="0"><span class="val" id="valA">0.0</span></label>
+        <label>倾角 <span class="pq">θ</span> <input type="range" id="sliderT" min="15" max="60" step="1" value="30"><span class="val" id="valT">30°</span></label>
+        <label>摩擦 <span class="pq">μ</span> <input type="range" id="sliderMu" min="0.3" max="1.2" step="0.05" value="0.8"><span class="val" id="valMu">0.80</span></label>
+      </div>
+    </div>
+
+    <div class="card charts">
+      <h2>② 函数图像（曲线随加速度 a 同步生长）</h2>
+      <div class="chart-row">
+        <canvas id="chartF"></canvas>
+        <div class="chart-eq">
+          <div class="eq-title" style="color:var(--orange)"><span class="pq">f</span> — <span class="pq">a</span> 关系</div>
+          <div class="eq-line">取沿斜面向上为正：</div>
+          <span class="eq-formula">f = m(g <span class="fn">sin</span>θ − a <span class="fn">cos</span>θ)</span>
+          <div class="eq-line">f &gt; 0 向上，f &lt; 0 向下：</div>
+          <span class="eq-formula">a₀ = g·<span class="fn">tan</span>θ <span class="fn">时</span> f = 0<span class="fn">（换向）</span></span>
+          <div class="eq-line">相对静止条件：</div>
+          <span class="eq-formula">f ≤ μ F<sub>N</sub></span>
+        </div>
+      </div>
+      <div class="chart-row">
+        <canvas id="chartN"></canvas>
+        <div class="chart-eq">
+          <div class="eq-title" style="color:var(--cyan)"><span class="pq">F</span><sub>N</sub> — <span class="pq">a</span> 关系</div>
+          <div class="eq-line">随 a 线性增大：</div>
+          <span class="eq-formula">F<sub>N</sub> = m(g <span class="fn">cos</span>θ + a <span class="fn">sin</span>θ)</span>
+          <div class="eq-line">纵截距：</div>
+          <span class="eq-formula">mg <span class="fn">cos</span>θ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const m=1, g=10, L=6, bs=0.6, d=3.0, depth=2.2;
+  let theta=30, mu=0.8, a=0, playing=false, tAnim=0;
+  let phi=-0.45, psi=0.30, dragging=false, lastX=0, lastY=0;
+
+  const scene=document.getElementById('scene'), ctx=scene.getContext('2d');
+  const cF=document.getElementById('chartF'), cN=document.getElementById('chartN');
+  const el=id=>document.getElementById(id);
+  // 物理量字体：斜体新罗马；下标与单位：正体
+  const Fphys=s=>'italic '+s+'px "Times New Roman", Times, serif';
+  const Fsub =s=>'normal '+s+'px "Times New Roman", Times, serif';
+  const Funit=s=>s+'px "Times New Roman", Times, serif';
+  // 混合字体文本：parts=[{t:文本,f:font,dy?:基线偏移}]，align=left|center|right
+  function drawMixed(c,parts,x,y,align){
+    let total=0;parts.forEach(p=>{c.font=p.f;total+=c.measureText(p.t).width;});
+    let cx=align==='right'?x-total:(align==='center'?x-total/2:x);
+    parts.forEach(p=>{c.font=p.f;c.fillText(p.t,cx,y+(p.dy||0));cx+=c.measureText(p.t).width;});
+  }
+
+  function fit(canvas){
+    const dpr=window.devicePixelRatio||1;
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+      canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    }
+    const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+    return {w,h};
+  }
+  function th(){return theta*Math.PI/180;}
+
+  function phys(aval){
+    const T=th(), sT=Math.sin(T), cT=Math.cos(T);
+    const Fn=m*(g*cT+aval*sT);
+    const fSigned=m*(g*sT-aval*cT);
+    const fabs=Math.abs(fSigned);
+    const aZero=g*Math.tan(T);
+    const lim=mu*Fn;
+    const attached=fabs<=lim+1e-9;
+    // 滑动临界：a>aZero 时 f=m(a cosθ-g sinθ)=mu*m(g cosθ+a sinθ)
+    const denom=cT-mu*sT;
+    const aMax=denom>1e-6 ? g*(sT+mu*cT)/denom : Infinity;
+    // a<aZero 时向下滑临界（一般为负，取0）
+    const aMin=Math.max(0, g*(sT-mu*cT)/(cT+mu*sT));
+    return {Fn,fSigned,fabs,aZero,aMax,aMin,lim,attached,T,sT,cT};
+  }
+
+  function blockGeom(p){
+    const t={x:p.cT,y:p.sT}, n={x:-p.sT,y:p.cT};
+    const base={x:d*p.cT, y:d*p.sT};
+    const bl={x:base.x-t.x*bs/2, y:base.y-t.y*bs/2};
+    const br={x:base.x+t.x*bs/2, y:base.y+t.y*bs/2};
+    const tr={x:br.x+n.x*bs, y:br.y+n.y*bs};
+    const tl={x:bl.x+n.x*bs, y:bl.y+n.y*bs};
+    const c={x:base.x+n.x*bs/2, y:base.y+n.y*bs/2};
+    return {t,n,base,bl,br,tr,tl,c};
+  }
+
+  function project(p, cx, cy, sc){
+    const x1=p.x*Math.cos(phi)+p.z*Math.sin(phi);
+    const z1=-p.x*Math.sin(phi)+p.z*Math.cos(phi);
+    const y2=p.y*Math.cos(psi)-z1*Math.sin(psi);
+    const z2=p.y*Math.sin(psi)+z1*Math.cos(psi);
+    return {x:cx+x1*sc, y:cy-y2*sc, z:z2};
+  }
+
+  function arrow2(c,x1,y1,x2,y2,color,w,head){
+    c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.lineCap='round';
+    c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+    const ang=Math.atan2(y2-y1,x2-x1);
+    c.beginPath();c.moveTo(x2,y2);
+    c.lineTo(x2-head*Math.cos(ang-0.5),y2-head*Math.sin(ang-0.5));
+    c.lineTo(x2-head*Math.cos(ang+0.5),y2-head*Math.sin(ang+0.5));
+    c.closePath();c.fill();
+  }
+
+  function drawScene(){
+    const {w,h}=fit(scene);const c=ctx;
+    c.clearRect(0,0,w,h);
+    const cx=w*0.15, cy=h*0.74, sc=Math.min(w/13,h/8.2);
+    const p=phys(a), bg=blockGeom(p), H=L*Math.tan(p.T);
+
+    // 地面网格（斜面体向左运动，网格相对向右平移）
+    const shift=(tAnim*tAnim*0.12)%1;
+    c.strokeStyle='#26423d';c.lineWidth=1;
+    for(let gx=-8;gx<=10;gx++){
+      const x=gx+shift;
+      const a1=project({x:x,y:0,z:-4},cx,cy,sc), a2=project({x:x,y:0,z:4},cx,cy,sc);
+      c.beginPath();c.moveTo(a1.x,a1.y);c.lineTo(a2.x,a2.y);c.stroke();
+    }
+    for(let gz=-4;gz<=4;gz++){
+      const a1=project({x:-8,y:0,z:gz},cx,cy,sc), a2=project({x:10,y:0,z:gz},cx,cy,sc);
+      c.beginPath();c.moveTo(a1.x,a1.y);c.lineTo(a2.x,a2.y);c.stroke();
+    }
+
+    // 三棱柱斜面体
+    const A={x:0,y:0},B={x:L,y:0},C={x:L,y:H};
+    const zf=depth/2, zb=-depth/2;
+    const faces=[
+      {pts:[{...A,z:zf},{...B,z:zf},{...C,z:zf}],col:'rgba(242,148,168,0.30)'},
+      {pts:[{...A,z:zb},{...B,z:zb},{...C,z:zb}],col:'rgba(242,148,168,0.16)'},
+      {pts:[{...A,z:zf},{...C,z:zf},{...C,z:zb},{...A,z:zb}],col:'rgba(247,214,96,0.34)'},
+      {pts:[{...A,z:zf},{...B,z:zf},{...B,z:zb},{...A,z:zb}],col:'rgba(120,214,214,0.18)'},
+      {pts:[{...B,z:zf},{...C,z:zf},{...C,z:zb},{...B,z:zb}],col:'rgba(245,176,110,0.22)'}
+    ];
+    faces.map(f=>{const pr=f.pts.map(q=>project(q,cx,cy,sc));
+      return {pr,col:f.col,depth:pr.reduce((s,q)=>s+q.z,0)/pr.length};})
+      .sort((x,y)=>x.depth-y.depth).forEach(f=>{
+        c.fillStyle=f.col;c.strokeStyle='rgba(238,240,232,0.55)';c.lineWidth=1.5;
+        c.beginPath();c.moveTo(f.pr[0].x,f.pr[0].y);
+        f.pr.slice(1).forEach(q=>c.lineTo(q.x,q.y));c.closePath();c.fill();c.stroke();
+      });
+
+    // 倾角标注：用投影后的真实屏幕角度画完整圆弧
+    const A0p=project({x:0,y:0,z:zf},cx,cy,sc);
+    const dirX=project({x:1.4,y:0,z:zf},cx,cy,sc);
+    const dirS=project({x:1.4,y:1.4*Math.tan(p.T),z:zf},cx,cy,sc);
+    const angX=Math.atan2(dirX.y-A0p.y,dirX.x-A0p.x);
+    const angS=Math.atan2(dirS.y-A0p.y,dirS.x-A0p.x);
+    const arcR=24;
+    c.strokeStyle='#78d6d6';c.lineWidth=2;
+    c.beginPath();c.arc(A0p.x,A0p.y,arcR,Math.min(angX,angS),Math.max(angX,angS));c.stroke();
+    const angM=(angX+angS)/2;
+    c.fillStyle='#78d6d6';c.font=Fphys(16);
+    c.fillText('θ',A0p.x+Math.cos(angM)*(arcR+12),A0p.y+Math.sin(angM)*(arcR+12)+5);
+
+    // 物块：立体立方体，放在斜面中间（截面 bl,br,tr,tl 沿 z 方向拉伸成体）
+    const zFront=bs/2, zBack=-bs/2;
+    const P=(q,z)=>project({x:q.x,y:q.y,z:z},cx,cy,sc);
+    const corner=[
+      {k:'blF',p:P(bg.bl,zFront)},{k:'brF',p:P(bg.br,zFront)},
+      {k:'trF',p:P(bg.tr,zFront)},{k:'tlF',p:P(bg.tl,zFront)},
+      {k:'blB',p:P(bg.bl,zBack)},{k:'brB',p:P(bg.br,zBack)},
+      {k:'trB',p:P(bg.tr,zBack)},{k:'tlB',p:P(bg.tl,zBack)}
+    ];
+    const cfaces=[
+      {pts:['blF','brF','trF','tlF'],col:'rgba(245,176,110,0.98)'},
+      {pts:['blB','brB','trB','tlB'],col:'rgba(170,112,64,0.95)'},
+      {pts:['blB','brB','brF','blF'],col:'rgba(198,134,76,0.96)'},
+      {pts:['brB','trB','trF','brF'],col:'rgba(214,150,88,0.96)'},
+      {pts:['tlB','trB','trF','tlF'],col:'rgba(255,208,150,0.98)'},
+      {pts:['blB','tlB','tlF','blF'],col:'rgba(182,120,70,0.96)'}
+    ];
+    const cmap={};corner.forEach(v=>cmap[v.k]=v.p);
+    cfaces.map(f=>{const pr=f.pts.map(k=>cmap[k]);
+      return {pr,col:f.col,depth:pr.reduce((s,q)=>s+q.z,0)/pr.length};})
+      .sort((x,y)=>x.depth-y.depth).forEach(f=>{
+        c.fillStyle=f.col;c.strokeStyle='#eef0e8';c.lineWidth=1.4;
+        c.beginPath();c.moveTo(f.pr[0].x,f.pr[0].y);
+        f.pr.slice(1).forEach(q=>c.lineTo(q.x,q.y));c.closePath();c.fill();c.stroke();
+      });
+    const cp=P(bg.c,zFront);
+    c.fillStyle='#1a2420';c.font=Fphys(13);c.textAlign='center';
+    c.fillText('m',cp.x,cp.y+4);c.textAlign='left';
+
+    // 力矢量（2D 示意，长度按大小缩放）
+    const scF=5.2;
+    // 重力 mg 竖直向下
+    arrow2(c,cp.x,cp.y,cp.x,cp.y+m*g*scF,'#f294a8',3,11);
+    c.fillStyle='#f294a8';c.font=Fphys(14);c.fillText('mg',cp.x+8,cp.y+m*g*scF-4);
+    // 支持力 FN 垂直斜面向外
+    {
+      const e=project({x:bg.c.x+bg.n.x,y:bg.c.y+bg.n.y,z:zFront},cx,cy,sc);
+      let vdx=e.x-cp.x, vdy=e.y-cp.y, vdl=Math.hypot(vdx,vdy)||1;
+      const nl=p.Fn*scF;
+      arrow2(c,cp.x,cp.y,cp.x+vdx/vdl*nl,cp.y+vdy/vdl*nl,'#96d68c',3,11);
+      const fx=cp.x+vdx/vdl*nl+6, fy=cp.y+vdy/vdl*nl;
+      c.fillStyle='#96d68c';drawMixed(c,[{t:'F',f:Fphys(14)},{t:'N',f:Fsub(10),dy:3}],fx,fy,'left');
+    }
+    // 摩擦力 f 沿斜面（方向随符号变化）
+    if(p.fabs>0.02){
+      const sgn=Math.sign(p.fSigned);
+      const e=project({x:bg.c.x+bg.t.x*sgn,y:bg.c.y+bg.t.y*sgn,z:zFront},cx,cy,sc);
+      let vdx=e.x-cp.x, vdy=e.y-cp.y, vdl=Math.hypot(vdx,vdy)||1;
+      const fl=Math.min(p.fabs*scF, 90);
+      arrow2(c,cp.x,cp.y,cp.x+vdx/vdl*fl,cp.y+vdy/vdl*fl,'#5aa9ff',3,11);
+      c.fillStyle='#5aa9ff';c.font=Fphys(14);c.fillText('f',cp.x+vdx/vdl*fl+6,cp.y+vdy/vdl*fl);
+    }
+
+    // 水平推力 F（斜面体右侧，向左）
+    {
+      const ymid=H*0.45;
+      const st=project({x:L+0.9,y:ymid,z:0},cx,cy,sc);
+      const flen=16+(a/40)*64;
+      arrow2(c,st.x,st.y,st.x-flen,st.y,'#f294a8',3,11);
+      c.fillStyle='#f294a8';c.font=Fphys(14);c.fillText('F',st.x+8,st.y-6);
+    }
+    // 加速度 a（向左，长度随 a 变化）
+    {
+      const base=project({x:L+0.4,y:-0.35,z:0},cx,cy,sc);
+      const alen=14+(a/40)*96;
+      arrow2(c,base.x,base.y,base.x-alen,base.y,'#78d6d6',3,Math.min(12,alen*0.5));
+      c.fillStyle='#78d6d6';c.font=Fphys(14);c.fillText('a',base.x-alen-16,base.y-6);
+    }
+    drawVec(c,w,h);
+  }
+
+  function drawChart(canvas,type){
+    const {w,h}=fit(canvas),c=canvas.getContext('2d');
+    c.clearRect(0,0,w,h);
+    const ml=54,mr=16,mt=22,mb=34, pw=w-ml-mr, ph=h-mt-mb;
+    const amax=40;
+    const vmin=type==='f'?-30:0, vmax=type==='f'?10:32;
+    const X=x=>ml+x/amax*pw, Y=y=>mt+ph-(y-vmin)/(vmax-vmin)*ph;
+    const valOf=av=>{const q=phys(av);return type==='f'?q.fSigned:q.Fn;};
+    const col=type==='f'?'#5aa9ff':'#78d6d6';
+
+    // 网格与刻度
+    c.strokeStyle='#26423d';c.lineWidth=1;c.font='12px sans-serif';c.fillStyle='#a9bcb4';
+    for(let i=0;i<=4;i++){
+      const yv=vmin+(vmax-vmin)*i/4, yy=Y(yv);
+      const zero=Math.abs(yv)<1e-9;
+      c.strokeStyle=zero?'rgba(238,240,232,0.45)':'#26423d';
+      c.lineWidth=zero?1.5:1;
+      c.beginPath();c.moveTo(ml,yy);c.lineTo(w-mr,yy);c.stroke();
+      c.textAlign='right';c.fillText(yv.toFixed(0),ml-8,yy+4);
+    }
+    c.strokeStyle='#26423d';c.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const xv=amax*i/4, xx=X(xv);
+      c.beginPath();c.moveTo(xx,mt);c.lineTo(xx,mt+ph);c.stroke();
+      c.textAlign='center';c.fillText(xv.toFixed(0),xx,Y(0)+16);
+    }
+    // 坐标轴箭头：横轴上移到 y=0（f=0）处
+    const yAxis=Y(0);
+    arrow2(c, ml, mt+ph, ml, mt-6, '#eef0e8', 2, 8);
+    arrow2(c, ml, yAxis, w-mr+6, yAxis, '#eef0e8', 2, 8);
+    c.textAlign='left';c.fillStyle='#eef0e8';
+    if(type==='f'){
+      drawMixed(c,[{t:'f',f:Fphys(14)},{t:' / N',f:Funit(14)}],ml+4,mt+14,'left');
+    }else{
+      drawMixed(c,[{t:'F',f:Fphys(14)},{t:'N',f:Fsub(10),dy:3},{t:' / N',f:Funit(14)}],ml+4,mt+14,'left');
+    }
+    drawMixed(c,[{t:'a',f:Fphys(14)},{t:' / (m/s²)',f:Funit(14)}],w-mr,Y(0)+32,'right');
+
+    const p=phys(a);
+    // 换向点 a0（青虚线）
+    const x0=X(Math.min(p.aZero,amax));
+    c.setLineDash([5,4]);c.strokeStyle='#78d6d6';c.lineWidth=1.5;
+    c.beginPath();c.moveTo(x0,mt);c.lineTo(x0,mt+ph);c.stroke();
+    c.fillStyle='#78d6d6';c.textAlign='center';
+    drawMixed(c,[{t:'a',f:Fphys(12)},{t:'0',f:Fsub(9),dy:2},{t:'='+p.aZero.toFixed(1),f:Funit(12)}],x0,Y(0)-8,'center');
+    if(type==='f'){
+      c.fillStyle='#5aa9ff';c.textAlign='right';
+      drawMixed(c,[{t:'f',f:Fphys(12)},{t:'=0 ↓变负、方向改变',f:'12px sans-serif'}],w-mr-4,Y(0)-6,'right');
+    }
+    // 滑动临界 aMax（粉虚线）
+    if(p.aMax<amax){
+      const xm=X(p.aMax);
+      c.setLineDash([5,4]);c.strokeStyle='#f294a8';c.lineWidth=1.5;
+      c.beginPath();c.moveTo(xm,mt);c.lineTo(xm,mt+ph);c.stroke();
+      c.fillStyle='#f294a8';c.textAlign='center';
+      drawMixed(c,[{t:'a',f:Fphys(12)},{t:'m',f:Fsub(9),dy:3},{t:'='+p.aMax.toFixed(1),f:Funit(12)}],xm,mt+26,'center');
+    }
+    c.setLineDash([]);
+
+    // 淡色完整函数曲线
+    c.strokeStyle=type==='f'?'rgba(90,169,255,0.14)':'rgba(120,214,214,0.14)';
+    c.lineWidth=2;c.beginPath();
+    for(let av=0;av<=amax+1e-6;av+=0.08){
+      const xx=X(av), yy=Y(valOf(av));
+      if(av<1e-9)c.moveTo(xx,yy);else c.lineTo(xx,yy);
+    }
+    c.stroke();
+
+    // 高亮曲线（随 a 同步生长）
+    c.strokeStyle=col;c.lineWidth=3;c.beginPath();
+    let first=true;
+    for(let av=0;av<=a+1e-6;av+=0.08){
+      const xx=X(av), yy=Y(valOf(av));
+      if(first){c.moveTo(xx,yy);first=false;}else c.lineTo(xx,yy);
+    }
+    if(a>0.005){const xx=X(a), yy=Y(valOf(a));c.lineTo(xx,yy);}
+    c.stroke();
+
+    // 当前点
+    const px=X(a), py=Y(valOf(a));
+    c.strokeStyle='rgba(238,240,232,0.4)';c.lineWidth=1;c.setLineDash([3,3]);
+    c.beginPath();c.moveTo(px,Y(0));c.lineTo(px,py);c.stroke();c.setLineDash([]);
+    c.fillStyle=col;c.beginPath();c.arc(px,py,6,0,7);c.fill();
+    c.strokeStyle='#0d1a19';c.lineWidth=2;c.stroke();
+  }
+
+  // ===== 三力合成矢量四边形（叠加在场景右上方，只示意不标数据）=====
+  function drawVec(c,w,h){
+    const p=phys(a), mg=m*g;
+    const Fg={x:0,y:-mg};
+    const FN={x:-p.Fn*p.sT,y:p.Fn*p.cT};
+    const Ff={x:p.fSigned*p.cT,y:p.fSigned*p.sT};
+    const P0={x:0,y:0};
+    const P1={x:Fg.x,y:Fg.y};
+    const P2={x:P1.x+FN.x,y:P1.y+FN.y};
+    const P3={x:P2.x+Ff.x,y:P2.y+Ff.y};
+    const R={x:-m*a,y:0};
+    // 场景右上方区域映射
+    const bx=w*0.54, by=h*0.05, bw=w*0.44, bh=h*0.6;
+    const XMIN=-46,XMAX=10,YMIN=-30,YMAX=18;
+    const sc=Math.min(bw/(XMAX-XMIN),bh/(YMAX-YMIN));
+    const S=q=>({x:bx+(q.x-XMIN)*sc, y:by+(YMAX-q.y)*sc});
+    const Q0=S(P0),Q1=S(P1),Q2=S(P2),Q3=S(P3),QR=S(R);
+    // 淡坐标参考线
+    c.lineWidth=1;c.strokeStyle='rgba(238,240,232,0.16)';
+    const hL=S({x:XMIN,y:0}),hR=S({x:XMAX,y:0});
+    c.beginPath();c.moveTo(hL.x,hL.y);c.lineTo(hR.x,hR.y);c.stroke();
+    const vT=S({x:0,y:YMAX}),vB=S({x:0,y:YMIN});
+    c.beginPath();c.moveTo(vT.x,vT.y);c.lineTo(vB.x,vB.y);c.stroke();
+    // 三个力始终完整显示，动态由 a 驱动（播放时 a 从 0 增大）
+    function vec(A,B,col,label,ox,oy){
+      arrow2(c,A.x,A.y,B.x,B.y,col,3,12);
+      c.fillStyle=col;c.font=Fphys(14);c.textAlign='left';
+      const lx=(A.x+B.x)/2+ox, ly=(A.y+B.y)/2+oy;
+      if(label==='FN'){
+        drawMixed(c,[{t:'F',f:Fphys(14)},{t:'N',f:Fsub(10),dy:4}],lx,ly,'left');
+      }else{
+        c.font=Fphys(14);c.fillText(label,lx,ly);
+      }
+    }
+    vec(Q0,Q1,'#f294a8','mg',10,-4);            // 重力恒力：长度恒定
+    vec(Q1,Q2,'#96d68c','FN',8,-6);             // 支持力（N 为下标）
+    vec(Q2,Q3,'#5aa9ff','f',8,-6);              // 摩擦力：a=0 时沿斜面向上
+    // 合力 = 三力首尾相接后，从起点 Q0 指向终点 Q3 的闭合边，随 a 由 0 增大
+    if(a>0.02){
+      c.setLineDash([5,4]);c.strokeStyle='rgba(247,214,96,0.5)';c.lineWidth=1.4;
+      c.beginPath();c.moveTo(Q0.x,Q0.y);c.lineTo(Q3.x,Q3.y);c.stroke();c.setLineDash([]);
+      vec(Q0,Q3,'#f7d660','ma',-26,20);
+    }
+    // 顶点（三力链的起点、各连接点、终点）
+    [Q0,Q1,Q2,Q3].forEach(q=>{
+      c.fillStyle='#eef0e8';c.beginPath();c.arc(q.x,q.y,3,0,7);c.fill();
+    });
+    c.textAlign='left';
+  }
+
+  function updateReadout(){
+    el('valA').textContent=a.toFixed(1);
+    el('valT').textContent=theta+'°';
+    el('valMu').textContent=mu.toFixed(2);
+    el('sliderA').value=a;
+  }
+
+  function loop(){
+    if(playing){
+      tAnim+=0.016;
+      a=Math.min(40,(tAnim*6)%40);
+      updateReadout();
+    }
+    drawScene();drawChart(cF,'f');drawChart(cN,'N');
+    requestAnimationFrame(loop);
+  }
+
+  el('play').onclick=function(){
+    playing=!playing;
+    this.textContent=playing?'❚❚ 暂停':'▶ 播放';
+    if(playing){tAnim=0;a=0;}
+  };
+  el('reset').onclick=function(){
+    playing=false;el('play').textContent='▶ 播放';tAnim=0;a=0;updateReadout();
+  };
+  el('sliderA').oninput=function(e){playing=false;el('play').textContent='▶ 播放';a=parseFloat(e.target.value);tAnim=0;updateReadout();};
+  el('sliderT').oninput=function(e){theta=parseInt(e.target.value);updateReadout();};
+  el('sliderMu').oninput=function(e){mu=parseFloat(e.target.value);updateReadout();};
+
+  scene.addEventListener('mousedown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
+  window.addEventListener('mouseup',()=>dragging=false);
+  window.addEventListener('mousemove',e=>{
+    if(!dragging)return;
+    phi+=(e.clientX-lastX)*0.008;
+    psi=Math.max(-0.2,Math.min(0.8,psi+(e.clientY-lastY)*0.006));
+    lastX=e.clientX;lastY=e.clientY;
+  });
+
+  updateReadout();loop();
+})();
+</script>
+</body>
+</html>
