@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模拟气体压强产生机理 · 豆粒碰秤盘</title>
+<style>
+:root{
+  --ink:#1b2738; --sub:#5a6678; --line:#d7deea; --bg:#f5f7fb;
+  --panel:#ffffff; --accent:#2f6fd0; --card:#eef3fb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  -webkit-user-select:none;user-select:none}
+input{user-select:text}
+header{padding:14px 20px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px;font-weight:700}
+.sub{margin:6px 0 0;color:var(--sub);font-size:13px;line-height:1.55}
+.sub b{color:var(--accent);font-weight:600}
+.wrap{display:grid;grid-template-columns:1fr 310px;gap:14px;padding:14px;max-width:1400px;margin:0 auto}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+canvas{display:block;width:100%;height:auto;border-radius:6px;background:#fbfcfe}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;
+  max-height:calc(100vh - 110px);overflow-y:auto}
+.grp{padding:0 0 12px;margin:0 0 12px;border-bottom:1px dashed var(--line)}
+.grp:last-child{border-bottom:none;margin-bottom:0}
+.grp h3{margin:0 0 10px;font-size:13px;color:var(--accent);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin:9px 0 3px}
+.row label{color:var(--sub)}
+.row .val{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;
+  background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.checks{display:grid;gap:6px;font-size:12px;color:var(--sub)}
+.checks label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.readout{background:var(--card);border-radius:8px;padding:10px;font-size:12px;line-height:1.8}
+.readout b{font-variant-numeric:tabular-nums;color:var(--accent);font-size:13px}
+.legend{font-size:11px;color:var(--sub);line-height:1.8;margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.note{margin:0 14px 14px;padding:12px 14px;background:#fffbe8;border:1px solid #f0e3a8;
+  border-radius:8px;color:#6b5a20;font-size:12px;line-height:1.75}
+.note b{color:#8a6b12}
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr;padding:8px;gap:8px}
+  .panel{max-height:none}
+  .note{margin:0 8px 8px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>模拟气体压强产生机理 · 豆粒碰秤盘</h1>
+  <p class="sub">  教材图 4-4 的物理仿真：单颗豆粒的碰撞是<b>间断、短暂</b>的冲量，大量豆粒频繁碰撞就形成<b>持续、均匀</b>的压力。<br>
+  点「播放」后容器倾倒、豆粒撒出；暂停冻结画面，重置回到直立。<br>
+  核心关系：<b>v = √(2gh)</b>，<b>Δp = m(v前 + v后) = m·v前(1+e)</b>，<b>F̄ = ΣΔp / Δt</b>，<b>p = F̄ / A</b></p>
+</header>
+
+<div class="wrap">
+  <div class="stage"><canvas id="cv" width="1000" height="640"></canvas></div>
+
+  <div class="panel">
+    <div class="grp">
+      <h3>实验参数</h3>
+      <div class="row"><label>投放速率 n（粒/秒）</label><span class="val" id="rateVal">12</span></div>
+      <input type="range" id="rate" min="1" max="120" step="1" value="12">
+      <div class="row"><label>下落高度 h（cm）</label><span class="val" id="heightVal">25</span></div>
+      <input type="range" id="height" min="5" max="40" step="1" value="25">
+      <div class="row"><label>单粒质量 m（g）</label><span class="val" id="massVal">2.0</span></div>
+      <input type="range" id="mass" min="0.5" max="5" step="0.1" value="2">
+      <div class="row"><label>恢复系数 e（弹性）</label><span class="val" id="restVal">0.45</span></div>
+      <input type="range" id="rest" min="0" max="0.9" step="0.05" value="0.45">
+      <div class="row"><label>受力面积 A（cm²）</label><span class="val" id="areaVal">100</span></div>
+      <input type="range" id="area" min="50" max="200" step="10" value="100">
+      <div class="presets">
+        <button id="p1">单颗稀疏</button>
+        <button id="p2">适量碰撞</button>
+        <button id="p3">大量密集</button>
+        <button id="one" class="primary">投一颗</button>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h3>显示选项</h3>
+      <div class="checks">
+        <label><input type="checkbox" id="showPulse" checked>受力脉冲时间序列</label>
+        <label><input type="checkbox" id="showForce" checked>每粒碰撞的冲量标注</label>
+        <label><input type="checkbox" id="showGuides" checked>高度与速度辅助线</label>
+      </div>
+    </div>
+
+    <div class="grp">
+      <h3>播放控制</h3>
+      <div class="presets">
+        <button id="toggle" class="primary">播放</button>
+        <button id="reset">重置</button>
+      </div>
+    </div>
+
+    <div class="grp" style="border:none;margin:0;padding:0">
+      <h3>实时读数</h3>
+      <div class="readout" id="readout"></div>
+      <div class="legend">
+        <span class="dot" style="background:#b8863b"></span>豆粒
+        <span class="dot" style="background:#d94b4b"></span>秤盘指针（示数）
+        <span class="dot" style="background:#2f6fd0"></span>单次碰撞脉冲
+        <span class="dot" style="background:#e08a2e"></span>1 秒滑动平均 F̄
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>教学类比（模型与真实气体的对应）</b>：下落高度 h 决定碰撞速度 v，类比<b>温度 T</b>（分子平均动能）；投放速率 n 类比<b>分子数密度</b>；
+  秤盘受到的平均压力 F̄ = ΣΔp/Δt 类比器壁受到的压力，除以面积得<b>压强 p = F̄/A</b>。
+  把 n 调小看指针剧烈抖动（单次碰撞可分辨），再调大看指针稳定（统计平均）——这正是"单个分子碰撞间断、大量分子整体连续"的含义。
+  读数为本模型的量级，用于展示统计规律，不代表真实气体压强的数值。
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ========== 物理参数与标度（所有物理量集中定义，DOM 只做显示） ========== */
+const P = {
+  rate: 12,          // 投放速率，粒/秒（类比分子数密度 n）
+  height: 25,        // 杯口到秤盘的高度，cm（决定碰撞速度，类比温度 T）
+  mass: 2.0,         // 单粒质量，g
+  restitution: 0.45, // 恢复系数 e，0~1（碰撞后速率 = e × 碰前速率）
+  area: 100,         // 秤盘受力面积，cm²
+  speed: 1,          // 动画速度倍率
+  playing: false,    // 默认暂停：打开页面先看到静止装置，点"播放"才开始
+  showPulse: true,
+  showForce: true,
+  showGuides: true,
+  t: 0               // 仿真时间，s
+};
+const G = 9.8;                 // 重力加速度，m/s²
+const PX_PER_CM = 5;           // 长度标度：1 cm → 5 px
+const PX_PER_M = PX_PER_CM*100;// 1 m → 500 px
+const PAN_Y = 268;             // 秤盘上表面在画布中的 y（px）
+const PAN_L = 392, PAN_R = 608;// 秤盘左右边界（px），豆粒落在此区间才撞击秤盘
+const CONTACT_DT = 0.01;       // 单次碰撞等效接触时间，s（用于显示瞬时冲击力）
+const WINDOW = 1.0;            // 滑动统计窗口，s
+const FMAX = 1.25;             // 表盘满量程，N
+const HIST = 6.0;              // 脉冲图显示时长，s
+const TILT_IDLE = -0.05;       // 容器静止时的倾角，rad（接近直立）
+const TILT_POUR = -0.62;       // 倾倒到位时的倾角，rad（约 -35°）
+const POUR_TIME = 1.2;         // 倾倒动作持续时间，s
+const POUR_START = 0.18;       // 倾角超过此比例后豆粒才开始撒出
+const CUP_X = 553;             // 容器中心 x：使倾倒到位的杯口低侧正对秤盘中心(500)
+const CUP_DY = 16;             // 容器中心相对杯口基准的下移量(px)：使杯口低侧恰在 h 标尺起点
+
+/* ========== 状态 ========== */
+let beans = [];                // 豆粒数组：{x,y,vx,vy,r,bounces}
+let impulses = [];             // 冲量记录：{t, dp, force}
+let pulseBins = [];            // 脉冲图分箱：{t, force}
+let spawnAcc = 0;              // 投放累积器（粒）
+let displayF = 0;              // 平滑后的表盘示数，N
+let lastHitDp = 0;             // 最近一次碰撞冲量，N·s
+let hitsInWindow = 0;          // 最近 1 秒碰撞次数
+let simTime = 0;               // 仿真时间（受 speed 影响），s
+let pour = 0;                  // 倾倒进度 0→1（由播放驱动，暂停时冻结）
+
+/* ========== 画布与 DPR ========== */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const CSS_W = 1000, CSS_H = 640;
+const DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+cv.width = CSS_W*DPR; cv.height = CSS_H*DPR;
+ctx.setTransform(DPR,0,0,DPR,0,0);
+
+/* ========== 工具函数 ========== */
+function cupY(){ return PAN_Y - P.height*PX_PER_CM; }          // 杯口基准 y（px）= 标尺 h 的起点
+function currentTilt(){ return TILT_IDLE + (TILT_POUR-TILT_IDLE)*pour; }
+function impactSpeed(){ return Math.sqrt(2*G*P.height/100); }  // 碰撞前速率 v=√(2gh)，m/s
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+/* 杯口低侧边缘的世界坐标（随倾倒角旋转）。
+ * 杯子局部坐标：中心 (CUP_X, cy+CUP_DY)，杯口左端 (-34,-44)、右端 (34,-44)。
+ * 倾倒角 tilt 为负（向左倒），低侧为左端；旋转后：
+ *   x' = x·cos - y·sin,  y' = x·sin + y·cos  （canvas y 轴向下）
+ * 倾倒到位(tilt=TILT_POUR)时，该点正好在 x≈500（秤盘中心）、y≈cupY()（标尺起点）。 */
+function cupLip(tilt){
+  const cy=cupY(), c=Math.cos(tilt), s=Math.sin(tilt);
+  const lx=-34, ly=-44;                 // 杯口低侧在杯子局部坐标中的位置
+  return {
+    x: CUP_X + lx*c - ly*s,
+    y: cy + CUP_DY + lx*s + ly*c
+  };
+}
+
+/* 生成一颗豆粒：从倾倒后的杯口低侧边缘撒出（不是杯底）。 */
+function spawnBean(){
+  const tilt=currentTilt();
+  const lip=cupLip(tilt);
+  beans.push({
+    x: lip.x + (Math.random()-0.5)*22,
+    y: lip.y + Math.random()*5,
+    vx: Math.sin(tilt)*0.14 + (Math.random()-0.5)*0.06, // 沿倾倒方向的初速，m/s
+    vy: 0,                              // m/s，向下为正
+    r: 3.2 + Math.random()*0.8,         // px
+    bounces: 0
+  });
+}
+
+/* 碰撞：Δp = m(v前 + v后)，反弹后动量反向，故是两者之和（关键公式） */
+function collide(b){
+  const vBefore = Math.max(0, b.vy);                 // m/s，碰前法向速率
+  const vAfter = P.restitution*vBefore;              // m/s，碰后法向速率（向上）
+  const dp = (P.mass/1000)*(vBefore+vAfter);         // N·s，冲量
+  b.y = PAN_Y - b.r;                                 // 修正穿透
+  b.vy = -vAfter;                                    // 反弹
+  b.vx = (Math.random()-0.5)*0.5;                    // 横向散开，最终飞出秤盘
+  b.bounces++;
+  impulses.push({t:simTime, dp:dp, force:dp/CONTACT_DT});
+  lastHitDp = dp;
+  return b.bounces<=3 && b.x>PAN_L-8 && b.x<PAN_R+8; // 最多反弹 3 次或飞出盘外即移除
+}
+
+/* ========== 物理推进（只算物理，不画画） ========== */
+function physics(dt){
+  const step = dt*P.speed;
+  if(step<=0) return;
+  const sub = Math.max(1, Math.ceil(step/0.004));     // 子步：控制碰撞检测精度
+  const h = step/sub;
+
+  for(let s=0;s<sub;s++){
+    simTime += h;
+    // 倾倒动作：播放驱动，1.2 s 内从直立转到倾倒角；暂停时 physics 不跑故冻结
+    if(pour<1) pour = Math.min(1, pour + h/POUR_TIME);
+    // 投放：倾倒超过起始比例后豆粒才从杯口撒出（按泊松过程近似）
+    if(pour>POUR_START){
+      spawnAcc += P.rate*h;
+      while(spawnAcc>=1){ spawnBean(); spawnAcc-=1; }
+    }
+
+    for(let i=beans.length-1;i>=0;i--){
+      const b = beans[i];
+      const prevBottom = b.y + b.r;
+      // 恒定加速度的精确位移更新：y += vy*dt + 0.5*g*dt²
+      b.y += b.vy*PX_PER_M*h + 0.5*G*PX_PER_M*h*h;
+      b.vy += G*h;
+      b.x += b.vx*PX_PER_M*h;
+      // 跨越盘面且向下运动时才判定碰撞，避免穿透与重复碰撞
+      if(b.vy>0 && prevBottom<PAN_Y && b.y+b.r>=PAN_Y && b.x>PAN_L-6 && b.x<PAN_R+6){
+        if(!collide(b)) beans.splice(i,1);
+        continue;
+      }
+      if(b.y>CSS_H+20 || b.x<0 || b.x>CSS_W || b.bounces>3){
+        beans.splice(i,1);
+      }
+    }
+
+    // 滑动窗口统计：1 秒内总冲量 / 时间 = 平均压力
+    // 放在子步内、用时间常数做平滑，使读数与帧率无关（快速推进也能收敛）
+    while(impulses.length && simTime-impulses[0].t>WINDOW) impulses.shift();
+    let sum=0; for(const it of impulses) sum+=it.dp;
+    const avgF = sum/WINDOW;                          // N，F̄ = ΣΔp/Δt
+    hitsInWindow = impulses.length;
+    const alpha = 1-Math.exp(-h/0.18);                // 表针响应时间常数 0.18 s
+    displayF += (avgF-displayF)*alpha;                // 平滑表针，保留离散碰撞引起的抖动
+  }
+
+  // 脉冲图分箱：每 0.02 s 一格，取格内最大单次冲击力
+  while(pulseBins.length && simTime-pulseBins[0].t>HIST) pulseBins.shift();
+  if(impulses.length){
+    const last=impulses[impulses.length-1];
+    const binT=Math.floor(last.t/0.02)*0.02;
+    const tail=pulseBins[pulseBins.length-1];
+    if(tail && Math.abs(tail.t-binT)<1e-9) tail.force=Math.max(tail.force,last.force);
+    else pulseBins.push({t:binT,force:last.force});
+  }
+}
+
+/* ========== 绘图（只画画面，不改物理状态） ========== */
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+
+function drawCup(){
+  const cy=cupY();
+  const tilt = currentTilt();  // 当前倾角（播放后平滑增大）
+  ctx.save();
+  ctx.translate(CUP_X,cy+CUP_DY); ctx.rotate(tilt);  // 与 cupLip() 共用同一几何
+  // 杯体（局部坐标：上口 y=-44，底 y=2）
+  ctx.fillStyle='#e8edf4'; ctx.strokeStyle='#7c8aa0'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(-34,-44); ctx.lineTo(34,-44); ctx.lineTo(24,2); ctx.lineTo(-24,2); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // 杯中豆粒：倾倒前堆积，倾倒后保留一部分（持续倾倒，杯中仍有豆），仅示意不参与统计
+  const remain=Math.max(0.42,1-pour*0.9);
+  if(remain>0.02){
+    ctx.fillStyle='#b8863b';
+    const seed=[[-18,-6],[-6,-10],[7,-7],[18,-4],[-12,-18],[2,-20],[14,-16],[-22,-2]];
+    for(let i=0;i<Math.ceil(seed.length*remain);i++){
+      const p=seed[i]; ctx.beginPath(); ctx.arc(p[0],p[1],3.4,0,Math.PI*2); ctx.fill();
+    }
+  }
+  // 杯口边缘
+  ctx.strokeStyle='#b8c3d2'; ctx.beginPath(); ctx.moveTo(-36,-44); ctx.lineTo(36,-44); ctx.stroke();
+  ctx.restore();
+  // 杯口与下落高度标尺
+  if(P.showGuides){
+    ctx.strokeStyle='#9aa7ba'; ctx.setLineDash([5,5]); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(300,cy); ctx.lineTo(700,cy); ctx.moveTo(300,PAN_Y); ctx.lineTo(700,PAN_Y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle='#6b7b91'; ctx.beginPath();
+    ctx.moveTo(322,cy); ctx.lineTo(322,PAN_Y); ctx.moveTo(316,cy); ctx.lineTo(328,cy);
+    ctx.moveTo(316,PAN_Y); ctx.lineTo(328,PAN_Y); ctx.stroke();
+    ctx.fillStyle='#4a5a70'; ctx.font='12px system-ui';
+    ctx.fillText('h = '+P.height+' cm',286,(cy+PAN_Y)/2+4);
+    const v=impactSpeed();
+    ctx.fillText('v = √(2gh) = '+v.toFixed(2)+' m/s',286,(cy+PAN_Y)/2+22);
+  }
+}
+
+function drawBeans(){
+  for(const b of beans){
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    ctx.fillStyle='#b8863b'; ctx.fill();
+    ctx.strokeStyle='#8a6229'; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.x-b.r*0.3,b.y-b.r*0.3,b.r*0.28,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fill();
+    if(P.showForce && b.vy>0.7 && b.y>PAN_Y-46 && b.y<PAN_Y){
+      const v=(P.mass/1000)*b.vy*(1+P.restitution);
+      ctx.fillStyle='#a06b1d'; ctx.font='10px system-ui';
+      ctx.fillText('冲量 '+v.toFixed(3)+' N·s',b.x+8,b.y-4);
+    }
+  }
+}
+
+function drawScale(){
+  // 秤盘与支架
+  ctx.fillStyle='#d9e0ea'; ctx.strokeStyle='#6f7d90'; ctx.lineWidth=2;
+  roundRect(PAN_L,PAN_Y, PAN_R-PAN_L, 9, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#aeb9c8'; ctx.fillRect(492,PAN_Y+9,16,72);
+  // 秤体
+  ctx.fillStyle='#e4eaf2'; ctx.strokeStyle='#6f7d90';
+  roundRect(410,PAN_Y+80,180,150,14); ctx.fill(); ctx.stroke();
+  // 表盘
+  const cx=500, cy=PAN_Y+152, R=66;
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+  ctx.fillStyle='#ffffff'; ctx.fill(); ctx.strokeStyle='#5f6f85'; ctx.lineWidth=2; ctx.stroke();
+  // 刻度（-62° ~ +62° 相对竖直方向）
+  for(let i=0;i<=10;i++){
+    const a=(-62+i*12.4)*Math.PI/180;
+    const x1=cx+Math.sin(a)*(R-12), y1=cy-Math.cos(a)*(R-12);
+    const x2=cx+Math.sin(a)*(R-4),  y2=cy-Math.cos(a)*(R-4);
+    ctx.strokeStyle='#8a98ab'; ctx.lineWidth=i%5===0?2:1;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  const frac=clamp(displayF/FMAX,0,1);
+  ctx.fillStyle='#4a5a70'; ctx.font='11px system-ui'; ctx.textAlign='center';
+  ctx.fillText('0',cx-Math.sin(62*Math.PI/180)*(R-24),cy-Math.cos(62*Math.PI/180)*(R-24)+12);
+  ctx.fillText(FMAX.toFixed(1)+' N',cx+Math.sin(62*Math.PI/180)*(R-24),cy-Math.cos(62*Math.PI/180)*(R-24)+12);
+  ctx.textAlign='left';
+  // 指针：示数越大偏转越大；平滑后的 displayF 仍随碰撞抖动
+  const a=(-62+frac*124)*Math.PI/180;
+  ctx.strokeStyle='#d94b4b'; ctx.lineWidth=2.6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.sin(a)*(R-14),cy-Math.cos(a)*(R-14)); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2); ctx.fillStyle='#d94b4b'; ctx.fill();
+  ctx.fillStyle='#33425a'; ctx.font='bold 13px system-ui'; ctx.textAlign='center';
+  ctx.fillText(displayF.toFixed(3)+' N',cx,cy+R-8); ctx.textAlign='left';
+}
+
+function drawPulse(){
+  const y0=528, h=96;
+  ctx.fillStyle='#f8fafd'; ctx.fillRect(60,y0,880,h);
+  ctx.strokeStyle='#d7deea'; ctx.lineWidth=1; ctx.strokeRect(60,y0,880,h);
+  ctx.strokeStyle='#e4eaf2';
+  for(let i=1;i<6;i++){ const x=60+i*880/6; ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+h); ctx.stroke(); }
+  // 纵轴：单次冲击力 dp/0.01s，满量程取 1.4 N
+  const fScaleMax=1.4;
+  if(P.showPulse){
+    for(const b of pulseBins){
+      const age=simTime-b.t;
+      if(age>HIST) continue;
+      const x=60+880*(HIST-age)/HIST;
+      const bh=clamp(b.force/fScaleMax,0,1)*h;
+      ctx.fillStyle='rgba(47,111,208,.55)';
+      ctx.fillRect(x-1.2,y0+h-bh,2.4,bh);
+    }
+  }
+  // 1 秒滑动平均线（与柱同坐标，便于看出"脉冲合并成平稳值"）
+  const avgY=y0+h-clamp(displayF/fScaleMax,0,1)*h;
+  ctx.strokeStyle='#e08a2e'; ctx.lineWidth=2; ctx.setLineDash([6,3]);
+  ctx.beginPath(); ctx.moveTo(60,avgY); ctx.lineTo(940,avgY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#5a6678'; ctx.font='11px system-ui';
+  ctx.fillText('近 6 秒秤盘受力：柱 = 单次碰撞脉冲（dp/0.01s），虚线 = 1 秒平均 F̄ = '+displayF.toFixed(3)+' N',60,y0-7);
+  ctx.fillText('6 s 前',60,y0+h+15); ctx.fillText('现在',905,y0+h+15);
+}
+
+function draw(){
+  ctx.clearRect(0,0,CSS_W,CSS_H);
+  drawCup();
+  drawBeans();
+  drawScale();
+  drawPulse();
+}
+
+/* ========== 读数面板 ========== */
+const readout=document.getElementById('readout');
+function updateUI(){
+  const v=impactSpeed();
+  const Pa=displayF/(P.area/10000);       // p = F/A，cm² → m² 需除以 10000
+  let state;
+  if(hitsInWindow===0) state='没有碰撞，秤盘不受压力';
+  else if(hitsInWindow<8) state='碰撞稀疏：指针明显抖动（离散）';
+  else if(hitsInWindow<30) state='碰撞较频繁：抖动减小';
+  else state='碰撞频繁：压力连续、均匀（统计平均）';
+  readout.innerHTML =
+    '<div>碰撞前速率 v = <b>'+v.toFixed(2)+' m/s</b></div>'+
+    '<div>单次冲量 Δp = <b>'+lastHitDp.toFixed(4)+' N·s</b></div>'+
+    '<div>碰撞频率 = <b>'+hitsInWindow+' 次/秒</b></div>'+
+    '<div>平均压力 F̄ = ΣΔp/Δt = <b>'+displayF.toFixed(3)+' N</b></div>'+
+    '<div>压强 p = F̄/A = <b>'+Pa.toFixed(1)+' Pa</b></div>'+
+    '<div style="margin-top:4px;color:#6b5a20">'+state+'</div>';
+}
+
+/* ========== 动画循环 ========== */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);           // clamp：切后台回来不跳变
+  last=now;
+  if(P.playing) physics(dt);
+  draw();
+  updateUI();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ========== 滑块双向绑定 ========== */
+function bind(rangeId,valId,key,decimals){
+  const r=document.getElementById(rangeId), n=document.getElementById(valId);
+  function sync(){
+    let v=parseFloat(r.value);
+    if(isNaN(v)) return;
+    v=clamp(v,parseFloat(r.min),parseFloat(r.max));
+    P[key]=v;
+    n.textContent=decimals===0?String(Math.round(v)):v.toFixed(decimals);
+  }
+  r.addEventListener('input',sync);
+  sync();
+}
+bind('rate','rateVal','rate',0);
+bind('height','heightVal','height',0);
+bind('mass','massVal','mass',1);
+bind('rest','restVal','restitution',2);
+bind('area','areaVal','area',0);
+
+['showPulse','showForce','showGuides'].forEach(function(id){
+  const el=document.getElementById(id);
+  el.addEventListener('change',function(){ P[id]=el.checked; });
+});
+
+/* ========== 预设与按钮 ========== */
+function setParams(o){
+  for(const k in o){
+    P[k]=o[k];
+    const el=document.getElementById(k==='restitution'?'rest':k);
+    if(el) el.value=o[k];
+  }
+  document.getElementById('rateVal').textContent=String(Math.round(P.rate));
+  document.getElementById('heightVal').textContent=String(Math.round(P.height));
+  document.getElementById('massVal').textContent=P.mass.toFixed(1);
+  document.getElementById('restVal').textContent=P.restitution.toFixed(2);
+  document.getElementById('areaVal').textContent=String(Math.round(P.area));
+}
+document.getElementById('p1').onclick=function(){ setParams({rate:2,height:20,mass:2,restitution:0.45,area:100}); };
+document.getElementById('p2').onclick=function(){ setParams({rate:20,height:25,mass:2,restitution:0.45,area:100}); };
+document.getElementById('p3').onclick=function(){ setParams({rate:100,height:35,mass:2,restitution:0.45,area:100}); };
+document.getElementById('one').onclick=function(){ spawnBean(); };
+
+const toggle=document.getElementById('toggle');
+toggle.onclick=function(){
+  P.playing=!P.playing;
+  toggle.textContent=P.playing?'暂停':'播放';
+};
+document.getElementById('reset').onclick=function(){
+  beans=[]; impulses=[]; pulseBins=[]; spawnAcc=0; displayF=0; lastHitDp=0;
+  simTime=0; P.t=0; hitsInWindow=0; pour=0;     // 重置：容器回到直立、杯中豆粒恢复
+  P.playing=false; toggle.textContent='播放';   // 重置后同样保持暂停
+  setParams({rate:12,height:25,mass:2,restitution:0.45,area:100});
+};
+
+/* 暴露只读状态，便于自动化验收 */
+window.SIM = {
+  P:P,
+  get beans(){ return beans; },
+  get impulses(){ return impulses; },
+  get displayF(){ return displayF; },
+  get hits(){ return hitsInWindow; },
+  get pour(){ return pour; },
+  step:function(seconds){ physics(seconds); draw(); updateUI(); }
+};
+})();
+</script>
+</body>
+</html>
