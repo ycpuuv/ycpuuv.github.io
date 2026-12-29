@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>磁瓶粒子运动清晰动画</title>
+<style>
+  :root{
+    --bg:#f4f7fb;
+    --panel:#ffffff;
+    --line:#e2e8f0;
+    --text:#1f2937;
+    --muted:#5b6779;
+    --blue:#2f6fd0;
+    --red:#d94b4b;
+    --green:#159a6b;
+    --orange:#e07a1f;
+    --purple:#8a4fc7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+  header{padding:18px 24px;background:var(--panel);border-bottom:1px solid var(--line);}
+  h1{margin:0 0 10px;font-size:23px;letter-spacing:.3px;}
+  .question{font-size:14px;line-height:1.75;color:#39465a;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+  .question .q-title{font-weight:700;color:#243b60;}
+  main{max-width:1440px;margin:0 auto;padding:18px 24px 32px;}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 6px 22px rgba(31,52,86,.06);}
+  .card h2{margin:0 0 10px;font-size:15px;color:#243b60;}
+  canvas{display:block;width:100%;border-radius:10px;background:#fbfdff;}
+  #stage{height:460px;border:1px solid #edf1f7;}
+  #graph{height:190px;margin-top:14px;border:1px solid #edf1f7;}
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  button{appearance:none;border:0;border-radius:9px;background:var(--blue);color:#fff;padding:8px 16px;font-size:14px;cursor:pointer;transition:.15s;}
+  button:hover{background:#255bb0;}
+  button.secondary{background:#e8eef7;color:#26456f;}
+  button.secondary:hover{background:#dbe6f4;}
+  select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--text);font-size:14px;}
+  input[type=range]{flex:1;min-width:200px;accent-color:var(--blue);}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .swatch{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .hud{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .metric{background:#f7f9fc;border:1px solid #edf1f7;border-radius:9px;padding:8px 10px;font-size:12px;color:var(--muted);}
+  .metric b{display:block;margin-top:2px;font-size:17px;color:#173b73;font-variant-numeric:tabular-nums;}
+  .verdict{margin-top:14px;font-size:13px;line-height:1.6;}
+  .opt{padding:8px 10px;border-radius:8px;margin-bottom:7px;background:#fff5f5;border-left:3px solid var(--red);}
+  .opt b{color:#b53636;}
+  .note{margin-top:10px;padding:10px 12px;border-radius:9px;background:#eef4ff;color:#20458a;font-size:13px;line-height:1.6;}
+  .summary{margin-top:10px;padding:10px 12px;border-radius:9px;background:#fff8ea;color:#7a5310;font-size:13px;line-height:1.6;}
+  @media(max-width:980px){
+    .grid{grid-template-columns:1fr;}
+    #stage{height:400px;}
+    main{padding:14px;}
+    header{padding:14px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>磁瓶约束正粒子 · 清晰动画演示</h1>
+  <div class="question">
+    <span class="q-title">题目：</span>磁瓶可以约束带电粒子。一带正电粒子在磁瓶内做螺旋运动，在两端磁感应强度更大，粒子在螺线管之间来回反射，洛伦兹力不做功。判断四个选项的正误。
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>粒子运动（3D 透视 + 轴向往返条）</h2>
+      <canvas id="stage"></canvas>
+      <div class="controls">
+        <button id="playBtn">暂停</button>
+        <button id="resetBtn" class="secondary">重置</button>
+        <input id="progress" type="range" min="0" max="1" step="0.001" value="0" aria-label="动画进度">
+        <select id="speed" aria-label="播放速度">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" style="background:#d94b4b"></i>粒子</span>
+        <span><i class="swatch" style="background:#2f6fd0"></i>磁场方向 B</span>
+        <span><i class="swatch" style="background:#e07a1f"></i>平行速度 v∥</span>
+        <span><i class="swatch" style="background:#159a6b"></i>垂直速度 v⊥</span>
+        <span><i class="swatch" style="background:#8a4fc7"></i>洛伦兹力 F</span>
+      </div>
+      <canvas id="graph"></canvas>
+    </section>
+
+    <aside class="card">
+      <h2>实时读数</h2>
+      <div class="hud">
+        <div class="metric">位置 x<b id="m-x">0.00</b></div>
+        <div class="metric">磁感应强度 B<b id="m-b">1.00</b></div>
+        <div class="metric">平行速度 v∥<b id="m-vp">0.00</b></div>
+        <div class="metric">垂直速度 v⊥<b id="m-vperp">0.00</b></div>
+        <div class="metric">回旋半径 r<b id="m-r">0.00</b></div>
+        <div class="metric">螺距 p（相对值）<b id="m-pitch">0.00</b></div>
+        <div class="metric">总速率 |v|<b id="m-speed">5.00</b></div>
+        <div class="metric">所在区域<b id="m-region">中部</b></div>
+      </div>
+
+      <h2 style="margin-top:16px;">选项判断</h2>
+      <div class="verdict">
+        <div class="opt"><b>A 错</b>　左端→右端：B 先减小后增大，r ∝ 1/√B，所以半径先增大后减小。</div>
+        <div class="opt"><b>B 错</b>　洛伦兹力始终垂直于速度，不做功，动能恒定。</div>
+        <div class="opt"><b>C 错</b>　螺距 p ∝ v∥/B，向中部增大、向端部减小，不会一直变大。</div>
+        <div class="opt"><b>D 错</b>　最左端反射时 v∥ = 0，速率不变，所以 v⊥ = |v| 最大而非最小。</div>
+      </div>
+      <div class="note"><b>依据：</b>磁矩近似守恒 μ = mv⊥²/(2B)，且 |v| 恒定。因此 B 越大，v⊥ 越大、v∥ 越小、回旋半径越小。</div>
+      <div class="summary"><b>结论：</b>按题图文字，四个选项均不正确。</div>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  const TAU = Math.PI * 2;
+  const Bmin = 1, Bmax = 4, L = 4, v0 = 5, r0 = 0.55;
+  const Om = v0 * Math.sqrt(1 - Bmin / Bmax) / L;
+  const T = TAU / Om;
+  const turns = 8;
+  const bta = 1.6;
+  const w0 = (TAU * turns - bta * T / 2) / T;
+
+  const stage = document.getElementById("stage");
+  const graph = document.getElementById("graph");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const progress = document.getElementById("progress");
+  const speedSel = document.getElementById("speed");
+
+  let t = 0;
+  let playing = true;
+  let speed = 1;
+  let dragging = false;
+  let last = performance.now();
+
+  function B(x){ return Bmin + (Bmax - Bmin) * (x / L) * (x / L); }
+  function rad(x){ return r0 * Math.sqrt(Bmin / B(x)); }
+  function phase(s){ return w0 * s + bta * (s / 2 - Math.sin(2 * Om * s) / (4 * Om)); }
+  function pos(s){
+    const x = L * Math.sin(Om * s);
+    const rr = rad(x);
+    const ph = phase(s);
+    return {x:x, y:rr * Math.cos(ph), z:-rr * Math.sin(ph), ph:ph, r:rr, B:B(x)};
+  }
+  function vpar(s){ return L * Om * Math.cos(Om * s); }
+  function vperp(x){ return v0 * Math.sqrt(B(x) / Bmax); }
+
+  function fit(canvas){
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if(canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return {ctx:ctx, w:rect.width, h:rect.height};
+  }
+
+  function geom(w,h){
+    const areaH = h - 86;
+    return {
+      cx:w/2, cy:areaH/2 + 8, areaH:areaH,
+      kx:(w - 150)/(2*L),
+      kr:Math.min(78, areaH*0.20)
+    };
+  }
+  function project(p,g){
+    return {
+      x:g.cx + p.x*g.kx + p.y*g.kr*0.55,
+      y:g.cy - p.z*g.kr - p.y*g.kr*0.30
+    };
+  }
+  function arrow(ctx,x1,y1,x2,y2,color,width,head){
+    const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy);
+    if(len < 2) return;
+    ctx.save();
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=width; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    const ux=dx/len, uy=dy/len, px=-uy, py=ux;
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-ux*head+px*head*0.52, y2-uy*head+py*head*0.52);
+    ctx.lineTo(x2-ux*head-px*head*0.52, y2-uy*head-py*head*0.52);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawField(ctx,g){
+    const leftEdge = project({x:-3.1,y:0,z:0},g).x;
+    const rightEdge = project({x:3.1,y:0,z:0},g).x;
+    const farLeft = project({x:-L,y:0,z:0},g).x;
+    const farRight = project({x:L,y:0,z:0},g).x;
+    ctx.fillStyle="rgba(217,75,75,0.055)";
+    ctx.fillRect(farLeft-26, 18, leftEdge-farLeft+26, g.areaH-18);
+    ctx.fillRect(rightEdge, 18, farRight-rightEdge+26, g.areaH-18);
+
+    for(let a=0; a<TAU; a+=TAU/12){
+      ctx.beginPath();
+      for(let s=-L; s<=L+0.001; s+=0.08){
+        const rr=1.25*Math.sqrt(Bmin/B(s));
+        const q=project({x:s,y:rr*Math.cos(a),z:-rr*Math.sin(a)},g);
+        if(s===-L) ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y);
+      }
+      ctx.strokeStyle="rgba(65,125,195,0.13)";
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+    const mainAngles=[0, Math.PI/2, Math.PI, 3*Math.PI/2];
+    mainAngles.forEach(function(a){
+      ctx.beginPath();
+      for(let s=-L; s<=L+0.001; s+=0.06){
+        const rr=1.25*Math.sqrt(Bmin/B(s));
+        const q=project({x:s,y:rr*Math.cos(a),z:-rr*Math.sin(a)},g);
+        if(s===-L) ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y);
+      }
+      ctx.strokeStyle="rgba(47,111,208,0.52)";
+      ctx.lineWidth=1.8;
+      ctx.stroke();
+    });
+
+    [-L,0,L].forEach(function(x){
+      const rr=1.25*Math.sqrt(Bmin/B(x));
+      ctx.beginPath();
+      for(let a=0; a<=TAU+0.001; a+=0.05){
+        const q=project({x:x,y:rr*Math.cos(a),z:-rr*Math.sin(a)},g);
+        if(a===0) ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y);
+      }
+      ctx.strokeStyle="rgba(47,111,208,0.34)";
+      ctx.lineWidth=1.3;
+      ctx.stroke();
+    });
+
+    const a0=project({x:-L,y:0,z:0},g), a1=project({x:L,y:0,z:0},g);
+    ctx.save();
+    ctx.setLineDash([5,5]);
+    ctx.strokeStyle="#9aa8bb"; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(a0.x,a0.y); ctx.lineTo(a1.x,a1.y); ctx.stroke();
+    ctx.restore();
+
+    [-3,-1.5,0,1.5,3].forEach(function(x){
+      const p1=project({x:x,y:0,z:0},g);
+      const p2=project({x:x+0.42*B(x)/Bmax,y:0,z:0},g);
+      arrow(ctx,p1.x,p1.y-9,p2.x,p2.y-9,"#2f6fd0",2,7);
+    });
+
+    ctx.font="12px Microsoft YaHei, sans-serif";
+    ctx.fillStyle="#a33"; ctx.textAlign="center";
+    ctx.fillText("B 大 · 反射端", project({x:-3.45,y:0,z:0},g).x, 32);
+    ctx.fillText("B 大 · 反射端", project({x:3.45,y:0,z:0},g).x, 32);
+    ctx.fillStyle="#2f6fd0";
+    ctx.fillText("B 小", g.cx, 32);
+  }
+
+  function colorForB(b,alpha){
+    const u=(b-Bmin)/(Bmax-Bmin);
+    const r=Math.round(40+175*u);
+    const g=Math.round(130-70*u);
+    const bl=Math.round(225-115*u);
+    return "rgba("+r+","+g+","+bl+","+alpha+")";
+  }
+
+  function drawTrajectory(ctx,g,t){
+    ctx.beginPath();
+    for(let s=0; s<=T+0.001; s+=0.025){
+      const p=pos(s), q=project(p,g);
+      if(s===0) ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y);
+    }
+    ctx.strokeStyle="rgba(110,122,145,0.20)";
+    ctx.lineWidth=1.2;
+    ctx.stroke();
+
+    const step=0.018, count=150;
+    let prev=null;
+    for(let k=count; k>=0; k--){
+      let s=t-k*step;
+      while(s<0) s+=T;
+      const p=pos(s), q=project(p,g);
+      if(prev){
+        const alpha=0.06+0.94*(1-k/count);
+        ctx.beginPath();
+        ctx.moveTo(prev.q.x,prev.q.y);
+        ctx.lineTo(q.x,q.y);
+        ctx.strokeStyle=colorForB(p.B,alpha);
+        ctx.lineWidth=1.5+3.2*(1-k/count);
+        ctx.lineCap="round";
+        ctx.stroke();
+        if(k%28===0 && k<count-4){
+          const dx=q.x-prev.q.x, dy=q.y-prev.q.y, len=Math.hypot(dx,dy);
+          if(len>1){
+            const ux=dx/len, uy=dy/len;
+            arrow(ctx,q.x-ux*5,q.y-uy*5,q.x+ux*5,q.y+uy*5,colorForB(p.B,0.5),1.2,4);
+          }
+        }
+      }
+      prev={p:p,q:q};
+    }
+
+    const p=pos(t), q=project(p,g);
+    const pulse=1+0.12*Math.sin(performance.now()/130);
+    const grd=ctx.createRadialGradient(q.x,q.y,1,q.x,q.y,16*pulse);
+    grd.addColorStop(0,"rgba(255,255,255,0.95)");
+    grd.addColorStop(0.28,"rgba(255,110,80,0.95)");
+    grd.addColorStop(1,"rgba(217,75,75,0)");
+    ctx.fillStyle=grd;
+    ctx.beginPath(); ctx.arc(q.x,q.y,16*pulse,0,TAU); ctx.fill();
+    ctx.fillStyle="#d94b4b";
+    ctx.beginPath(); ctx.arc(q.x,q.y,6.5,0,TAU); ctx.fill();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.font="12px Microsoft YaHei, sans-serif";
+    ctx.fillStyle="#9c2f2f"; ctx.textAlign="left";
+    ctx.fillText("正粒子", q.x+11, q.y-10);
+  }
+
+  function drawVectors(ctx,g,t){
+    const p=pos(t), q=project(p,g);
+    const vp=vpar(t);
+    const vperpMag=vperp(p.x);
+
+    const ePar=project({x:p.x+0.52*vp,y:p.y,z:p.z},g);
+    arrow(ctx,q.x,q.y,ePar.x,ePar.y,"#e07a1f",2.6,9);
+    ctx.font="12px Microsoft YaHei, sans-serif"; ctx.fillStyle="#b45d12";
+    ctx.fillText("v∥",(q.x+ePar.x)/2,(q.y+ePar.y)/2-6);
+
+    const vy=-Math.sin(p.ph)*vperpMag, vz=-Math.cos(p.ph)*vperpMag;
+    const ePerp=project({x:p.x,y:p.y+0.16*vy,z:p.z+0.16*vz},g);
+    arrow(ctx,q.x,q.y,ePerp.x,ePerp.y,"#159a6b",2.6,9);
+    ctx.fillStyle="#0f7a55";
+    ctx.fillText("v⊥",(q.x+ePerp.x)/2+4,(q.y+ePerp.y)/2+12);
+
+    const fy=-Math.cos(p.ph)*B(p.x)/Bmax, fz=Math.sin(p.ph)*B(p.x)/Bmax;
+    const eF=project({x:p.x,y:p.y+0.14*fy,z:p.z+0.14*fz},g);
+    arrow(ctx,q.x,q.y,eF.x,eF.y,"#8a4fc7",2.2,8);
+    ctx.fillStyle="#6f3aa8";
+    ctx.fillText("F",(q.x+eF.x)/2-10,(q.y+eF.y)/2-6);
+  }
+
+  function drawAxialStrip(ctx,w,h,t){
+    const y=h-44, x1=72, x2=w-72;
+    ctx.strokeStyle="#cbd5e1"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y); ctx.stroke();
+    for(let i=0;i<=8;i++){
+      const xx=x1+(x2-x1)*i/8;
+      ctx.beginPath(); ctx.moveTo(xx,y-4); ctx.lineTo(xx,y+4); ctx.stroke();
+    }
+    [x1,x2].forEach(function(xx){
+      ctx.fillStyle="#d94b4b"; ctx.beginPath(); ctx.arc(xx,y,5,0,TAU); ctx.fill();
+    });
+    ctx.font="12px Microsoft YaHei, sans-serif"; ctx.fillStyle="#7b8798"; ctx.textAlign="center";
+    ctx.fillText("左端反射",x1,y+18); ctx.fillText("右端反射",x2,y+18);
+    ctx.fillText("轴向往返",(x1+x2)/2,y+18);
+
+    let px=null;
+    for(let k=48;k>=0;k--){
+      let s=t-k*0.03; while(s<0) s+=T;
+      const x=L*Math.sin(Om*s);
+      const xx=x1+(x+L)/(2*L)*(x2-x1);
+      if(px!==null){
+        ctx.strokeStyle="rgba(217,75,75,"+(0.08+0.55*(1-k/48))+")";
+        ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(px,y); ctx.lineTo(xx,y); ctx.stroke();
+      }
+      px=xx;
+    }
+    const xNow=L*Math.sin(Om*t);
+    const xDot=x1+(xNow+L)/(2*L)*(x2-x1);
+    ctx.fillStyle="#d94b4b"; ctx.beginPath(); ctx.arc(xDot,y,7,0,TAU); ctx.fill();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
+  }
+
+  function drawStage(){
+    const f=fit(stage);
+    const ctx=f.ctx, w=f.w, h=f.h, g=geom(w,h);
+    ctx.clearRect(0,0,w,h);
+    drawField(ctx,g);
+    drawTrajectory(ctx,g,t);
+    drawVectors(ctx,g,t);
+    drawAxialStrip(ctx,w,h,t);
+  }
+
+  function drawGraph(){
+    const f=fit(graph);
+    const ctx=f.ctx, w=f.w, h=f.h;
+    ctx.clearRect(0,0,w,h);
+    const left=58, right=w-24, top=26, bottom=h-30;
+    ctx.strokeStyle="#dbe3ee"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(left,top); ctx.lineTo(left,bottom); ctx.lineTo(right,bottom); ctx.stroke();
+    ctx.font="11px Microsoft YaHei, sans-serif"; ctx.fillStyle="#7b8798"; ctx.textAlign="center";
+    [-4,-2,0,2,4].forEach(function(x){
+      const sx=left+(x+L)/(2*L)*(right-left);
+      ctx.fillText(x.toFixed(0),sx,bottom+16);
+    });
+    ctx.textAlign="left";
+    ctx.fillText("沿轴位置 x",left+4,top-8);
+
+    const curves=[
+      {name:"B",color:"#2f6fd0",fn:function(x){return (B(x)-Bmin)/(Bmax-Bmin);}},
+      {name:"r",color:"#159a6b",fn:function(x){return rad(x)/r0;}},
+      {name:"|v∥|",color:"#e07a1f",fn:function(x){return Math.sqrt(1-B(x)/Bmax);}},
+      {name:"v⊥",color:"#8a4fc7",fn:function(x){return Math.sqrt(B(x)/Bmax);}}
+    ];
+    curves.forEach(function(c){
+      ctx.beginPath();
+      for(let i=0;i<=160;i++){
+        const x=-L+2*L*i/160;
+        const sx=left+(x+L)/(2*L)*(right-left);
+        const sy=bottom-(bottom-top)*c.fn(x);
+        if(i===0) ctx.moveTo(sx,sy); else ctx.lineTo(sx,sy);
+      }
+      ctx.strokeStyle=c.color; ctx.lineWidth=2; ctx.stroke();
+    });
+
+    const xNow=L*Math.sin(Om*t);
+    const sx=left+(xNow+L)/(2*L)*(right-left);
+    ctx.save();
+    ctx.setLineDash([4,4]); ctx.strokeStyle="#d94b4b"; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(sx,top); ctx.lineTo(sx,bottom); ctx.stroke();
+    ctx.restore();
+
+    let lx=left+10;
+    curves.forEach(function(c){
+      ctx.fillStyle=c.color; ctx.fillRect(lx,top+4,8,8);
+      ctx.fillStyle="#5b6779"; ctx.fillText(c.name,lx+12,top+12);
+      lx+=54;
+    });
+    ctx.fillStyle="#8a94a4"; ctx.textAlign="right";
+    ctx.fillText("虚线 = 粒子当前位置",right,top+12);
+  }
+
+  function updateHUD(){
+    const p=pos(t);
+    const vp=vpar(t);
+    const vperpMag=vperp(p.x);
+    const pitch=TAU*Math.abs(vp)/(2*B(p.x));
+    document.getElementById("m-x").textContent=p.x.toFixed(2);
+    document.getElementById("m-b").textContent=p.B.toFixed(2);
+    document.getElementById("m-vp").textContent=vp.toFixed(2);
+    document.getElementById("m-vperp").textContent=vperpMag.toFixed(2);
+    document.getElementById("m-r").textContent=p.r.toFixed(2);
+    document.getElementById("m-pitch").textContent=pitch.toFixed(2);
+    document.getElementById("m-speed").textContent=v0.toFixed(2);
+    let region="中部";
+    if(p.x<-2.6) region="接近左端"; else if(p.x>2.6) region="接近右端";
+    else if(p.x<0) region="左半程"; else region="右半程";
+    document.getElementById("m-region").textContent=region;
+    if(!dragging) progress.value=(t/T).toFixed(3);
+  }
+
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/1000);
+    last=now;
+    if(playing && !dragging){ t=(t+dt*speed)%T; }
+    drawStage(); drawGraph(); updateHUD();
+    requestAnimationFrame(frame);
+  }
+
+  playBtn.addEventListener("click",function(){
+    playing=!playing;
+    playBtn.textContent=playing?"暂停":"播放";
+  });
+  resetBtn.addEventListener("click",function(){
+    t=0; progress.value=0;
+  });
+  progress.addEventListener("input",function(){
+    dragging=true;
+    t=parseFloat(progress.value)*T;
+  });
+  progress.addEventListener("change",function(){ dragging=false; });
+  speedSel.addEventListener("change",function(){
+    speed=parseFloat(speedSel.value);
+  });
+  window.addEventListener("resize",function(){ drawStage(); drawGraph(); });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
