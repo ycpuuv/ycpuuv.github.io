@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小球落到弹簧上的运动分析 · 交互物理</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/contrib/auto-render.min.js"></script>
+<style>
+  body { background:#f8fafc; }
+  ::-webkit-scrollbar{width:7px;height:7px}
+  ::-webkit-scrollbar-track{background:#f1f5f9}
+  ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+  .katex{font-size:1.02em}
+  .stage{background:#0b1220}
+  .stage-grid{background-image:linear-gradient(#1e293b55 1px,transparent 1px),linear-gradient(90deg,#1e293b55 1px,transparent 1px);background-size:28px 28px}
+</style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+<div class="flex flex-col xl:flex-row gap-3 p-3 min-h-screen xl:h-screen xl:overflow-hidden">
+
+  <!-- ===== 左栏：题目 + 控制台 ===== -->
+  <aside class="w-full xl:w-[330px] flex-shrink-0 flex flex-col gap-3 xl:overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-300 p-5">
+      <h2 id="prob-title" class="text-xl font-bold mb-3 text-slate-900">小球落到竖直弹簧上的运动</h2>
+      <div id="prob-body" class="prose text-slate-600 leading-relaxed text-sm space-y-2">
+        <p>一轻质竖直弹簧下端固定在地面，上端自然伸长至 <b>B</b> 点。质量为 <i>m</i> 的小球从弹簧正上方 A 点由静止释放，自由下落高度 <i>h</i> 后接触弹簧，将其压缩至最低点 D，随后被弹回。</p>
+        <p>取向下为正方向，以 <b>B 点</b>（弹簧原长上端）为坐标原点。<b>A</b> 释放点、<b>B</b> 接触点、<b>C</b> 平衡位置（<i>kx</i>=<i>mg</i>）、<b>D</b> 最低点。<b>忽略空气阻力</b>，小球与弹簧不粘连。</p>
+        <p class="text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">拖动下方滑块改变 <b>质量 m</b> 与 <b>劲度系数 k</b>，观察运动与右侧三条 <i>F–t / v–t / F<sub>弹</sub>–t</i> 图像的变化。</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-300 p-5 flex-1 xl:min-h-0 xl:overflow-y-auto">
+      <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-5">
+        <span class="w-2.5 h-2.5 bg-blue-500 rounded-full"></span>动态控制台
+      </h3>
+
+      <!-- 质量 m -->
+      <div class="mb-5">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-sm font-semibold text-slate-600">小球质量 <i>m</i> (kg)</label>
+          <span id="m-val" class="bg-blue-50 text-blue-600 px-2.5 py-1 rounded-md text-xs font-mono font-bold border border-blue-100"></span>
+        </div>
+        <input type="range" id="m-slider" class="w-full h-2 accent-blue-600 cursor-pointer">
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono"><span>0.5</span><span>2.75</span><span>5.0 kg</span></div>
+      </div>
+
+      <!-- 劲度系数 k -->
+      <div class="mb-5">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-sm font-semibold text-slate-600">劲度系数 <i>k</i> (N/m)</label>
+          <span id="k-val" class="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md text-xs font-mono font-bold border border-emerald-100"></span>
+        </div>
+        <input type="range" id="k-slider" class="w-full h-2 accent-emerald-600 cursor-pointer">
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono"><span>20</span><span>110</span><span>200</span></div>
+      </div>
+
+      <!-- 时间 t -->
+      <div class="mb-5 border-t border-slate-100 pt-5">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-sm font-semibold text-slate-600">时间 <i>t</i> (s)</label>
+          <span id="t-val" class="bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-md text-xs font-mono font-bold border border-indigo-100"></span>
+        </div>
+        <input type="range" id="t-slider" class="w-full h-2 accent-indigo-600 cursor-pointer">
+        <div id="t-ticks" class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono"></div>
+        <div class="flex gap-2 mt-3">
+          <button id="play-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2 rounded-lg transition-colors">▶ 播放</button>
+          <button id="reset-btn" class="px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold py-2 rounded-lg transition-colors">重置</button>
+        </div>
+        <!-- 播放倍速 -->
+        <div class="mt-3">
+          <div class="text-[11px] text-slate-400 mb-1.5 flex justify-between"><span>播放倍速</span><span id="speed-val" class="text-indigo-600 font-mono font-bold">1×</span></div>
+          <div class="grid grid-cols-5 gap-1" id="speed-bar">
+            <button class="spd-btn py-1.5 rounded-md text-xs font-semibold border transition-colors" data-speed="0.25">0.25×</button>
+            <button class="spd-btn py-1.5 rounded-md text-xs font-semibold border transition-colors" data-speed="0.5">0.5×</button>
+            <button class="spd-btn py-1.5 rounded-md text-xs font-semibold border transition-colors" data-speed="0.75">0.75×</button>
+            <button class="spd-btn py-1.5 rounded-md text-xs font-semibold border transition-colors" data-speed="1">1×</button>
+            <button class="spd-btn py-1.5 rounded-md text-xs font-semibold border transition-colors" data-speed="1.25">1.25×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 阶段指示 -->
+      <div id="phase-bar" class="mb-4 rounded-xl px-4 py-3 text-sm font-bold text-center border"></div>
+
+      <!-- 实时数值 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-xs md:text-sm font-mono text-slate-700">
+        <div class="flex justify-between"><span>位移 x（向下为正）</span><span id="ro-x" class="font-bold">—</span></div>
+        <div class="flex justify-between"><span>速度 v（向下为正）</span><span id="ro-v" class="font-bold text-blue-600">—</span></div>
+        <div class="flex justify-between"><span>合力 F<sub>合</sub> = mg − kx</span><span id="ro-F" class="font-bold text-red-500">—</span></div>
+        <div class="flex justify-between"><span>弹簧弹力 F<sub>弹</sub> = kx</span><span id="ro-Fs" class="font-bold text-emerald-600">—</span></div>
+        <div class="flex justify-between"><span>平衡位置 x₀ = mg/k</span><span id="ro-x0" class="font-bold">—</span></div>
+        <div class="flex justify-between"><span>最大压缩 x<sub>max</sub></span><span id="ro-xmax" class="font-bold">—</span></div>
+      </div>
+      <!-- 守恒指示 -->
+      <div class="mt-4 flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-xs">
+        <span class="text-emerald-600">💡</span>
+        <span class="text-slate-700">机械能守恒（相对 B 点，取重力势能 0 点）：</span>
+        <span id="energy-val" class="ml-auto font-bold text-emerald-700 font-mono"></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== 中栏：分步解析 ===== -->
+  <section id="solution-panel" class="w-full xl:w-[340px] flex-shrink-0 bg-white rounded-2xl shadow-sm border border-slate-300 p-5 space-y-5 xl:overflow-y-auto max-h-[92vh] transition-all">
+    <div id="sol-header" class="flex items-center justify-between gap-2">
+      <h3 id="sol-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full"></span><span>分步解析</span>
+      </h3>
+      <button id="toggle-solution" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-300 bg-slate-50 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 transition-colors" title="收起解析">
+        <svg id="sol-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+    </div>
+    <div id="solution-body" class="space-y-5 text-sm text-slate-700 leading-relaxed">
+      <div>
+        <div class="flex items-center gap-3 mb-2"><span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">01</span><h4 class="font-bold text-slate-900">阶段一：自由下落 A→B</h4></div>
+        <p>小球从 A 点静止释放，下落高度 <i>h</i>，只受重力，做匀加速直线运动。到 B 点（刚接触弹簧）时：</p>
+        $$v_1=\sqrt{2gh},\qquad t_1=\sqrt{\frac{2h}{g}}$$
+        <p>此阶段 x&lt;0（在原点上方），弹力为 0，合力 $F=mg$，速度线性增大。</p>
+      </div>
+      <div class="border-t border-slate-100 pt-5">
+        <div class="flex items-center gap-3 mb-2"><span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">02</span><h4 class="font-bold text-slate-900">阶段二：压缩弹簧 B→C→D</h4></div>
+        <p>接触后弹簧被压缩 x≥0，小球受重力向下、弹力 <i>kx</i> 向上。由牛顿第二定律（向下为正）：</p>
+        $$ma=mg-kx$$
+        <p>这是以平衡位置 C（$x_0=\dfrac{mg}{k}$）为中心的简谐运动，角频率：</p>
+        $$\omega=\sqrt{\frac{k}{m}}$$
+        <p>令接触时刻为时间起点 $\tau=t-t_1$，由初始条件 $x(0)=0,\ v(0)=v_1$ 得：</p>
+        $$x(\tau)=x_0(1-\cos\omega\tau)+\frac{v_1}{\omega}\sin\omega\tau$$
+        <p>合力 $F=mg-kx$，弹力 $F_弹=kx$。在 C 点合力为零、速度最大；到 D 点速度为零、压缩最大。</p>
+      </div>
+      <div class="border-t border-slate-100 pt-5">
+        <div class="flex items-center gap-3 mb-2"><span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">03</span><h4 class="font-bold text-slate-900">关键量：最大压缩与最低点</h4></div>
+        <p>最低点 D 处动能为零，由机械能守恒（重力势能零点取 B 点）：</p>
+        $$mg(h+x_{max})=\tfrac12 k x_{max}^2$$
+        $$x_{max}=\frac{mg+\sqrt{m^2g^2+2kmgh}}{k}$$
+        <p>此时弹力最大 $F_{弹,max}=kx_{max}$，合力向上最大 $|F|=kx_{max}-mg$。</p>
+      </div>
+      <div class="border-t border-slate-100 pt-5">
+        <div class="flex items-center gap-3 mb-2"><span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">04</span><h4 class="font-bold text-slate-900">阶段三：弹起与图象</h4></div>
+        <p>小球被弹回，经过 C、B 点后离开弹簧（不粘连），以速度 $-v_1$ 竖直上抛回到 A 点，完成一个周期后重复。</p>
+        <p>右侧三图：合力 $F=mg-kx$（接触前恒为 $mg$，接触后随 x 线性变化）、速度 $v$、弹力 $F_弹=kx$（仅接触期非零）。虚线游标标出当前时刻。</p>
+        <p class="text-slate-500">固定参数：$h=1.2\,\mathrm{m},\ g=9.8\,\mathrm{m/s^2}$。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 右栏：场景 + 三条图像 ===== -->
+  <main class="w-full xl:flex-1 min-w-0 bg-white rounded-2xl shadow-sm border border-slate-300 p-5 flex flex-col xl:overflow-hidden">
+    <div class="flex justify-between items-center mb-3 flex-shrink-0">
+      <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        场景与动力学图象
+      </h3>
+      <span class="text-[11px] text-slate-400 font-mono">向下为正 · 忽略空气阻力</span>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-3 flex-1 min-h-0">
+
+      <!-- 场景画布 -->
+      <div class="relative w-full lg:w-[46%] min-h-[420px] lg:min-h-0 rounded-xl overflow-hidden stage flex-shrink-0">
+        <canvas id="scene-canvas" class="absolute inset-0 w-full h-full"></canvas>
+        <canvas id="draw-canvas" class="absolute inset-0 w-full h-full" style="pointer-events:none;touch-action:none"></canvas>
+        <!-- 画笔工具 -->
+        <div class="absolute top-3 right-3 z-10 flex items-center gap-1 bg-slate-900/85 backdrop-blur p-1.5 rounded-xl border border-slate-700">
+          <button id="pen-btn" title="画笔" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+          </button>
+          <button id="eraser-btn" title="橡皮" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m7 21-4.3-4.3a1.7 1.7 0 010-2.4l9.6-9.6a1.7 1.7 0 012.4 0l5.6 5.6a1.7 1.7 0 010 2.4L13 21M22 21H7"/></svg>
+          </button>
+          <span class="w-px h-4 bg-slate-700"></span>
+          <button class="draw-swatch w-4 h-4 rounded-full cursor-pointer ring-2 ring-white" data-color="#ffffff" style="background:#fff" title="白"></button>
+          <button class="draw-swatch w-4 h-4 rounded-full cursor-pointer ring-1 ring-slate-600" data-color="#fbbf24" style="background:#fbbf24" title="黄"></button>
+          <button class="draw-swatch w-4 h-4 rounded-full cursor-pointer ring-1 ring-slate-600" data-color="#fb7185" style="background:#fb7185" title="玫红"></button>
+          <span class="w-px h-4 bg-slate-700"></span>
+          <button id="undo-btn" title="撤销" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14 4 9l5-5M4 9h11a5 5 0 010 10h-4"/></svg>
+          </button>
+          <button id="clear-draw-btn" title="清除涂鸦" class="w-7 h-7 flex items-center justify-center rounded-lg text-slate-300 hover:bg-rose-600 hover:text-white cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6"/></svg>
+          </button>
+        </div>
+        <!-- 图例 -->
+        <div id="scene-legend" class="absolute bottom-3 left-3 bg-slate-900/80 text-[10px] text-slate-300 px-3 py-2 rounded-lg border border-slate-700 space-y-1 pointer-events-none"></div>
+      </div>
+
+      <!-- 三条图像 -->
+      <div class="w-full lg:flex-1 flex flex-col gap-2 min-h-0">
+        <div class="graph-box relative flex-1 min-h-[130px] rounded-xl bg-slate-900 overflow-hidden">
+          <div class="absolute top-2 left-3 z-10 text-[11px] font-bold text-red-300 bg-slate-900/70 px-2 py-0.5 rounded">合力 F<sub>合</sub> — t （N，向下为正）</div>
+          <canvas id="gF" class="absolute inset-0 w-full h-full"></canvas>
+        </div>
+        <div class="graph-box relative flex-1 min-h-[130px] rounded-xl bg-slate-900 overflow-hidden">
+          <div class="absolute top-2 left-3 z-10 text-[11px] font-bold text-blue-300 bg-slate-900/70 px-2 py-0.5 rounded">速度 v — t （m/s，向下为正）</div>
+          <canvas id="gV" class="absolute inset-0 w-full h-full"></canvas>
+        </div>
+        <div class="graph-box relative flex-1 min-h-[130px] rounded-xl bg-slate-900 overflow-hidden">
+          <div class="absolute top-2 left-3 z-10 text-[11px] font-bold text-emerald-300 bg-slate-900/70 px-2 py-0.5 rounded">弹簧弹力 F<sub>弹</sub> — t （N）</div>
+          <canvas id="gS" class="absolute inset-0 w-full h-full"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+"use strict";
+const G = 9.8, H = 1.2, M_MIN=0.5, M_MAX=5, K_MIN=20, K_MAX=200;
+const C = { v:'#38bdf8', F:'#fb7185', Fs:'#4ade80', ball:'#facc15', spring:'#94a3b8',
+            grid:'#1e293b', axis:'#64748b', cursor:'#f8fafc', mark:'#a78bfa', text:'#cbd5e1' };
+
+let m = 1.0, k = 80, tNow = 0, playing=false, raf=0;
+let model = {};
+
+// ---------- 物理模型 ----------
+function buildModel(){
+  const t1 = Math.sqrt(2*H/G);             // 接触时刻
+  const v1 = Math.sqrt(2*G*H);             // 接触速度
+  const x0 = m*G/k;                        // 平衡位置压缩量
+  const omega = Math.sqrt(k/m);            // 角频率
+  const xmax = (m*G + Math.sqrt(m*m*G*G + 2*k*m*G*H))/k; // 最大压缩
+  const tauC = Math.atan(x0*omega/v1)/omega;      // 接触后到达 C 的时间
+  const tauD = (Math.PI - Math.atan(v1/(x0*omega)))/omega; // 接触后到达 D（最低点）的时间
+  const tauLeave = 2*tauD;                 // 接触后离开弹簧的时间
+  const tLeave = t1 + tauLeave;            // 离开时刻（回到 B）
+  const T = 2*t1 + tauLeave;               // 一个完整周期（回到 A）
+  return {t1,v1,x0,omega,xmax,tauC,tauD,tauLeave,tLeave,T};
+}
+
+// 状态：返回 x(位移,向下为正), v, a, F(合力), Fs(弹力大小), phase
+function state(t){
+  const {t1,v1,x0,omega,tLeave,T} = model;
+  let x,v,a,Fs,phase,idx;
+  if(t < t1){                       // A→B 自由落体
+    x = -H + 0.5*G*t*t; v = G*t; a = G; Fs = 0;
+    phase = 'free'; idx=0;
+  } else if(t < tLeave){            // 接触弹簧（压缩+弹起）
+    const tau = t - t1;
+    const c = Math.cos(omega*tau), s = Math.sin(omega*tau);
+    x = x0*(1-c) + (v1/omega)*s;
+    v = x0*omega*s + v1*c;
+    a = G - (k/m)*x;
+    Fs = k*Math.max(x,0);
+    if(t < t1 + model.tauC)      phase='compress_down_a';       // B→C 加速压缩
+    else if(t < t1 + model.tauD) phase='compress_down_d';       // C→D 减速压缩
+    else if(t < t1 + 2*model.tauD - model.tauC) phase='rebound_up_a'; // D→C 加速上升
+    else phase='rebound_up_d';                                        // C→B 减速上升
+    idx=1;
+  } else {                          // B→A 竖直上抛（离开弹簧）
+    const tau2 = t - tLeave;
+    x = -v1*tau2 + 0.5*G*tau2*tau2;
+    v = -v1 + G*tau2; a = G; Fs = 0;
+    phase='up'; idx=2;
+  }
+  const F = m*a; // 合力（向下为正）
+  return {x,v,a,F,Fs,phase,idx};
+}
+
+// ---------- 通用工具 ----------
+function fmt(x,d=2){ if(!isFinite(x))return '—'; let s=x.toFixed(d); if(s==='-'+ (0).toFixed(d))s=(0).toFixed(d); return s; }
+const PHASE = {
+  free:['A→B 自由下落','#0ea5e9','#e0f2fe'],
+  compress_down_a:['B→C 压缩 · 加速下落','#f59e0b','#fef3c7'],
+  compress_down_d:['C→D 压缩 · 减速下落','#ef4444','#fee2e2'],
+  rebound_up_a:['D→C 弹起 · 加速上升','#8b5cf6','#ede9fe'],
+  rebound_up_d:['C→B 弹起 · 减速上升','#6366f1','#e0e7ff'],
+  up:['B→A 竖直上抛','#0ea5e9','#e0f2fe']
+};
+
+// ---------- 场景画布 ----------
+const sc = document.getElementById('scene-canvas'), sx = sc.getContext('2d');
+let scW=0,scH=0;
+function sizeCanvas(cv,ctx){ const r=cv.parentElement.getBoundingClientRect(), d=window.devicePixelRatio||1;
+  cv.width=r.width*d; cv.height=r.height*d; cv.style.width=r.width+'px'; cv.style.height=r.height+'px';
+  ctx.setTransform(1,0,0,1,0,0); ctx.scale(d,d); return {w:r.width,h:r.height}; }
+
+function drawScene(){
+  const s = state(tNow);
+  const {x0,xmax} = model;
+  const yTop = -H - 0.55, yBot = xmax + 0.55;
+  const span = yBot - yTop;
+  const scale = Math.min((scH-70)/span, (scW-90)/1.6);
+  const cx = scW*0.5;
+  const SY = y => scH/2 + (y-(yTop+yBot)/2)*scale;   // 向下为正 → 屏幕向下
+  const rBall = Math.max(9, 0.16*scale);
+
+  sx.clearRect(0,0,scW,scH);
+  // 背景网格
+  sx.strokeStyle=C.grid; sx.lineWidth=1;
+  for(let y=Math.ceil(yTop);y<=yBot;y++){ sx.beginPath(); sx.moveTo(0,SY(y)); sx.lineTo(scW,SY(y)); sx.stroke(); }
+  for(let dx=-1;dx<=1;dx+=0.5){ sx.beginPath(); sx.moveTo(cx+dx*scale,0); sx.lineTo(cx+dx*scale,scH); sx.stroke(); }
+
+  // 四个特征位置的水平虚线 + 字母
+  const marks=[['A',-H,'释放点'],['B',0,'原长/接触'],['C',x0,'平衡位置'],['D',xmax,'最低点']];
+  sx.font='bold 12px sans-serif';
+  marks.forEach(([letter,yy,desc])=>{
+    const py=SY(yy);
+    sx.strokeStyle='rgba(167,139,250,0.45)'; sx.lineWidth=1; sx.setLineDash([5,5]);
+    sx.beginPath(); sx.moveTo(cx-60,py); sx.lineTo(cx+72,py); sx.stroke(); sx.setLineDash([]);
+    sx.fillStyle=C.mark; sx.fillText(letter, cx-84, py+4);
+    sx.fillStyle='rgba(167,139,250,0.75)'; sx.font='10px sans-serif'; sx.fillText(desc, cx+78, py+4); sx.font='bold 12px sans-serif';
+  });
+
+  // 地面
+  const gy=SY(xmax+0.4);
+  sx.strokeStyle='#64748b'; sx.lineWidth=3; sx.beginPath(); sx.moveTo(cx-90,gy); sx.lineTo(cx+90,gy); sx.stroke();
+  sx.strokeStyle='#475569'; sx.lineWidth=1;
+  for(let gx=cx-88;gx<cx+90;gx+=12){ sx.beginPath(); sx.moveTo(gx,gy+2); sx.lineTo(gx-8,gy+12); sx.stroke(); }
+
+  // 弹簧（原长上端在 y=0，随小球压缩到 x）
+  const springTop = Math.max(s.x, 0);
+  const topY = SY(springTop), bottomY = SY(xmax+0.4);
+  sx.strokeStyle=C.spring; sx.lineWidth=2.5; sx.beginPath(); sx.moveTo(cx,topY);
+  const coils=14, amp=18, seg=(bottomY-topY)/coils;
+  for(let i=0;i<coils;i++){ sx.lineTo(cx+(i%2?amp:-amp), topY+seg*(i+0.5)); }
+  sx.lineTo(cx,bottomY); sx.stroke();
+
+  // 小球（球心在球底(位置 x)上方 rBall）
+  const ballBottom = SY(s.x), ballCy = ballBottom - rBall;
+  // 接触发光
+  if(s.Fs>0){ sx.fillStyle='rgba(52,211,153,0.18)'; sx.beginPath(); sx.arc(cx,ballBottom,rBall*1.5,0,7); sx.fill(); }
+  sx.fillStyle=C.ball; sx.beginPath(); sx.arc(cx,ballCy,rBall,0,7); sx.fill();
+  sx.strokeStyle='#fff'; sx.lineWidth=2; sx.stroke();
+  sx.fillStyle='rgba(0,0,0,0.25)'; sx.beginPath(); sx.arc(cx+rBall*0.3,ballCy+rBall*0.3,rBall*0.28,0,7); sx.fill();
+
+  // 矢量箭头（起点球心，三条水平错开避免重叠；描边增强对比）
+  function arrow(dyPx,color,label,xOff){
+    if(Math.abs(dyPx)<3) return;
+    const dir=Math.sign(dyPx), len=Math.abs(dyPx);
+    const y0=ballCy, y1=y0+dir*len, ax=cx+xOff;
+    sx.lineCap='round';
+    sx.strokeStyle='rgba(2,6,23,0.85)'; sx.lineWidth=6;          // 深色描边
+    sx.beginPath(); sx.moveTo(ax,y0); sx.lineTo(ax,y1); sx.stroke();
+    sx.strokeStyle=color; sx.lineWidth=3.2;                       // 主色加粗
+    sx.beginPath(); sx.moveTo(ax,y0); sx.lineTo(ax,y1); sx.stroke();
+    sx.fillStyle=color; sx.beginPath();
+    sx.moveTo(ax, y1+dir*4); sx.lineTo(ax-6.5, y1-dir*11); sx.lineTo(ax+6.5, y1-dir*11); sx.fill();
+    sx.font='bold 12px sans-serif';
+    sx.fillStyle='#020617'; sx.fillText(label, ax+10+1, y1+4+1);   // 标签描边
+    sx.fillStyle=color; sx.fillText(label, ax+10, y1+4);
+  }
+  const vMax=Math.sqrt(2*G*H);
+  const fRef=Math.max(m*G, model.xmax*k-m*G);       // 合力最大量级
+  const sRef=model.xmax*k;                           // 弹力最大量级
+  // 次线性映射：小力也清晰可见，仍保持单调（示意长度）
+  const vLen  = Math.min(92, Math.abs(s.v)/vMax*82);
+  const fLen  = Math.abs(s.F)<1e-6?0:Math.min(92, Math.pow(Math.abs(s.F)/fRef,0.65)*86);
+  const fsLen = s.Fs<1e-6?0:Math.min(92, Math.pow(s.Fs/sRef,0.65)*86);
+  arrow(Math.sign(s.v)*vLen, C.v,  'v',   -13);   // 速度：青蓝
+  arrow(Math.sign(s.F)*fLen, C.F,  'F合',  13);   // 合力：玫红
+  if(s.Fs>0) arrow(-fsLen, C.Fs, 'F弹',   0);     // 弹力：绿色、向上
+}
+</script>
+
+<script>
+// ---------- 图象画布 ----------
+const graphs=[
+  {id:'gF', color:C.F,  get:s=>s.F,  label:'F'},
+  {id:'gV', color:C.v,  get:s=>s.v,  label:'v'},
+  {id:'gS', color:C.Fs, get:s=>s.Fs, label:'F弹'}
+];
+const gctx = graphs.map(g=>{ const cv=document.getElementById(g.id); return {g, cv, ctx:cv.getContext('2d'), w:0,h:0}; });
+
+function sizeGraphs(){ gctx.forEach(o=>{ const z=sizeCanvas(o.cv,o.ctx); o.w=z.w; o.h=z.h; }); }
+
+// 生成"整齐"刻度步长（nice number）
+function niceStep(range, target){
+  target = target || 5;
+  const rough = range/target;
+  const exp = Math.floor(Math.log10(rough)), f = rough/Math.pow(10,exp);
+  let nf = f<=1?1 : f<=2?2 : f<=2.5?2.5 : f<=5?5 : 10;
+  return nf*Math.pow(10,exp);
+}
+function tickFormat(step, val){
+  const dec = step>=1 ? 0 : Math.min(3, -Math.floor(Math.log10(step)));
+  return val.toFixed(dec);
+}
+
+function drawGraphs(){
+  const T=model.T, N=360;
+  // 采样数据
+  const raw=graphs.map(g=>{
+    const pts=[]; let lo=Infinity, hi=-Infinity;
+    for(let i=0;i<=N;i++){ const tt=T*i/N, val=g.get(state(tt)); pts.push(val); lo=Math.min(lo,val); hi=Math.max(hi,val); }
+    if(lo>0)lo=0; if(hi<0)hi=0;
+    if(hi-lo<1e-6){ hi=lo+1; }
+    return {pts,lo,hi};
+  });
+  // 纵轴整齐刻度（上下取整到步长倍数）
+  const ySteps=raw.map(d=>niceStep(d.hi-d.lo,4));
+  const yDomains=raw.map((d,i)=>({ lo:Math.floor(d.lo/ySteps[i])*ySteps[i], hi:Math.ceil(d.hi/ySteps[i])*ySteps[i], step:ySteps[i] }));
+  const tStep=niceStep(T,6); // 横轴时间整齐刻度（更细）
+  const Lpad=52, Rpad=16, Tpad=26, Bpad=24;
+  gctx.forEach((o,gi)=>{
+    const {ctx,w,h}=o, {pts}=raw[gi], {lo,hi,step}=yDomains[gi], color=graphs[gi].color;
+    ctx.clearRect(0,0,w,h);
+    const plotW=w-Lpad-Rpad, plotH=h-Tpad-Bpad;
+    const X=tt=>Lpad+plotW*tt/T, Y=val=>Tpad+plotH*(hi-val)/(hi-lo);
+
+    // 纵轴：网格 + 分度值
+    ctx.font='10px monospace'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    for(let val=lo; val<=hi+step*1e-6; val+=step){
+      const yy=Y(val);
+      ctx.strokeStyle=(Math.abs(val)<step*1e-6)?C.axis:C.grid;
+      ctx.lineWidth=(Math.abs(val)<step*1e-6)?1.3:1;
+      ctx.beginPath(); ctx.moveTo(Lpad,yy); ctx.lineTo(w-Rpad,yy); ctx.stroke();
+      ctx.fillStyle=C.text; ctx.fillText(tickFormat(step,val), Lpad-6, yy);
+    }
+    // 横轴：网格 + 分度值
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    for(let tt=0; tt<=T+1e-9; tt+=tStep){
+      const xx=X(tt);
+      ctx.strokeStyle=C.grid; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(xx,Tpad); ctx.lineTo(xx,h-Bpad); ctx.stroke();
+      ctx.fillStyle=C.text; ctx.fillText(tickFormat(tStep,tt), xx, h-Bpad+5);
+    }
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+
+    // 特征时刻竖虚线：接触 t1、最低点 t1+tauD、离开 tLeave
+    const marks=[[model.t1,'B'],[model.t1+model.tauD,'D'],[model.tLeave,'B']];
+    ctx.setLineDash([3,4]); ctx.font='10px sans-serif';
+    marks.forEach(([tt,lab])=>{ const xx=X(tt); ctx.strokeStyle='rgba(167,139,250,0.45)'; ctx.beginPath(); ctx.moveTo(xx,Tpad); ctx.lineTo(xx,h-Bpad); ctx.stroke();
+      ctx.fillStyle='rgba(167,139,250,0.9)'; ctx.fillText(lab,xx-3,h-Bpad-3); });
+    ctx.setLineDash([]);
+    // 坐标轴末端单位
+    ctx.fillStyle=C.text; ctx.font='9px monospace'; ctx.textAlign='right';
+    ctx.fillText('t/s', w-Rpad, h-Bpad+5);
+    ctx.textAlign='left';
+    // 曲线
+    ctx.strokeStyle=color; ctx.lineWidth=2.4; ctx.beginPath();
+    pts.forEach((val,i)=>{ const xx=X(T*i/N), yy=Y(val); i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy); });
+    ctx.stroke();
+    // 当前时刻游标
+    const cur=state(tNow), cxr=X(tNow), cy=Y(graphs[gi].get(cur));
+    ctx.strokeStyle=C.cursor; ctx.lineWidth=1.2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(cxr,Tpad); ctx.lineTo(cxr,h-Bpad); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=color; ctx.beginPath(); ctx.arc(cxr,cy,4.5,0,7); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke();
+    // 当前值标签
+    ctx.font='bold 11px monospace';
+    const lbl=fmt(graphs[gi].get(cur),2);
+    const bx=Math.min(cxr+7,w-Rpad-40), by=Math.max(Tpad+10,Math.min(cy-8,h-Bpad-4));
+    ctx.fillStyle='rgba(15,23,42,0.85)'; ctx.fillRect(bx-3,by-11,42,15);
+    ctx.fillStyle=color; ctx.fillText(lbl,bx,by);
+  });
+}
+
+// ---------- 控制台更新 ----------
+const $=id=>document.getElementById(id);
+function refreshUI(){
+  const s=state(tNow), ph=PHASE[s.phase];
+  $('m-val').textContent=m.toFixed(2)+' kg';
+  $('k-val').textContent=k.toFixed(0)+' N/m';
+  $('t-val').textContent=tNow.toFixed(2)+' s';
+  $('ro-x').textContent=fmt(s.x,3)+' m';
+  $('ro-v').textContent=fmt(s.v,2)+' m/s';
+  $('ro-F').textContent=fmt(s.F,1)+' N';
+  $('ro-Fs').textContent=fmt(s.Fs,1)+' N';
+  $('ro-x0').textContent=fmt(model.x0,3)+' m';
+  $('ro-xmax').textContent=fmt(model.xmax,3)+' m';
+  // 机械能（相对 B 点，重力势能 -mgx，动能 ½mv²，弹性势能 ½kx²(接触时)）
+  const Ep=-m*G*s.x, Ek=0.5*m*s.v*s.v, Es=(s.idx===1?0.5*k*s.x*s.x:0);
+  $('energy-val').textContent=fmt(Ek+Ep+Es,1)+' J';
+  const bar=$('phase-bar'); bar.textContent=ph[0]; bar.style.color=ph[1]; bar.style.background=ph[2]; bar.style.borderColor=ph[1]+'55';
+}
+function rebuild(){
+  model=buildModel();
+  const ts=$('t-slider'); ts.max=model.T.toFixed(4); ts.step=(model.T/600).toFixed(5);
+  if(tNow>model.T) tNow=model.T;
+  ts.value=tNow;
+  $('t-ticks').innerHTML=`<span>0</span><span>${fmt(model.t1,2)}s (B)</span><span>${fmt(model.t1+model.tauD,2)}s (D)</span><span>${fmt(model.T,2)}s</span>`;
+  drawScene(); drawGraphs(); refreshUI();
+}
+
+// ---------- 事件 ----------
+$('m-slider').min=M_MIN; $('m-slider').max=M_MAX; $('m-slider').step=0.05; $('m-slider').value=m;
+$('k-slider').min=K_MIN; $('k-slider').max=K_MAX; $('k-slider').step=1; $('k-slider').value=k;
+$('m-slider').addEventListener('input',e=>{ m=parseFloat(e.target.value); rebuild(); });
+$('k-slider').addEventListener('input',e=>{ k=parseFloat(e.target.value); rebuild(); });
+$('t-slider').addEventListener('input',e=>{ tNow=parseFloat(e.target.value); stopPlay(); drawScene(); drawGraphs(); refreshUI(); });
+$('play-btn').addEventListener('click',()=> playing?stopPlay():startPlay());
+$('reset-btn').addEventListener('click',()=>{ stopPlay(); tNow=0; $('t-slider').value=0; drawScene(); drawGraphs(); refreshUI(); });
+
+// 播放倍速
+let speed = 1;
+function setSpeed(v){
+  speed = v;
+  $('speed-val').textContent = (v===1?'1':v)+'×';
+  document.querySelectorAll('.spd-btn').forEach(b=>{
+    const on = Math.abs(parseFloat(b.dataset.speed)-v)<1e-9;
+    b.classList.toggle('bg-indigo-600',on); b.classList.toggle('text-white',on); b.classList.toggle('border-indigo-600',on);
+    b.classList.toggle('bg-white',!on); b.classList.toggle('text-slate-500',!on); b.classList.toggle('border-slate-300',!on);
+  });
+}
+document.querySelectorAll('.spd-btn').forEach(b=>b.addEventListener('click',()=>setSpeed(parseFloat(b.dataset.speed))));
+setSpeed(1);
+
+function startPlay(){ playing=true; $('play-btn').textContent='⏸ 暂停'; let last=performance.now();
+  const loop=now=>{ if(!playing)return; const dt=(now-last)/1000; last=now; tNow+=dt*speed;
+    if(tNow>model.T) tNow-=model.T; $('t-slider').value=tNow; drawScene(); drawGraphs(); refreshUI(); raf=requestAnimationFrame(loop); };
+  raf=requestAnimationFrame(loop); }
+function stopPlay(){ playing=false; $('play-btn').textContent='▶ 播放'; cancelAnimationFrame(raf); }
+
+// 图例
+$('scene-legend').innerHTML=`
+  <div class="flex items-center gap-2"><span class="w-3 h-1 rounded" style="background:${C.v}"></span>速度 v</div>
+  <div class="flex items-center gap-2"><span class="w-3 h-1 rounded" style="background:${C.F}"></span>合力 F<sub>合</sub></div>
+  <div class="flex items-center gap-2"><span class="w-3 h-1 rounded" style="background:${C.Fs}"></span>弹力 F<sub>弹</sub></div>
+  <div class="flex items-center gap-2"><span class="w-3 h-1 rounded" style="background:${C.mark}"></span>A·B·C·D 特征点</div>`;
+
+// 解析面板收起
+const solPanel=$('solution-panel'); let collapsed=false;
+$('toggle-solution').addEventListener('click',()=>{ collapsed=!collapsed;
+  $('solution-body').classList.toggle('hidden',collapsed);
+  $('sol-chevron').classList.toggle('rotate-180',collapsed);
+  solPanel.classList.toggle('xl:w-[340px]',!collapsed);
+  solPanel.classList.toggle('xl:w-14',collapsed);
+  solPanel.classList.toggle('xl:px-2',collapsed);
+  requestAnimationFrame(()=>{ const z=sizeCanvas(sc,sx); scW=z.w; scH=z.h; sizeGraphs(); drawScene(); drawGraphs(); });
+});
+
+// ---------- 画笔涂鸦 ----------
+const dc=$('draw-canvas'), dx=dc.getContext('2d');
+let penMode=null,drawing=false,penColor='#fff',penSize=3,strokes=[],cur=null;
+function sizeDraw(){ const r=dc.parentElement.getBoundingClientRect(),d=devicePixelRatio||1;
+  dc.width=r.width*d; dc.height=r.height*d; dc.style.width=r.width+'px'; dc.style.height=r.height+'px';
+  dx.setTransform(1,0,0,1,0,0); dx.scale(d,d); redraw(r.width,r.height); }
+function redraw(w,h){ dx.clearRect(0,0,w,h); dx.lineCap='round'; dx.lineJoin='round';
+  strokes.forEach(s=>{ if(!s.pts.length)return; const kx=w/s.w,ky=h/s.h;
+    dx.globalCompositeOperation=s.er?'destination-out':'source-over'; dx.strokeStyle=s.c; dx.lineWidth=s.z;
+    dx.beginPath(); dx.moveTo(s.pts[0].x*kx,s.pts[0].y*ky);
+    if(s.pts.length===1)dx.lineTo(s.pts[0].x*kx+0.01,s.pts[0].y*ky+0.01); else for(let i=1;i<s.pts.length;i++)dx.lineTo(s.pts[i].x*kx,s.pts[i].y*ky);
+    dx.stroke(); }); dx.globalCompositeOperation='source-over'; }
+function live(){ const p=cur.pts,n=p.length,r=dc.getBoundingClientRect(),kx=r.width/cur.w,ky=r.height/cur.h;
+  dx.globalCompositeOperation=cur.er?'destination-out':'source-over'; dx.strokeStyle=cur.c; dx.lineWidth=cur.z;
+  dx.beginPath(); if(n===1){dx.moveTo(p[0].x*kx,p[0].y*ky);dx.lineTo(p[0].x*kx+0.01,p[0].y*ky+0.01);} else {dx.moveTo(p[n-2].x*kx,p[n-2].y*ky);dx.lineTo(p[n-1].x*kx,p[n-1].y*ky);} dx.stroke(); dx.globalCompositeOperation='source-over'; }
+const pos=e=>{ const r=dc.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; };
+dc.addEventListener('pointerdown',e=>{ if(!penMode)return; drawing=true; dc.setPointerCapture(e.pointerId); const r=dc.getBoundingClientRect();
+  cur={c:penColor,z:penSize,er:penMode==='eraser',pts:[pos(e)],w:r.width,h:r.height}; strokes.push(cur); live(); });
+dc.addEventListener('pointermove',e=>{ if(drawing&&penMode){ cur.pts.push(pos(e)); live(); } });
+['pointerup','pointercancel','pointerleave'].forEach(ev=>dc.addEventListener(ev,()=>{drawing=false;cur=null;}));
+function applyPen(){ dc.style.pointerEvents=penMode?'auto':'none'; dc.style.cursor=penMode==='eraser'?'cell':'crosshair';
+  $('pen-btn').classList.toggle('bg-slate-600',penMode==='pen'); $('pen-btn').classList.toggle('text-white',penMode==='pen');
+  $('eraser-btn').classList.toggle('bg-slate-600',penMode==='eraser'); $('eraser-btn').classList.toggle('text-white',penMode==='eraser'); }
+$('pen-btn').addEventListener('click',()=>{penMode=penMode==='pen'?null:'pen';applyPen();});
+$('eraser-btn').addEventListener('click',()=>{penMode=penMode==='eraser'?null:'eraser';applyPen();});
+document.querySelectorAll('.draw-swatch').forEach(sw=>sw.addEventListener('click',()=>{ penColor=sw.dataset.color; penMode='pen'; applyPen();
+  document.querySelectorAll('.draw-swatch').forEach(s=>{s.classList.remove('ring-2','ring-white');s.classList.add('ring-1','ring-slate-600');});
+  sw.classList.remove('ring-1','ring-slate-600'); sw.classList.add('ring-2','ring-white'); }));
+$('undo-btn').addEventListener('click',()=>{ strokes.pop(); const r=dc.getBoundingClientRect(); redraw(r.width,r.height); });
+$('clear-draw-btn').addEventListener('click',()=>{ strokes=[]; const r=dc.getBoundingClientRect(); redraw(r.width,r.height); });
+
+// ---------- 启动 ----------
+function resizeAll(){ const z=sizeCanvas(sc,sx); scW=z.w; scH=z.h; sizeGraphs(); sizeDraw(); drawScene(); drawGraphs(); }
+window.addEventListener('resize',resizeAll);
+window.onload=()=>{
+  renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  model=buildModel();
+  const z=sizeCanvas(sc,sx); scW=z.w; scH=z.h; sizeGraphs(); sizeDraw();
+  rebuild();
+};
+</script>
+</body>
+</html>
