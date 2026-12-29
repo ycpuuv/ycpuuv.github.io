@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>滑块与传送带模型 — 3D交互式物理教学仿真</title>
+<style>
+  :root {
+    --bg-main: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-sub: #f8fafc;
+    --border-color: #cbd5e1;
+    --border-light: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --warning: #d97706;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部导航栏 */
+  header {
+    height: 54px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  button:hover {
+    background: var(--bg-sub);
+    border-color: #94a3b8;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
+  button.primary:hover {
+    background: var(--accent-hover);
+  }
+
+  button.success {
+    background: var(--success);
+    color: #ffffff;
+    border-color: var(--success);
+  }
+
+  button.danger-outline {
+    color: var(--danger);
+    border-color: #fca5a5;
+    background: #fef2f2;
+  }
+
+  button.active-toggle {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: #93c5fd;
+    font-weight: 600;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 22px;
+    background: var(--border-light);
+    margin: 0 2px;
+  }
+
+  /* 主体工作区 */
+  .workspace {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* 左侧主视图列（3D画布 + 可拖拽v-t图） */
+  .left-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+  }
+
+  #canvas-container {
+    flex: 1;
+    position: relative;
+    min-height: 160px;
+    background: #e6eef8;
+    overflow: hidden;
+  }
+
+  #three-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+
+  #three-canvas:active {
+    cursor: grabbing;
+  }
+
+  /* 3D 悬浮标签层 */
+  #labels-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .force-tag {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid currentColor;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    white-space: nowrap;
+  }
+
+  /* 画布左上角：独立2D实时受力分析示意图卡片 */
+  .fbd-card {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 248px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    z-index: 12;
+    overflow: hidden;
+    transition: height 0.2s ease;
+  }
+
+  .fbd-header {
+    padding: 7px 10px;
+    background: var(--bg-sub);
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .fbd-toggle-btn {
+    padding: 2px 7px;
+    font-size: 11px;
+    border-radius: 4px;
+  }
+
+  .fbd-body {
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .fbd-card.collapsed .fbd-body {
+    display: none;
+  }
+
+  #fbd-canvas {
+    width: 234px;
+    height: 196px;
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+  }
+
+  .fbd-legend {
+    width: 100%;
+    margin-top: 5px;
+    display: flex;
+    justify-content: space-around;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  /* 画布右上角：实时运动学与摩擦生热数据面板 */
+  .telemetry-card {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.93);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 13px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    z-index: 10;
+    min-width: 230px;
+    pointer-events: none;
+  }
+
+  .telemetry-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .state-pill {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 600;
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 12px;
+    font-size: 12px;
+  }
+
+  .t-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .t-label {
+    color: var(--text-muted);
+  }
+
+  .t-val {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  /* 画布底部提示条 */
+  .canvas-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border-light);
+    padding: 3px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  /* 可上下拖拽分隔条 */
+  #resizer-bar {
+    height: 9px;
+    background: var(--bg-sub);
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    cursor: ns-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+    z-index: 15;
+  }
+
+  #resizer-bar:hover,
+  #resizer-bar.dragging {
+    background: #dbeafe;
+  }
+
+  .resizer-grip {
+    width: 44px;
+    height: 3px;
+    border-radius: 2px;
+    background: #94a3b8;
+  }
+
+  /* 底部 v-t 图像区 */
+  #vt-section {
+    height: 210px;
+    min-height: 110px;
+    max-height: 480px;
+    background: var(--bg-panel);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .vt-header {
+    height: 30px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    background: var(--bg-sub);
+    flex-shrink: 0;
+  }
+
+  .vt-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 500;
+  }
+
+  .leg-dot {
+    display: inline-block;
+    width: 12px;
+    height: 3px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .vt-canvas-wrap {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    padding: 4px 10px 6px 10px;
+  }
+
+  #vt-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 右侧参数控制面板 */
+  aside.control-panel {
+    width: 325px;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .panel-group {
+    background: var(--bg-sub);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .group-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .control-row {
+    margin-bottom: 9px;
+  }
+
+  .control-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .control-val {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 5px;
+  }
+
+  .dir-btn-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .dir-btn {
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .dir-btn.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* 经典例题库弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 780px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 35px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+  }
+
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-sub);
+  }
+
+  .modal-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .example-card {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #ffffff;
+    transition: border-color 0.15s;
+  }
+
+  .example-card:hover {
+    border-color: var(--accent);
+  }
+
+  .ex-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .ex-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .ex-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin-left: 6px;
+    font-weight: 600;
+  }
+
+  .ex-desc {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 8px;
+  }
+
+  .ex-analysis {
+    font-size: 12px;
+    color: var(--text-primary);
+    background: var(--bg-sub);
+    border-left: 3px solid var(--accent);
+    padding: 7px 10px;
+    border-radius: 0 5px 5px 0;
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部控制栏 -->
+<header>
+  <div class="brand">
+    <span>滑块与传送带模型</span>
+    <span class="brand-badge">3D 物理仿真</span>
+  </div>
+
+  <div class="toolbar">
+    <button id="btn-play" class="primary">▶ 开始演示</button>
+    <button id="btn-reset">↺ 重置状态</button>
+    <button id="btn-belt-toggle" class="success">⚙ 传送带：运转中</button>
+
+    <div class="divider-v"></div>
+
+    <button id="btn-toggle-forces" class="active-toggle">矢量箭头：显示</button>
+    <button id="btn-toggle-labels">显示力标签</button>
+    <button id="btn-toggle-decomp">重力正交分解</button>
+    <button id="btn-reset-cam">🎥 恢复视角</button>
+
+    <div class="divider-v"></div>
+
+    <button id="btn-open-examples" class="active-toggle">📚 经典例题库</button>
+  </div>
+</header>
+
+<!-- 主工作区 -->
+<div class="workspace">
+  <!-- 左侧：3D 画布 + 拖拽条 + v-t 图 -->
+  <div class="left-column">
+    <div id="canvas-container">
+      <canvas id="three-canvas"></canvas>
+      <div id="labels-layer"></div>
+
+      <!-- 左上角独立 2D 实时受力分析示意图 -->
+      <div class="fbd-card" id="fbd-card">
+        <div class="fbd-header">
+          <span>📐 实时受力分析示意图</span>
+          <button class="fbd-toggle-btn" id="btn-fbd-collapse">收起</button>
+        </div>
+        <div class="fbd-body">
+          <canvas id="fbd-canvas" width="234" height="196"></canvas>
+          <div class="fbd-legend">
+            <span style="color:#d97706;">● 重力 G</span>
+            <span style="color:#16a34a;">● 支持力 N</span>
+            <span style="color:#dc2626;">● 摩擦力 f</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上角实时数据面板 -->
+      <div class="telemetry-card">
+        <div class="telemetry-title">
+          <span>实时动力学监测</span>
+          <span class="state-pill" id="stat-phase">待机准备</span>
+        </div>
+        <div class="telemetry-grid">
+          <div class="t-item"><span class="t-label">时间 t:</span><span class="t-val" id="val-t">0.00 s</span></div>
+          <div class="t-item"><span class="t-label">位移 x:</span><span class="t-val" id="val-x">0.50 m</span></div>
+          <div class="t-item"><span class="t-label">滑块 v:</span><span class="t-val" id="val-vb">0.00 m/s</span></div>
+          <div class="t-item"><span class="t-label">传送带 v₀:</span><span class="t-val" id="val-vc">4.00 m/s</span></div>
+          <div class="t-item"><span class="t-label">加速度 a:</span><span class="t-val" id="val-a">0.00 m/s²</span></div>
+          <div class="t-item"><span class="t-label">摩擦力 f:</span><span class="t-val" id="val-f">0.00 N</span></div>
+          <div class="t-item"><span class="t-label">划痕 Δs:</span><span class="t-val" id="val-ds" style="color:#db2777;">0.00 m</span></div>
+          <div class="t-item"><span class="t-label">生热 Q:</span><span class="t-val" id="val-q" style="color:#ea580c;">0.00 J</span></div>
+        </div>
+      </div>
+
+      <div class="canvas-hint">🖱️ 左键旋转视角 · 右键平移 · 滚轮缩放（规定沿传送带向上/向右为正方向）</div>
+    </div>
+
+    <!-- 可上下拖动调整大小的分隔条 -->
+    <div id="resizer-bar" title="上下拖动调整 v-t 图像区域高度">
+      <div class="resizer-grip"></div>
+    </div>
+
+    <!-- 同步 v-t 速度-时间图像区域 -->
+    <div id="vt-section">
+      <div class="vt-header">
+        <strong>📈 速度 - 时间 ($v - t$) 实时同步图像</strong>
+        <div class="vt-legend">
+          <span><i class="leg-dot" style="background:#2563eb;"></i>滑块速度 v</span>
+          <span><i class="leg-dot" style="background:#ea580c; border-top:1px dashed #ea580c;"></i>传送带速度 v带</span>
+          <span><i class="leg-dot" style="background:rgba(219, 39, 119, 0.25); height:9px;"></i>相对位移划痕面积 Δs</span>
+        </div>
+      </div>
+      <div class="vt-canvas-wrap">
+        <canvas id="vt-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧参数设置栏 -->
+  <aside class="control-panel">
+    <div class="panel-group">
+      <div class="group-title">📦 滑块初始参数</div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>滑块质量 m</span>
+          <span class="control-val" id="lbl-mass">2.0 kg</span>
+        </div>
+        <input type="range" id="inp-mass" min="0.5" max="10.0" step="0.5" value="2.0">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>滑块初速度 v₀（沿带方向）</span>
+          <span class="control-val" id="lbl-v0">0.0 m/s</span>
+        </div>
+        <input type="range" id="inp-v0" min="-10.0" max="10.0" step="0.5" value="0.0">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>初始位置 x₀（距下/左端）</span>
+          <span class="control-val" id="lbl-x0">0.5 m</span>
+        </div>
+        <input type="range" id="inp-x0" min="0.2" max="19.5" step="0.1" value="0.5">
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <div class="group-title">⚙️ 传送带几何与摩擦参数</div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>传送带长度 L</span>
+          <span class="control-val" id="lbl-len">8.0 m</span>
+        </div>
+        <input type="range" id="inp-len" min="2.0" max="20.0" step="0.5" value="8.0">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>斜面倾角 θ</span>
+          <span class="control-val" id="lbl-angle">0° (tanθ=0.00)</span>
+        </div>
+        <input type="range" id="inp-angle" min="0" max="45" step="1" value="0">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>动摩擦因数 μ</span>
+          <span class="control-val" id="lbl-mu">0.30</span>
+        </div>
+        <input type="range" id="inp-mu" min="0.05" max="1.00" step="0.05" value="0.30">
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <div class="group-title">🔄 传送带转动控制</div>
+
+      <div class="control-row">
+        <div class="control-label"><span>转动方向</span></div>
+        <div class="dir-btn-group">
+          <button class="dir-btn selected" id="btn-dir-pos">顺时针 (向上/向右 +)</button>
+          <button class="dir-btn" id="btn-dir-neg">逆时针 (向下/向左 -)</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>传送带线速度大小 |v带|</span>
+          <span class="control-val" id="lbl-vbelt">4.0 m/s</span>
+        </div>
+        <input type="range" id="inp-vbelt" min="0.0" max="12.0" step="0.5" value="4.0">
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <div class="group-title">⏱️ 仿真播放速度</div>
+      <div class="control-row">
+        <div class="control-label">
+          <span>时间倍率</span>
+          <span class="control-val" id="lbl-timescale">1.0x</span>
+        </div>
+        <input type="range" id="inp-timescale" min="0.2" max="2.0" step="0.2" value="1.0">
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- 经典例题库弹窗 -->
+<div class="modal-backdrop" id="examples-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📚 高中物理《滑块与传送带》经典模型库</h2>
+      <button id="btn-close-examples">✕ 关闭</button>
+    </div>
+    <div class="modal-body" id="examples-list"></div>
+  </div>
+</div>
+
+<!-- 引入 Three.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  const G_ACC = 9.8; // 重力加速度 m/s^2
+
+  // ==================== 1. 仿真状态与物理参数 ====================
+  const params = {
+    mass: 2.0,
+    v0: 0.0,
+    x0: 0.5,
+    length: 8.0,
+    angleDeg: 0,
+    mu: 0.30,
+    beltDir: 1, // +1 顺时针（沿带向上/向右），-1 逆时针
+    beltSpeedMag: 4.0,
+    timeScale: 1.0
+  };
+
+  const sim = {
+    running: false,
+    beltRunning: true,
+    t: 0,
+    x: 0.5,        // 沿传送带坐标 (0 ~ length)
+    v: 0.0,        // 沿传送带速度
+    a: 0.0,
+    beltOffset: 0, // 皮带纹理滚动累计位移
+    scratchDist: 0,
+    heatQ: 0,
+    onBelt: true,
+    // 脱离传送带后的抛体状态（世界坐标）
+    projPos: new THREE.Vector3(),
+    projVel: new THREE.Vector3(),
+    landed: false,
+    // 实时受力数据
+    forces: {
+      G: 0,
+      N: 0,
+      f: 0,        // 沿传送带方向（向上/向右为正）
+      fType: '静摩擦',
+      G1: 0,       // 沿斜面向下分力
+      G2: 0        // 垂直斜面向下分力
+    },
+    history: []    // [{t, v, vb}]
+  };
+
+  const viewState = {
+    showForces: true,
+    showLabels: false, // 默认隐藏力标签
+    showDecomp: false
+  };
+
+  // ==================== 2. 经典例题数据 ====================
+  const EXAMPLES = [
+    {
+      title: "模型一：水平传送带（无初速度放上——先匀加速后匀速）",
+      tag: "基础必考",
+      desc: "水平传送带长 L = 8.0 m，以 v带 = 4.0 m/s 顺时针匀速转动。将质量 m = 2.0 kg 的煤块轻放在左端 x₀ = 0.5 m 处，动摩擦因数 μ = 0.30。",
+      analysis: "解析：煤块初速为0，相对传送带向左滑，受向右滑动摩擦力 f = μmg = 5.88 N，加速度 a = μg = 2.94 m/s²。经 t₁ = 1.36 s 达到共速 4.0 m/s（位移 2.72 m < 7.5 m），此后摩擦力突变为0，随传送带匀速至右端。划痕长度 Δs = v带t₁ - x₁ = 2.72 m，生热 Q = f·Δs = 16.0 J。",
+      cfg: { mass: 2.0, v0: 0.0, x0: 0.5, length: 8.0, angleDeg: 0, mu: 0.30, beltDir: 1, beltSpeedMag: 4.0 }
+    },
+    {
+      title: "模型二：水平传送带（逆向滑入——先减速至零再反向加速）",
+      tag: "往返运动",
+      desc: "水平传送带长 L = 10.0 m，以 v带 = 3.0 m/s 顺时针转动。物块从右端 x₀ = 9.2 m 处以初速度 v₀ = -6.0 m/s 向左滑上传送带，μ = 0.30。",
+      analysis: "解析：物块向左运动期间始终受向右滑动摩擦力，加速度 a = +2.94 m/s²。先向左减速至 0（位移 6.12 m，未从左端掉下），随后在同方向摩擦力作用下向右匀加速至共速 3.0 m/s，最后匀速从右端离开。",
+      cfg: { mass: 2.0, v0: -6.0, x0: 9.2, length: 10.0, angleDeg: 0, mu: 0.30, beltDir: 1, beltSpeedMag: 3.0 }
+    },
+    {
+      title: "模型三：倾斜向下传送（μ < tanθ —— 共速后继续加速）",
+      tag: "摩擦力突变",
+      desc: "倾角 θ = 30°（tan30° ≈ 0.577）的传送带长 L = 12.0 m，以 v带 = 4.0 m/s 逆时针向下转动。在顶端 x₀ = 11.5 m 处静止释放滑块，μ = 0.25。",
+      analysis: "解析：共速前，滑块比传送带慢，滑动摩擦力沿斜面向下，a₁ = g(sinθ + μcosθ) ≈ 7.02 m/s²；达到共速 4.0 m/s 后，因 μ < tanθ，重力下滑分力大于最大静摩擦力，滑块继续向下加速，滑动摩擦力突变为沿斜面向上，a₂ = g(sinθ - μcosθ) ≈ 2.78 m/s²！",
+      cfg: { mass: 2.0, v0: 0.0, x0: 11.5, length: 12.0, angleDeg: 30, mu: 0.25, beltDir: -1, beltSpeedMag: 4.0 }
+    },
+    {
+      title: "模型四：倾斜向下传送（μ ≥ tanθ —— 共速后匀速下滑）",
+      tag: "临界条件",
+      desc: "倾角 θ = 20°（tan20° ≈ 0.364）的传送带长 L = 10.0 m，以 v带 = 4.0 m/s 逆时针向下转动。在顶端 x₀ = 9.5 m 处静止释放滑块，μ = 0.50。",
+      analysis: "解析：共速前滑块在重力分力与向下滑动摩擦力共同作用下以 a₁ = g(sinθ + μcosθ) 加速；达到共速瞬间，由于 μ ≥ tanθ，最大静摩擦力足以平衡重力下滑分力，摩擦力由向下的滑动摩擦突变为向上的静摩擦 f静 = mg sinθ，滑块匀速下滑。",
+      cfg: { mass: 2.0, v0: 0.0, x0: 9.5, length: 10.0, angleDeg: 20, mu: 0.50, beltDir: -1, beltSpeedMag: 4.0 }
+    },
+    {
+      title: "模型五：倾斜向上运送物块（从底端送往高端）",
+      tag: "生产应用",
+      desc: "倾角 θ = 25° 的传送带长 L = 14.0 m，以 v带 = 5.0 m/s 顺时针向上转动。将 m = 3.0 kg 货箱轻放在底端 x₀ = 0.5 m 处，μ = 0.65。",
+      analysis: "解析：因 μ > tan25° (0.466)，货箱先在向上的滑动摩擦力作用下以 a = g(μcosθ - sinθ) ≈ 1.63 m/s² 向上匀加速，达到 5.0 m/s 后受向上的静摩擦力 f静 = mg sin25° 匀速升至顶端。",
+      cfg: { mass: 3.0, v0: 0.0, x0: 0.5, length: 14.0, angleDeg: 25, mu: 0.65, beltDir: 1, beltSpeedMag: 5.0 }
+    }
+  ];
+
+  // ==================== 3. Three.js 3D 场景初始化 ====================
+  const canvasContainer = document.getElementById('canvas-container');
+  const threeCanvas = document.getElementById('three-canvas');
+  const labelsLayer = document.getElementById('labels-layer');
+
+  const scene = new THREE.Scene();
+  // 亮色清新天空/实验室背景
+  scene.background = new THREE.Color(0xeaf1f8);
+  scene.fog = new THREE.Fog(0xeaf1f8, 28, 75);
+
+  const camera = new THREE.PerspectiveCamera(45, canvasContainer.clientWidth / canvasContainer.clientHeight, 0.1, 150);
+
+  const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  // 亮色环境与方向光
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+  scene.add(ambientLight);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.78);
+  dirLight.position.set(12, 22, 16);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 2048;
+  dirLight.shadow.mapSize.height = 2048;
+  dirLight.shadow.camera.near = 1;
+  dirLight.shadow.camera.far = 65;
+  const d = 18;
+  dirLight.shadow.camera.left = -d;
+  dirLight.shadow.camera.right = d;
+  dirLight.shadow.camera.top = d;
+  dirLight.shadow.camera.bottom = -d;
+  scene.add(dirLight);
+
+  const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.35);
+  fillLight.position.set(-10, 8, -12);
+  scene.add(fillLight);
+
+  // 亮色实验室地面与网格
+  const groundGeo = new THREE.PlaneGeometry(120, 120);
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9, metalness: 0.05 });
+  const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+  groundMesh.rotation.x = -Math.PI / 2;
+  groundMesh.receiveShadow = true;
+  scene.add(groundMesh);
+
+  const gridHelper = new THREE.GridHelper(80, 80, 0x94a3b8, 0xdbe3ec);
+  gridHelper.position.y = 0.005;
+  scene.add(gridHelper);
+
+  // ==================== 4. 传送带与滑块 3D 模型 ====================
+  const conveyorGroup = new THREE.Group();
+  scene.add(conveyorGroup);
+
+  // 支架组
+  const standsGroup = new THREE.Group();
+  scene.add(standsGroup);
+
+  const BELT_WIDTH = 1.4;
+  const BELT_THICKNESS = 0.28;
+  const BLOCK_SIZE = { w: 0.65, h: 0.48, d: 0.65 };
+
+  // 高清动态 CanvasTexture 用于皮带条纹与划痕绘制
+  const beltTexCanvas = document.createElement('canvas');
+  beltTexCanvas.width = 2048;
+  beltTexCanvas.height = 256;
+  const beltCtx = beltTexCanvas.getContext('2d');
+  const beltTexture = new THREE.CanvasTexture(beltTexCanvas);
+  beltTexture.wrapS = THREE.RepeatWrapping;
+  beltTexture.wrapT = THREE.ClampToEdgeWrapping;
+
+  // 存储皮带上的划痕段 [{u0, u1, dir}] (u 为皮带表面展开坐标)
+  let scratchSegments = [];
+
+  function drawBeltTexture() {
+    const W = beltTexCanvas.width;
+    const H = beltTexCanvas.height;
+    // 浅灰蓝工业橡胶底色（适配亮色画布且能清晰衬托划痕）
+    beltCtx.fillStyle = '#475569';
+    beltCtx.fillRect(0, 0, W, H);
+
+    // 边缘安全黄线
+    beltCtx.fillStyle = '#f59e0b';
+    beltCtx.fillRect(0, 0, W, 14);
+    beltCtx.fillRect(0, H - 14, W, 14);
+
+    // 横向防滑纹理条（随 beltOffset 滚动）
+    const L = params.length;
+    const pxPerMeter = W / L;
+    const stripeSpacing = 0.5; // 每 0.5m 一条横纹
+    const shift = ((sim.beltOffset % stripeSpacing) + stripeSpacing) % stripeSpacing;
+
+    beltCtx.fillStyle = '#64748b';
+    for (let m = -stripeSpacing; m <= L + stripeSpacing; m += stripeSpacing) {
+      const px = (m + shift) * pxPerMeter;
+      beltCtx.fillRect(px - 2, 18, 4, H - 36);
+    }
+
+    // 绘制相对滑动划痕（划痕附着在皮带上，随 beltOffset 一起移动！）
+    for (const seg of scratchSegments) {
+      // 将皮带局部展开坐标 u 映射到当前视野 [0, L]
+      let xStart = seg.u0 + sim.beltOffset;
+      let xEnd = seg.u1 + sim.beltOffset;
+      // 环绕映射（允许整条上表面展示）
+      const wrapPeriod = Math.max(L * 2.5, 30);
+      xStart = ((xStart % wrapPeriod) + wrapPeriod) % wrapPeriod;
+      xEnd = xStart + (seg.u1 - seg.u0);
+
+      if (xEnd >= 0 && xStart <= L) {
+        const px1 = Math.max(0, xStart) * pxPerMeter;
+        const px2 = Math.min(L, xEnd) * pxPerMeter;
+        if (px2 > px1) {
+          beltCtx.fillStyle = seg.dir > 0 ? '#f43f5e' : '#06b6d4'; // 向前相对滑动为粉红，向后为青蓝
+          beltCtx.fillRect(px1, H * 0.34, px2 - px1, H * 0.32);
+        }
+      }
+    }
+
+    beltTexture.needsUpdate = true;
+  }
+
+  // 传送带几何组件
+  let beltTopMesh, frameMesh, rollerLeft, rollerRight, rulerMesh;
+
+  function rebuildConveyorGeometry() {
+    while (conveyorGroup.children.length > 0) {
+      conveyorGroup.remove(conveyorGroup.children[0]);
+    }
+    while (standsGroup.children.length > 0) {
+      standsGroup.remove(standsGroup.children[0]);
+    }
+
+    const L = params.length;
+    const theta = THREE.MathUtils.degToRad(params.angleDeg);
+    const pivotHeight = 0.65; // 左/下端滚筒中心离地高度
+
+    conveyorGroup.position.set(-L * 0.5 * Math.cos(theta), pivotHeight, 0);
+    conveyorGroup.rotation.z = theta;
+
+    // 1. 皮带主体（顶面有贴图）
+    const beltGeo = new THREE.BoxGeometry(L, BELT_THICKNESS, BELT_WIDTH);
+    const sideMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
+    const topMat = new THREE.MeshStandardMaterial({ map: beltTexture, roughness: 0.65 });
+    beltTopMesh = new THREE.Mesh(beltGeo, [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+    beltTopMesh.position.set(L / 2, -BELT_THICKNESS / 2, 0);
+    beltTopMesh.receiveShadow = true;
+    beltTopMesh.castShadow = true;
+    conveyorGroup.add(beltTopMesh);
+
+    // 2. 铝合金侧梁与刻度尺标
+    const frameGeo = new THREE.BoxGeometry(L + 0.1, BELT_THICKNESS * 0.75, BELT_WIDTH + 0.12);
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.45, roughness: 0.35 });
+    frameMesh = new THREE.Mesh(frameGeo, frameMat);
+    frameMesh.position.set(L / 2, -BELT_THICKNESS / 2, 0);
+    conveyorGroup.add(frameMesh);
+
+    // 侧梁米尺刻度贴图
+    const rulerCanvas = document.createElement('canvas');
+    rulerCanvas.width = Math.max(512, Math.round(L * 128));
+    rulerCanvas.height = 64;
+    const rCtx = rulerCanvas.getContext('2d');
+    rCtx.fillStyle = '#e2e8f0';
+    rCtx.fillRect(0, 0, rulerCanvas.width, 64);
+    rCtx.fillStyle = '#1e293b';
+    rCtx.font = 'bold 20px monospace';
+    rCtx.textAlign = 'center';
+    const pxM = rulerCanvas.width / L;
+    for (let m = 0; m <= L; m += 0.5) {
+      const px = m * pxM;
+      const isInt = Math.abs(m - Math.round(m)) < 0.01;
+      rCtx.fillRect(px - 1, 0, 2, isInt ? 22 : 12);
+      if (isInt) {
+        rCtx.fillText(m + 'm', px, 46);
+      }
+    }
+    const rulerTex = new THREE.CanvasTexture(rulerCanvas);
+    const rulerGeo = new THREE.PlaneGeometry(L, 0.18);
+    const rulerMat = new THREE.MeshBasicMaterial({ map: rulerTex });
+    rulerMesh = new THREE.Mesh(rulerGeo, rulerMat);
+    rulerMesh.position.set(L / 2, -BELT_THICKNESS * 0.5, BELT_WIDTH / 2 + 0.065);
+    conveyorGroup.add(rulerMesh);
+
+    // 3. 两端驱动滚筒
+    const rollerGeo = new THREE.CylinderGeometry(BELT_THICKNESS * 0.55, BELT_THICKNESS * 0.55, BELT_WIDTH + 0.16, 24);
+    rollerGeo.rotateX(Math.PI / 2);
+    const rollerMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 });
+
+    rollerLeft = new THREE.Mesh(rollerGeo, rollerMat);
+    rollerLeft.position.set(0, -BELT_THICKNESS / 2, 0);
+    conveyorGroup.add(rollerLeft);
+
+    rollerRight = new THREE.Mesh(rollerGeo, rollerMat);
+    rollerRight.position.set(L, -BELT_THICKNESS / 2, 0);
+    conveyorGroup.add(rollerRight);
+
+    // 4. 地面支撑立柱（自动随长度和倾角调整高度）
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5, roughness: 0.4 });
+    const numLegs = L > 11 ? 3 : 2;
+    for (let i = 0; i < numLegs; i++) {
+      const frac = numLegs === 2 ? (i === 0 ? 0.05 : 0.95) : (i === 0 ? 0.04 : i === 1 ? 0.5 : 0.96);
+      const localX = L * frac;
+      const worldX = conveyorGroup.position.x + localX * Math.cos(theta);
+      const worldY = conveyorGroup.position.y + localX * Math.sin(theta) - BELT_THICKNESS * 0.8;
+      if (worldY > 0.05) {
+        const legGeo = new THREE.BoxGeometry(0.16, worldY, BELT_WIDTH - 0.1);
+        const leg = new THREE.Mesh(legGeo, legMat);
+        leg.position.set(worldX, worldY / 2, 0);
+        leg.castShadow = true;
+        leg.receiveShadow = true;
+        standsGroup.add(leg);
+      }
+    }
+
+    drawBeltTexture();
+  }
+
+  // 滑块 Mesh
+  const blockGeo = new THREE.BoxGeometry(BLOCK_SIZE.w, BLOCK_SIZE.h, BLOCK_SIZE.d);
+  const blockMat = new THREE.MeshStandardMaterial({
+    color: 0x2563eb,
+    roughness: 0.35,
+    metalness: 0.15
+  });
+  const blockMesh = new THREE.Mesh(blockGeo, blockMat);
+  blockMesh.castShadow = true;
+  blockMesh.receiveShadow = true;
+  scene.add(blockMesh);
+
+  // ==================== 5. 3D 粗壮矢量箭头与标签 ====================
+  const forceArrowsGroup = new THREE.Group();
+  scene.add(forceArrowsGroup);
+
+  function createThickArrow(colorHex) {
+    const group = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      emissive: colorHex,
+      emissiveIntensity: 0.22,
+      roughness: 0.3
+    });
+    // 加粗箭杆与大圆锥箭头，确保清晰醒目
+    const shaftGeo = new THREE.CylinderGeometry(0.052, 0.052, 1, 16);
+    shaftGeo.translate(0, 0.5, 0);
+    const shaft = new THREE.Mesh(shaftGeo, mat);
+
+    const headGeo = new THREE.ConeGeometry(0.135, 0.32, 18);
+    headGeo.translate(0, 0.16, 0);
+    const head = new THREE.Mesh(headGeo, mat);
+
+    group.add(shaft);
+    group.add(head);
+    group.userData = { shaft, head, tipLocal: new THREE.Vector3(0, 1, 0) };
+    forceArrowsGroup.add(group);
+    return group;
+  }
+
+  function setArrowVector(arrowGroup, origin, dirVec, length) {
+    if (!viewState.showForces || length < 0.08) {
+      arrowGroup.visible = false;
+      return;
+    }
+    arrowGroup.visible = true;
+    arrowGroup.position.copy(origin);
+    const normDir = dirVec.clone().normalize();
+    arrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normDir);
+
+    const headLen = Math.min(0.34, length * 0.42);
+    const shaftLen = Math.max(0.02, length - headLen);
+    arrowGroup.userData.shaft.scale.set(1, shaftLen, 1);
+    arrowGroup.userData.head.position.set(0, shaftLen, 0);
+    arrowGroup.userData.head.scale.set(1, headLen / 0.32, 1);
+    arrowGroup.userData.tipLocal.set(0, length + 0.15, 0);
+  }
+
+  const arrowG = createThickArrow(0xd97706);   // 重力 G（琥珀金）
+  const arrowN = createThickArrow(0x16a34a);   // 支持力 N（翠绿）
+  const arrowF = createThickArrow(0xdc2626);   // 摩擦力 f（正红）
+  const arrowG1 = createThickArrow(0xf59e0b);  // 重力沿斜面向下分力 G1
+  const arrowG2 = createThickArrow(0xf59e0b);  // 重力垂直斜面向下分力 G2
+
+  // 虚线辅助线（正交分解矩形）
+  const decompLineMat = new THREE.LineDashedMaterial({ color: 0xb45309, dashSize: 0.1, gapSize: 0.07 });
+  const decompLineGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()
+  ]);
+  const decompLines = new THREE.Line(decompLineGeo, decompLineMat);
+  forceArrowsGroup.add(decompLines);
+
+  // HTML 浮动标签创建
+  function createForceTag(id, color) {
+    const el = document.createElement('div');
+    el.className = 'force-tag';
+    el.id = id;
+    el.style.color = color;
+    el.style.display = 'none';
+    labelsLayer.appendChild(el);
+    return el;
+  }
+
+  const tagG = createForceTag('tag-G', '#b45309');
+  const tagN = createForceTag('tag-N', '#15803d');
+  const tagF = createForceTag('tag-F', '#b91c1c');
+  const tagG1 = createForceTag('tag-G1', '#b45309');
+  const tagG2 = createForceTag('tag-G2', '#b45309');
+
+  function projectToScreen(worldVec, tagEl, text) {
+    if (!viewState.showForces || !viewState.showLabels) {
+      tagEl.style.display = 'none';
+      return;
+    }
+    const v = worldVec.clone().project(camera);
+    if (v.z > 1) {
+      tagEl.style.display = 'none';
+      return;
+    }
+    const x = (v.x * 0.5 + 0.5) * canvasContainer.clientWidth;
+    const y = (-v.y * 0.5 + 0.5) * canvasContainer.clientHeight;
+    tagEl.style.display = 'block';
+    tagEl.style.left = x + 'px';
+    tagEl.style.top = y + 'px';
+    tagEl.textContent = text;
+  }
+
+  // ==================== 6. 精确事件驱动物理引擎 ====================
+  function getBeltVelocity() {
+    return sim.beltRunning ? params.beltDir * params.beltSpeedMag : 0.0;
+  }
+
+  function evaluateForcesAndAccel(vBlock, vBelt, onBelt) {
+    const m = params.mass;
+    const theta = THREE.MathUtils.degToRad(params.angleDeg);
+    const sinT = Math.sin(theta);
+    const cosT = Math.cos(theta);
+    const G = m * G_ACC;
+    const G1 = G * sinT; // 沿斜面向下分力
+    const G2 = G * cosT; // 垂直斜面向下分力
+
+    if (!onBelt) {
+      sim.forces = { G, N: 0, f: 0, fType: '凌空抛体', G1, G2 };
+      return 0;
+    }
+
+    const N = G2;
+    const fMax = params.mu * N;
+    const vRel = vBlock - vBelt;
+    const EPS = 1e-4;
+
+    let f = 0;
+    let fType = '静摩擦';
+
+    if (Math.abs(vRel) > EPS) {
+      // 存在相对滑动：滑动摩擦力与相对速度方向相反
+      f = vRel > 0 ? -fMax : fMax;
+      fType = '滑动摩擦';
+    } else {
+      // 共速瞬间：判断最大静摩擦力能否平衡重力沿斜面向下分力 G1
+      if (fMax >= G1 - 1e-6) {
+        f = G1; // 沿斜面向上，与 G1 平衡
+        fType = Math.abs(f) < 1e-3 ? '无摩擦' : '静摩擦';
+      } else {
+        // 最大静摩擦不足，滑块相对传送带向下滑动，滑动摩擦沿斜面向上
+        f = fMax;
+        fType = '滑动摩擦';
+      }
+    }
+
+    const netForce = f - G1;
+    const acc = netForce / m;
+    sim.forces = { G, N, f, fType, G1, G2 };
+    return acc;
+  }
+
+  function stepPhysics(dtTotal) {
+    if (!sim.running) return;
+
+    const subStep = 0.002; // 2ms 精细步长
+    let remaining = dtTotal * params.timeScale;
+
+    while (remaining > 1e-6) {
+      const dt = Math.min(subStep, remaining);
+      remaining -= dt;
+
+      const vBelt = getBeltVelocity();
+      sim.beltOffset += vBelt * dt;
+
+      if (sim.onBelt) {
+        const vRelBefore = sim.v - vBelt;
+        const a = evaluateForcesAndAccel(sim.v, vBelt, true);
+        let vNext = sim.v + a * dt;
+
+        // 精确捕捉共速穿越瞬间
+        const vRelAfter = vNext - vBelt;
+        if (Math.abs(vRelBefore) > 1e-4 && vRelBefore * vRelAfter <= 0) {
+          vNext = vBelt;
+          sim.a = evaluateForcesAndAccel(vNext, vBelt, true);
+        } else {
+          sim.a = a;
+        }
+
+        const dx = 0.5 * (sim.v + vNext) * dt;
+        const xPrev = sim.x;
+        sim.x += dx;
+        sim.v = vNext;
+
+        // 累计相对位移划痕与摩擦生热
+        const dsRel = dx - vBelt * dt;
+        if (Math.abs(dsRel) > 1e-6) {
+          const absDs = Math.abs(dsRel);
+          sim.scratchDist += absDs;
+          sim.heatQ += Math.abs(sim.forces.f) * absDs;
+
+          // 在皮带表面记录划痕
+          const u0 = xPrev - sim.beltOffset;
+          const u1 = sim.x - sim.beltOffset;
+          scratchSegments.push({
+            u0: Math.min(u0, u1),
+            u1: Math.max(u0, u1),
+            dir: dsRel > 0 ? 1 : -1
+          });
+          if (scratchSegments.length > 600) scratchSegments.shift();
+        }
+
+        // 检查是否脱离传送带两端
+        if (sim.x < 0 || sim.x > params.length) {
+          sim.onBelt = false;
+          const theta = THREE.MathUtils.degToRad(params.angleDeg);
+          const edgeX = sim.x < 0 ? 0 : params.length;
+          sim.projPos.set(
+            conveyorGroup.position.x + edgeX * Math.cos(theta) - (BLOCK_SIZE.h * 0.5) * Math.sin(theta),
+            conveyorGroup.position.y + edgeX * Math.sin(theta) + (BLOCK_SIZE.h * 0.5) * Math.cos(theta),
+            0
+          );
+          sim.projVel.set(sim.v * Math.cos(theta), sim.v * Math.sin(theta), 0);
+          evaluateForcesAndAccel(sim.v, vBelt, false);
+        }
+      } else if (!sim.landed) {
+        // 抛体运动阶段
+        sim.projVel.y -= G_ACC * dt;
+        sim.projPos.addScaledVector(sim.projVel, dt);
+        sim.v = sim.projVel.length() * (sim.projVel.x >= 0 ? 1 : -1);
+        sim.a = -G_ACC;
+        if (sim.projPos.y <= BLOCK_SIZE.h * 0.5) {
+          sim.projPos.y = BLOCK_SIZE.h * 0.5;
+          sim.projVel.set(0, 0, 0);
+          sim.v = 0;
+          sim.a = 0;
+          sim.landed = true;
+          sim.running = false;
+          updatePlayButton();
+        }
+      }
+
+      sim.t += dt;
+    }
+
+    // 记录 v-t 历史采样（约每 0.02s 记一点）
+    const lastPt = sim.history[sim.history.length - 1];
+    if (!lastPt || sim.t - lastPt.t >= 0.02) {
+      sim.history.push({ t: sim.t, v: sim.v, vb: getBeltVelocity() });
+    }
+  }
+
+  // ==================== 7. 同步更新 3D 变换与受力箭头 ====================
+  function syncVisuals() {
+    const theta = THREE.MathUtils.degToRad(params.angleDeg);
+
+    // 滚筒转动
+    const r = BELT_THICKNESS * 0.55;
+    if (rollerLeft && rollerRight) {
+      rollerLeft.rotation.z = -sim.beltOffset / r;
+      rollerRight.rotation.z = -sim.beltOffset / r;
+    }
+    drawBeltTexture();
+
+    // 滑块位置与姿态
+    if (sim.onBelt) {
+      const bx = conveyorGroup.position.x + sim.x * Math.cos(theta) - (BLOCK_SIZE.h * 0.5) * Math.sin(theta);
+      const by = conveyorGroup.position.y + sim.x * Math.sin(theta) + (BLOCK_SIZE.h * 0.5) * Math.cos(theta);
+      blockMesh.position.set(bx, by, 0);
+      blockMesh.rotation.z = theta;
+    } else {
+      blockMesh.position.copy(sim.projPos);
+      if (!sim.landed) {
+        blockMesh.rotation.z *= 0.96;
+      } else {
+        blockMesh.rotation.z = 0;
+      }
+    }
+
+    // 更新 3D 受力矢量箭头
+    const center = blockMesh.position.clone();
+    const forceScale = 0.075; // 牛顿 -> 3D长度比例（大尺寸明显清晰）
+    const { G, N, f, fType, G1, G2 } = sim.forces;
+
+    // 1. 重力 G（竖直向下）
+    const lenG = Math.min(2.8, Math.max(0.5, G * forceScale));
+    setArrowVector(arrowG, center, new THREE.Vector3(0, -1, 0), lenG);
+    if (arrowG.visible) {
+      const tipW = arrowG.localToWorld(arrowG.userData.tipLocal.clone());
+      projectToScreen(tipW, tagG, `G = ${G.toFixed(1)} N`);
+    } else {
+      tagG.style.display = 'none';
+    }
+
+    // 2. 支持力 N（垂直斜面向上）
+    const normalDir = new THREE.Vector3(-Math.sin(theta), Math.cos(theta), 0);
+    const lenN = sim.onBelt ? Math.min(2.8, Math.max(0.4, N * forceScale)) : 0;
+    setArrowVector(arrowN, center, normalDir, lenN);
+    if (arrowN.visible) {
+      const tipW = arrowN.localToWorld(arrowN.userData.tipLocal.clone());
+      projectToScreen(tipW, tagN, `N = ${N.toFixed(1)} N`);
+    } else {
+      tagN.style.display = 'none';
+    }
+
+    // 3. 摩擦力 f（沿斜面方向）
+    const tangentDir = new THREE.Vector3(Math.cos(theta), Math.sin(theta), 0);
+    const fDir = f >= 0 ? tangentDir : tangentDir.clone().negate();
+    const lenF = (sim.onBelt && Math.abs(f) > 0.05) ? Math.min(2.6, Math.max(0.45, Math.abs(f) * forceScale)) : 0;
+    // 略微向下偏移起点，使摩擦力箭头贴近接触面更直观
+    const fOrigin = center.clone().addScaledVector(normalDir, -BLOCK_SIZE.h * 0.25);
+    setArrowVector(arrowF, fOrigin, fDir, lenF);
+    if (arrowF.visible) {
+      const tipW = arrowF.localToWorld(arrowF.userData.tipLocal.clone());
+      projectToScreen(tipW, tagF, `${fType} f = ${Math.abs(f).toFixed(1)} N`);
+    } else {
+      tagF.style.display = 'none';
+    }
+
+    // 4. 重力正交分解 G1, G2
+    if (viewState.showForces && viewState.showDecomp && params.angleDeg > 0 && sim.onBelt) {
+      const lenG1 = lenG * Math.sin(theta);
+      const lenG2 = lenG * Math.cos(theta);
+      const dirG1 = tangentDir.clone().negate();
+      const dirG2 = normalDir.clone().negate();
+
+      setArrowVector(arrowG1, center, dirG1, lenG1);
+      setArrowVector(arrowG2, center, dirG2, lenG2);
+
+      const p1 = center.clone().addScaledVector(dirG1, lenG1);
+      const pG = center.clone().add(new THREE.Vector3(0, -lenG, 0));
+      const p2 = center.clone().addScaledVector(dirG2, lenG2);
+      decompLineGeo.setFromPoints([p1, pG, p2]);
+      decompLines.computeLineDistances();
+      decompLines.visible = true;
+
+      if (arrowG1.visible) {
+        projectToScreen(arrowG1.localToWorld(arrowG1.userData.tipLocal.clone()), tagG1, `G₁=${G1.toFixed(1)}N`);
+      } else tagG1.style.display = 'none';
+
+      if (arrowG2.visible) {
+        projectToScreen(arrowG2.localToWorld(arrowG2.userData.tipLocal.clone()), tagG2, `G₂=${G2.toFixed(1)}N`);
+      } else tagG2.style.display = 'none';
+    } else {
+      arrowG1.visible = false;
+      arrowG2.visible = false;
+      decompLines.visible = false;
+      tagG1.style.display = 'none';
+      tagG2.style.display = 'none';
+    }
+
+    // 更新右上角文本遥测
+    document.getElementById('val-t').textContent = sim.t.toFixed(2) + ' s';
+    document.getElementById('val-x').textContent = (sim.onBelt ? sim.x.toFixed(2) + ' m' : '已离开');
+    document.getElementById('val-vb').textContent = sim.v.toFixed(2) + ' m/s';
+    document.getElementById('val-vc').textContent = getBeltVelocity().toFixed(2) + ' m/s';
+    document.getElementById('val-a').textContent = sim.a.toFixed(2) + ' m/s²';
+    document.getElementById('val-f').textContent = `${Math.abs(f).toFixed(2)} N (${fType})`;
+    document.getElementById('val-ds').textContent = sim.scratchDist.toFixed(2) + ' m';
+    document.getElementById('val-q').textContent = sim.heatQ.toFixed(2) + ' J';
+
+    const phaseEl = document.getElementById('stat-phase');
+    if (!sim.onBelt) {
+      phaseEl.textContent = sim.landed ? '已落地停止' : '脱离抛体中';
+    } else if (Math.abs(sim.v - getBeltVelocity()) < 1e-3 && Math.abs(sim.a) < 1e-3) {
+      phaseEl.textContent = '共速匀速阶段';
+    } else if (sim.a * sim.v > 0.01) {
+      phaseEl.textContent = '匀加速阶段';
+    } else if (sim.a * sim.v < -0.01) {
+      phaseEl.textContent = '匀减速阶段';
+    } else {
+      phaseEl.textContent = sim.running ? '变速运动中' : '就绪';
+    }
+  }
+
+  // ==================== 8. 左上角独立 2D 实时受力分析示意图 ====================
+  const fbdCanvas = document.getElementById('fbd-canvas');
+  const fbdCtx = fbdCanvas.getContext('2d');
+
+  function drawArrow2D(ctx, x1, y1, x2, y2, color, label, showLabel, dashed = false) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 4) return;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.6;
+    if (dashed) ctx.setLineDash([4, 3]);
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const angle = Math.atan2(dy, dx);
+    const headLen = 9;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+
+    if (showLabel && label) {
+      ctx.font = 'bold 11px sans-serif';
+      const lx = x2 + 12 * Math.cos(angle);
+      const ly = y2 + 12 * Math.sin(angle);
+      ctx.fillText(label, lx - 14, ly + 4);
+    }
+    ctx.restore();
+  }
+
+  function renderFBD2D() {
+    const W = fbdCanvas.width;
+    const H = fbdCanvas.height;
+    fbdCtx.clearRect(0, 0, W, H);
+
+    // 淡网格背景
+    fbdCtx.strokeStyle = '#f1f5f9';
+    fbdCtx.lineWidth = 1;
+    for (let x = 20; x < W; x += 20) {
+      fbdCtx.beginPath(); fbdCtx.moveTo(x, 0); fbdCtx.lineTo(x, H); fbdCtx.stroke();
+    }
+    for (let y = 20; y < H; y += 20) {
+      fbdCtx.beginPath(); fbdCtx.moveTo(0, y); fbdCtx.lineTo(W, y); fbdCtx.stroke();
+    }
+
+    const theta = THREE.MathUtils.degToRad(params.angleDeg);
+    const cx = W * 0.5;
+    const cy = H * 0.52;
+
+    fbdCtx.save();
+    fbdCtx.translate(cx, cy);
+    fbdCtx.rotate(-theta); // 屏幕 y 向下，逆时针旋转 theta 表示右上倾斜
+
+    // 传送带局部参考线
+    fbdCtx.strokeStyle = '#64748b';
+    fbdCtx.lineWidth = 3;
+    fbdCtx.beginPath();
+    fbdCtx.moveTo(-85, 16);
+    fbdCtx.lineTo(85, 16);
+    fbdCtx.stroke();
+
+    // 斜面倾角弧线标注（当 theta > 0）
+    if (params.angleDeg > 0) {
+      fbdCtx.save();
+      fbdCtx.rotate(theta);
+      fbdCtx.strokeStyle = '#94a3b8';
+      fbdCtx.lineWidth = 1;
+      fbdCtx.setLineDash([3, 3]);
+      fbdCtx.beginPath();
+      fbdCtx.moveTo(-75, 38);
+      fbdCtx.lineTo(40, 38);
+      fbdCtx.stroke();
+      fbdCtx.setLineDash([]);
+      fbdCtx.fillStyle = '#475569';
+      fbdCtx.font = '11px sans-serif';
+      fbdCtx.fillText(`θ=${params.angleDeg}°`, -25, 34);
+      fbdCtx.restore();
+    }
+
+    // 滑块矩形
+    fbdCtx.fillStyle = 'rgba(37, 99, 235, 0.16)';
+    fbdCtx.strokeStyle = '#2563eb';
+    fbdCtx.lineWidth = 2;
+    fbdCtx.fillRect(-20, -16, 40, 32);
+    fbdCtx.strokeRect(-20, -16, 40, 32);
+
+    // 质心点
+    fbdCtx.fillStyle = '#0f172a';
+    fbdCtx.beginPath();
+    fbdCtx.arc(0, 0, 3, 0, Math.PI * 2);
+    fbdCtx.fill();
+
+    const { G, N, f, G1, G2 } = sim.forces;
+    const maxF = Math.max(G, N, Math.abs(f), 10);
+    const scale = 58 / maxF;
+    const showLbl = viewState.showLabels;
+
+    // 支持力 N（沿局部 -y 向上）
+    if (sim.onBelt && N > 0.05) {
+      drawArrow2D(fbdCtx, 0, 0, 0, -N * scale, '#16a34a', `N=${N.toFixed(1)}`, showLbl);
+    }
+
+    // 摩擦力 f（沿局部 x 轴）
+    if (sim.onBelt && Math.abs(f) > 0.05) {
+      const fx = f * scale;
+      drawArrow2D(fbdCtx, 0, 12, fx, 12, '#dc2626', `f=${Math.abs(f).toFixed(1)}`, showLbl);
+    }
+
+    // 重力正交分解虚线矢量 G1, G2
+    if (viewState.showDecomp && params.angleDeg > 0 && sim.onBelt) {
+      const g1Len = G1 * scale;
+      const g2Len = G2 * scale;
+      drawArrow2D(fbdCtx, 0, 0, -g1Len, 0, '#f59e0b', `G₁`, showLbl, true);
+      drawArrow2D(fbdCtx, 0, 0, 0, g2Len, '#f59e0b', `G₂`, showLbl, true);
+
+      fbdCtx.save();
+      fbdCtx.strokeStyle = '#d97706';
+      fbdCtx.lineWidth = 1;
+      fbdCtx.setLineDash([3, 3]);
+      fbdCtx.beginPath();
+      fbdCtx.moveTo(-g1Len, 0);
+      fbdCtx.lineTo(-g1Len, g2Len);
+      fbdCtx.lineTo(0, g2Len);
+      fbdCtx.stroke();
+      fbdCtx.restore();
+    }
+
+    fbdCtx.restore();
+
+    // 重力 G（世界坐标竖直向下）
+    const gLen = G * scale;
+    drawArrow2D(fbdCtx, cx, cy, cx, cy + gLen, '#d97706', `G=${G.toFixed(1)}`, showLbl);
+  }
+
+  // ==================== 9. 同步 v-t 图像绘制 ====================
+  const vtCanvas = document.getElementById('vt-canvas');
+  const vtCtx = vtCanvas.getContext('2d');
+
+  function renderVTChart() {
+    const wrap = vtCanvas.parentElement;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = wrap.clientWidth - 20;
+    const H = wrap.clientHeight - 10;
+    if (W <= 20 || H <= 20) return;
+
+    if (vtCanvas.width !== Math.round(W * dpr) || vtCanvas.height !== Math.round(H * dpr)) {
+      vtCanvas.width = Math.round(W * dpr);
+      vtCanvas.height = Math.round(H * dpr);
+    }
+
+    vtCtx.save();
+    vtCtx.scale(dpr, dpr);
+    vtCtx.clearRect(0, 0, W, H);
+
+    const padL = 48, padR = 22, padT = 12, padB = 24;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // 确定坐标范围
+    const maxT = Math.max(4.0, Math.ceil(sim.t + 0.5));
+    let maxV = Math.max(6, Math.abs(params.v0) + 1, params.beltSpeedMag + 1);
+    for (const pt of sim.history) {
+      maxV = Math.max(maxV, Math.abs(pt.v) + 1, Math.abs(pt.vb) + 1);
+    }
+    maxV = Math.ceil(maxV);
+
+    const toX = (t) => padL + (t / maxT) * plotW;
+    const toY = (v) => padT + plotH * 0.5 - (v / maxV) * (plotH * 0.46);
+
+    // 网格与水平零线
+    vtCtx.strokeStyle = '#e2e8f0';
+    vtCtx.lineWidth = 1;
+    const vStep = maxV <= 8 ? 2 : 4;
+    vtCtx.font = '11px monospace';
+    vtCtx.fillStyle = '#64748b';
+    vtCtx.textAlign = 'right';
+
+    for (let v = -maxV; v <= maxV; v += vStep) {
+      const y = toY(v);
+      if (y >= padT && y <= padT + plotH) {
+        vtCtx.beginPath();
+        vtCtx.moveTo(padL, y);
+        vtCtx.lineTo(padL + plotW, y);
+        vtCtx.stroke();
+        vtCtx.fillText(v.toFixed(0), padL - 6, y + 4);
+      }
+    }
+
+    // 时间刻度
+    vtCtx.textAlign = 'center';
+    const tStep = maxT <= 6 ? 1 : maxT <= 15 ? 2 : 5;
+    for (let t = 0; t <= maxT; t += tStep) {
+      const x = toX(t);
+      vtCtx.beginPath();
+      vtCtx.moveTo(x, padT);
+      vtCtx.lineTo(x, padT + plotH);
+      vtCtx.stroke();
+      vtCtx.fillText(t + 's', x, padT + plotH + 15);
+    }
+
+    // 主坐标轴（t=0 与 v=0）
+    vtCtx.strokeStyle = '#475569';
+    vtCtx.lineWidth = 1.5;
+    vtCtx.beginPath();
+    vtCtx.moveTo(padL, padT);
+    vtCtx.lineTo(padL, padT + plotH);
+    const yZero = toY(0);
+    vtCtx.moveTo(padL, yZero);
+    vtCtx.lineTo(padL + plotW, yZero);
+    vtCtx.stroke();
+
+    // 填充相对位移划痕面积（滑块曲线与传送带曲线之间）
+    if (sim.history.length > 1) {
+      vtCtx.fillStyle = 'rgba(219, 39, 119, 0.16)';
+      vtCtx.beginPath();
+      vtCtx.moveTo(toX(sim.history[0].t), toY(sim.history[0].v));
+      for (let i = 1; i < sim.history.length; i++) {
+        vtCtx.lineTo(toX(sim.history[i].t), toY(sim.history[i].v));
+      }
+      for (let i = sim.history.length - 1; i >= 0; i--) {
+        vtCtx.lineTo(toX(sim.history[i].t), toY(sim.history[i].vb));
+      }
+      vtCtx.closePath();
+      vtCtx.fill();
+
+      // 传送带速度虚线
+      vtCtx.strokeStyle = '#ea580c';
+      vtCtx.lineWidth = 2;
+      vtCtx.setLineDash([6, 4]);
+      vtCtx.beginPath();
+      sim.history.forEach((pt, idx) => {
+        const x = toX(pt.t), y = toY(pt.vb);
+        if (idx === 0) vtCtx.moveTo(x, y);
+        else vtCtx.lineTo(x, y);
+      });
+      vtCtx.stroke();
+      vtCtx.setLineDash([]);
+
+      // 滑块速度实线
+      vtCtx.strokeStyle = '#2563eb';
+      vtCtx.lineWidth = 2.6;
+      vtCtx.beginPath();
+      sim.history.forEach((pt, idx) => {
+        const x = toX(pt.t), y = toY(pt.v);
+        if (idx === 0) vtCtx.moveTo(x, y);
+        else vtCtx.lineTo(x, y);
+      });
+      vtCtx.stroke();
+
+      // 当前时刻点标记
+      const cur = sim.history[sim.history.length - 1];
+      vtCtx.fillStyle = '#2563eb';
+      vtCtx.beginPath();
+      vtCtx.arc(toX(cur.t), toY(cur.v), 4, 0, Math.PI * 2);
+      vtCtx.fill();
+    }
+
+    vtCtx.restore();
+  }
+
+  // ==================== 10. 纯原生 3D 轨道相机控制 ====================
+  const orbit = {
+    target: new THREE.Vector3(0, 1.2, 0),
+    radius: 13.5,
+    theta: 0.35,   // 水平方位角
+    phi: 1.22,     // 极角（距 Y 轴）
+    isDragging: false,
+    dragMode: 'rotate',
+    lastX: 0,
+    lastY: 0
+  };
+
+  function updateCameraTransform() {
+    orbit.phi = Math.max(0.18, Math.min(Math.PI * 0.48, orbit.phi));
+    orbit.radius = Math.max(3.5, Math.min(48, orbit.radius));
+    const sinP = Math.sin(orbit.phi);
+    camera.position.set(
+      orbit.target.x + orbit.radius * sinP * Math.sin(orbit.theta),
+      orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+      orbit.target.z + orbit.radius * sinP * Math.cos(orbit.theta)
+    );
+    camera.lookAt(orbit.target);
+  }
+
+  function resetCameraView() {
+    const thetaRad = THREE.MathUtils.degToRad(params.angleDeg);
+    const centerY = 0.65 + 0.5 * params.length * Math.sin(thetaRad);
+    orbit.target.set(0, Math.max(1.0, centerY), 0);
+    orbit.radius = Math.max(11.5, params.length * 1.38);
+    orbit.theta = 0.25;
+    orbit.phi = 1.24;
+    updateCameraTransform();
+  }
+
+  threeCanvas.addEventListener('mousedown', (e) => {
+    orbit.isDragging = true;
+    orbit.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rotate';
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!orbit.isDragging) return;
+    const dx = e.clientX - orbit.lastX;
+    const dy = e.clientY - orbit.lastY;
+    orbit.lastX = e.clientX;
+    orbit.lastY = e.clientY;
+
+    if (orbit.dragMode === 'rotate') {
+      orbit.theta -= dx * 0.0065;
+      orbit.phi -= dy * 0.0065;
+    } else {
+      const panSpeed = orbit.radius * 0.0012;
+      const right = new THREE.Vector3();
+      const up = new THREE.Vector3(0, 1, 0);
+      camera.getWorldDirection(right);
+      right.cross(up).normalize();
+      orbit.target.addScaledVector(right, -dx * panSpeed);
+      orbit.target.y += dy * panSpeed;
+    }
+    updateCameraTransform();
+  });
+
+  window.addEventListener('mouseup', () => {
+    orbit.isDragging = false;
+  });
+
+  threeCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  threeCanvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    orbit.radius *= (1 + e.deltaY * 0.001);
+    updateCameraTransform();
+  }, { passive: false });
+
+  // ==================== 11. 可上下拖拽分隔条调整 v-t 区域高度 ====================
+  const resizerBar = document.getElementById('resizer-bar');
+  const vtSection = document.getElementById('vt-section');
+  let isResizingVT = false;
+
+  resizerBar.addEventListener('mousedown', (e) => {
+    isResizingVT = true;
+    resizerBar.classList.add('dragging');
+    document.body.style.cursor = 'ns-resize';
+    e.preventDefault();
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isResizingVT) return;
+    const workspaceRect = document.querySelector('.left-column').getBoundingClientRect();
+    const newVtHeight = workspaceRect.bottom - e.clientY - 4;
+    const clampedH = Math.max(110, Math.min(480, newVtHeight));
+    vtSection.style.height = clampedH + 'px';
+    handleResize();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (isResizingVT) {
+      isResizingVT = false;
+      resizerBar.classList.remove('dragging');
+      document.body.style.cursor = '';
+      handleResize();
+    }
+  });
+
+  // ==================== 12. 交互控件绑定与重置逻辑 ====================
+  function updatePlayButton() {
+    const btn = document.getElementById('btn-play');
+    btn.textContent = sim.running ? '⏸ 暂停演示' : '▶ 开始演示';
+  }
+
+  function resetSimulation(keepCamera = true) {
+    sim.running = false;
+    sim.t = 0;
+    sim.x = Math.min(params.x0, params.length - 0.1);
+    sim.v = params.v0;
+    sim.onBelt = true;
+    sim.landed = false;
+    sim.scratchDist = 0;
+    sim.heatQ = 0;
+    scratchSegments = [];
+    sim.a = evaluateForcesAndAccel(sim.v, getBeltVelocity(), true);
+    sim.history = [{ t: 0, v: sim.v, vb: getBeltVelocity() }];
+
+    rebuildConveyorGeometry();
+    if (!keepCamera) resetCameraView();
+    updatePlayButton();
+    syncVisuals();
+    renderFBD2D();
+    renderVTChart();
+  }
+
+  function syncControlInputsToUI() {
+    document.getElementById('inp-mass').value = params.mass;
+    document.getElementById('lbl-mass').textContent = params.mass.toFixed(1) + ' kg';
+
+    document.getElementById('inp-v0').value = params.v0;
+    document.getElementById('lbl-v0').textContent = params.v0.toFixed(1) + ' m/s';
+
+    const x0Input = document.getElementById('inp-x0');
+    x0Input.max = (params.length - 0.1).toFixed(1);
+    if (params.x0 > params.length - 0.1) params.x0 = Number((params.length - 0.1).toFixed(1));
+    x0Input.value = params.x0;
+    document.getElementById('lbl-x0').textContent = params.x0.toFixed(1) + ' m';
+
+    document.getElementById('inp-len').value = params.length;
+    document.getElementById('lbl-len').textContent = params.length.toFixed(1) + ' m';
+
+    document.getElementById('inp-angle').value = params.angleDeg;
+    const tanVal = Math.tan(THREE.MathUtils.degToRad(params.angleDeg));
+    document.getElementById('lbl-angle').textContent = `${params.angleDeg}° (tanθ=${tanVal.toFixed(2)})`;
+
+    document.getElementById('inp-mu').value = params.mu;
+    document.getElementById('lbl-mu').textContent = params.mu.toFixed(2);
+
+    document.getElementById('inp-vbelt').value = params.beltSpeedMag;
+    document.getElementById('lbl-vbelt').textContent = params.beltSpeedMag.toFixed(1) + ' m/s';
+
+    document.getElementById('btn-dir-pos').classList.toggle('selected', params.beltDir === 1);
+    document.getElementById('btn-dir-neg').classList.toggle('selected', params.beltDir === -1);
+  }
+
+  // 滑块事件绑定
+  document.getElementById('inp-mass').addEventListener('input', (e) => {
+    params.mass = parseFloat(e.target.value);
+    syncControlInputsToUI();
+    sim.a = evaluateForcesAndAccel(sim.v, getBeltVelocity(), sim.onBelt);
+    syncVisuals();
+    renderFBD2D();
+  });
+
+  document.getElementById('inp-v0').addEventListener('input', (e) => {
+    params.v0 = parseFloat(e.target.value);
+    syncControlInputsToUI();
+    resetSimulation(true);
+  });
+
+  document.getElementById('inp-x0').addEventListener('input', (e) => {
+    params.x0 = parseFloat(e.target.value);
+    syncControlInputsToUI();
+    resetSimulation(true);
+  });
+
+  document.getElementById('inp-len').addEventListener('input', (e) => {
+    params.length = parseFloat(e.target.value);
+    syncControlInputsToUI();
+    resetSimulation(false);
+  });
+
+  document.getElementById('inp-angle').addEventListener('input', (e) => {
+    params.angleDeg = parseInt(e.target.value, 10);
+    syncControlInputsToUI();
+    resetSimulation(false);
+  });
+
+  document.getElementById('inp-mu').addEventListener('input', (e) => {
+    params.mu = parseFloat(e.target.value);
+    syncControlInputsToUI();
+    sim.a = evaluateForcesAndAccel(sim.v, getBeltVelocity(), sim.onBelt);
+    syncVisuals();
+    renderFBD2D();
+  });
+
+  document.getElementById('inp-vbelt').addEventListener('input', (e) => {
+    params.beltSpeedMag = parseFloat(e.target.value);
+    syncControlInputsToUI();
+    sim.a = evaluateForcesAndAccel(sim.v, getBeltVelocity(), sim.onBelt);
+    syncVisuals();
+    renderFBD2D();
+  });
+
+  document.getElementById('inp-timescale').addEventListener('input', (e) => {
+    params.timeScale = parseFloat(e.target.value);
+    document.getElementById('lbl-timescale').textContent = params.timeScale.toFixed(1) + 'x';
+  });
+
+  document.getElementById('btn-dir-pos').addEventListener('click', () => {
+    params.beltDir = 1;
+    syncControlInputsToUI();
+    sim.a = evaluateForcesAndAccel(sim.v, getBeltVelocity(), sim.onBelt);
+    syncVisuals();
+    renderFBD2D();
+  });
+
+  document.getElementById('btn-dir-neg').addEventListener('click', () => {
+    params.beltDir = -1;
+    syncControlInputsToUI();
+    sim.a = evaluateForcesAndAccel(sim.v, getBeltVelocity(), sim.onBelt);
+    syncVisuals();
+    renderFBD2D();
+  });
+
+  // 顶部工具按钮
+  document.getElementById('btn-play').addEventListener('click', () => {
+    if (!sim.onBelt && sim.landed) resetSimulation(true);
+    sim.running = !sim.running;
+    updatePlayButton();
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => resetSimulation(true));
+
+  document.getElementById('btn-belt-toggle').addEventListener('click', (e) => {
+    sim.beltRunning = !sim.beltRunning;
+    const btn = e.currentTarget;
+    if (sim.beltRunning) {
+      btn.textContent = '⚙ 传送带：运转中';
+      btn.className = 'success';
+    } else {
+      btn.textContent = '🛑 传送带：已制动';
+      btn.className = 'danger-outline';
+    }
+    sim.a = evaluateForcesAndAccel(sim.v, getBeltVelocity(), sim.onBelt);
+    syncVisuals();
+    renderFBD2D();
+  });
+
+  document.getElementById('btn-toggle-forces').addEventListener('click', (e) => {
+    viewState.showForces = !viewState.showForces;
+    e.currentTarget.textContent = viewState.showForces ? '矢量箭头：显示' : '矢量箭头：隐藏';
+    e.currentTarget.classList.toggle('active-toggle', viewState.showForces);
+    syncVisuals();
+  });
+
+  document.getElementById('btn-toggle-labels').addEventListener('click', (e) => {
+    viewState.showLabels = !viewState.showLabels;
+    e.currentTarget.textContent = viewState.showLabels ? '隐藏力标签' : '显示力标签';
+    e.currentTarget.classList.toggle('active-toggle', viewState.showLabels);
+    syncVisuals();
+    renderFBD2D();
+  });
+
+  document.getElementById('btn-toggle-decomp').addEventListener('click', (e) => {
+    viewState.showDecomp = !viewState.showDecomp;
+    e.currentTarget.classList.toggle('active-toggle', viewState.showDecomp);
+    syncVisuals();
+    renderFBD2D();
+  });
+
+  document.getElementById('btn-reset-cam').addEventListener('click', resetCameraView);
+
+  // 左上角受力图卡片折叠/展开
+  document.getElementById('btn-fbd-collapse').addEventListener('click', (e) => {
+    const card = document.getElementById('fbd-card');
+    card.classList.toggle('collapsed');
+    e.currentTarget.textContent = card.classList.contains('collapsed') ? '展开' : '收起';
+  });
+
+  // 经典例题弹窗构建
+  const modal = document.getElementById('examples-modal');
+  const exListEl = document.getElementById('examples-list');
+
+  EXAMPLES.forEach((ex) => {
+    const card = document.createElement('div');
+    card.className = 'example-card';
+    card.innerHTML = `
+      <div class="ex-top">
+        <div class="ex-title">${ex.title}<span class="ex-tag">${ex.tag}</span></div>
+        <button class="primary load-ex-btn">▶ 一键载入并演示</button>
+      </div>
+      <div class="ex-desc">${ex.desc}</div>
+      <div class="ex-analysis">${ex.analysis}</div>
+    `;
+    card.querySelector('.load-ex-btn').addEventListener('click', () => {
+      Object.assign(params, ex.cfg);
+      sim.beltRunning = true;
+      const beltBtn = document.getElementById('btn-belt-toggle');
+      beltBtn.textContent = '⚙ 传送带：运转中';
+      beltBtn.className = 'success';
+      syncControlInputsToUI();
+      resetSimulation(false);
+      modal.classList.remove('open');
+      sim.running = true;
+      updatePlayButton();
+    });
+    exListEl.appendChild(card);
+  });
+
+  document.getElementById('btn-open-examples').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('btn-close-examples').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+
+  // ==================== 13. 窗口自适应与主渲染循环 ====================
+  function handleResize() {
+    const w = canvasContainer.clientWidth;
+    const h = canvasContainer.clientHeight;
+    if (w > 0 && h > 0) {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    renderVTChart();
+  }
+  window.addEventListener('resize', handleResize);
+
+  let lastFrameTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    if (sim.running) {
+      stepPhysics(dt);
+      syncVisuals();
+      renderFBD2D();
+      renderVTChart();
+    } else {
+      // 静止状态下仍更新标签屏幕投影（响应视角旋转）
+      syncVisuals();
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  // 初始化启动
+  syncControlInputsToUI();
+  resetSimulation(false);
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
